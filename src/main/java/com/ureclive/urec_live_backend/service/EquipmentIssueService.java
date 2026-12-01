@@ -5,7 +5,6 @@ import com.ureclive.urec_live_backend.dto.IssueReportResponse;
 import com.ureclive.urec_live_backend.dto.MachineIssueStatusResponse;
 import com.ureclive.urec_live_backend.entity.Equipment;
 import com.ureclive.urec_live_backend.entity.EquipmentIssueReport;
-import com.ureclive.urec_live_backend.entity.IssueSeverity;
 import com.ureclive.urec_live_backend.entity.IssueStatus;
 import com.ureclive.urec_live_backend.entity.User;
 import com.ureclive.urec_live_backend.repository.EquipmentIssueReportRepository;
@@ -90,8 +89,12 @@ public class EquipmentIssueService {
                         new EquipmentIssueReport(
                                 equipment, reporter, request.getSeverity(), description));
 
-        String severityText =
-                request.getSeverity() == IssueSeverity.OUT_OF_ORDER ? "not working" : "damaged";
+        String severityText = switch (request.getSeverity()) {
+            case OUT_OF_ORDER -> "not working";
+            case DAMAGED -> "damaged";
+            case MOVED -> "moved";
+            case MISSING -> "missing";
+        };
         activityLogService.log(
                 "ISSUE_REPORTED",
                 username,

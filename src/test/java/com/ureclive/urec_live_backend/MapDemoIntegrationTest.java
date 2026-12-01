@@ -1,5 +1,7 @@
 package com.ureclive.urec_live_backend;
+import com.ureclive.urec_live_backend.entity.FloorPlan;
 import com.ureclive.urec_live_backend.repository.*;
+import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.DefaultApplicationArguments;
@@ -11,15 +13,29 @@ import static org.junit.jupiter.api.Assertions.*;
 @ActiveProfiles({"test","map-demo"})
 class MapDemoIntegrationTest {
     @Autowired MapDemoInitializer demo;
+    @Autowired VenueFloorsInitializer venue;
     @Autowired FloorPlanRepository floors;
     @Autowired EquipmentRepository machines;
-    @Test void createsFourFloorsAnd160MachinesAndNeverOverwritesEdits() throws Exception {
-        assertEquals(4,floors.count());assertEquals(160,machines.count());
-        var floor=floors.findAll().getFirst();floor.setName("Staff edited name");floor.setFloorNumber(99);floors.save(floor);
-        var machine=machines.findAll().getFirst();machine.setStatus("Out of Order");machines.save(machine);
-        demo.run(new DefaultApplicationArguments());
+    @Test void createsTheBuildingFloorsAnd160UnplacedMachinesAndNeverOverwritesEdits() throws Exception {
+        var created=floors.findAllByActiveTrueOrderByFloorNumberAsc();
+        assertEquals(List.of(1,3,4,5),created.stream().map(FloorPlan::getFloorNumber).toList());
+        assertEquals(List.of("Level 1","Level 3","Level 4","Level 5"),created.stream().map(FloorPlan::getName).toList());
+        assertTrue(created.stream().noneMatch(FloorPlan::isIllustrative));
+        assertEquals(List.of(1820,2680,2680,2680),created.stream().map(FloorPlan::getWidth).toList());
+        assertTrue(created.stream().allMatch(f->f.getLayout().areas().size()>10));
+        assertEquals(160,machines.count());
+        assertTrue(machines.findAll().stream().allMatch(m->m.getFloorPlan()==null&&m.getFloorX()==null));
+        // Staff place a machine, rename a floor and take a machine out of order; restarts keep all of it.
+        var floor=created.getFirst();floor.setName("Staff edited name");floors.save(floor);
+        var machine=machines.findAll().getFirst();machine.setStatus("Out of Order");machine.setFloorPlan(floor);machine.setFloorX(1000.0);machine.setFloorY(400.0);machines.save(machine);
+        venue.run(new DefaultApplicationArguments());demo.run(new DefaultApplicationArguments());
         assertEquals(4,floors.count());assertEquals(160,machines.count());
         assertEquals("Staff edited name",floors.findById(floor.getId()).orElseThrow().getName());
-        assertEquals("Out of Order",machines.findById(machine.getId()).orElseThrow().getStatus());
+        var after=machines.findById(machine.getId()).orElseThrow();
+        assertEquals("Out of Order",after.getStatus());assertEquals(floor.getId(),after.getFloorPlan().getId());assertEquals(1000.0,after.getFloorX());
+        // A floor an admin deleted stays deleted.
+        floor.setActive(false);floors.save(floor);
+        venue.run(new DefaultApplicationArguments());
+        assertEquals(4,floors.count());
     }
 }

@@ -7,7 +7,7 @@ class MapDemoSafetyTest {
     @Test void refusesRemotePostgresAndNetworkedH2BeforeReadingOrWritingData() {
         for (String url : new String[]{"jdbc:postgresql://shared.example/urec", "jdbc:h2:tcp://shared.example/urec"}) {
             var env = new MockEnvironment().withProperty("spring.datasource.url", url);
-            var seed = new MapDemoInitializer(env, null, null, null, null, null, null, null, null, null);
+            var seed = new MapDemoInitializer(env, null, null, null, null, null, null, null);
             assertThrows(IllegalStateException.class, () -> seed.run(new DefaultApplicationArguments()));
         }
     }

@@ -13,6 +13,7 @@ import org.springframework.http.MediaType;
 
 import java.util.stream.Stream;
 
+import static org.hamcrest.Matchers.containsInAnyOrder;
 import static org.hamcrest.Matchers.everyItem;
 import static org.hamcrest.Matchers.hasSize;
 import static org.hamcrest.Matchers.is;
@@ -342,6 +343,23 @@ class EquipmentIssueApiIntegrationTest extends ApiIntegrationTestSupport {
                 .andExpect(jsonPath("$[1].reports[0].reporterUsername").value("it_member2"))
                 .andExpect(jsonPath("$[1].reports[1].reporterUsername").value("it_member"))
                 .andExpect(jsonPath("$[1].reports[0].description").value("Something is clearly wrong with it"));
+    }
+
+    @Test
+    void movedAndMissingReportsAreAcceptedAndRankAfterDamage() throws Exception {
+        // The map problems are older, but the damaged machine still comes first
+        fileReport(memberToken, legPress, "MOVED");
+        fileReport(otherMemberToken, legPress, "MISSING");
+        fileReport(memberToken, bench, "DAMAGED");
+
+        getAs(adminToken, ADMIN_API)
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].equipmentName").value("IT Bench Press"))
+                .andExpect(jsonPath("$[1].equipmentName").value("IT Leg Press"))
+                .andExpect(jsonPath("$[1].worstSeverity").value("MISSING"))
+                .andExpect(jsonPath("$[1].reports[*].severity", containsInAnyOrder("MOVED", "MISSING")));
+        getAs(memberToken, MEMBER_API + "/equipment/" + legPress.getId())
+                .andExpect(jsonPath("$.worstSeverity").value("MISSING"));
     }
 
     @Test
