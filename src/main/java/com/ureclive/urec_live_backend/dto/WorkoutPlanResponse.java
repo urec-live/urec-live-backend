@@ -5,6 +5,8 @@ import com.ureclive.urec_live_backend.entity.DayPlanItem;
 import com.ureclive.urec_live_backend.entity.WorkoutPlan;
 import com.ureclive.urec_live_backend.entity.WorkoutPlan.PlanVisibility;
 
+import com.ureclive.urec_live_backend.entity.PlanSetTarget;
+
 import java.time.Instant;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -27,6 +29,11 @@ public class WorkoutPlanResponse {
         private String label;
         private List<DayPlanItemDto> items;
 
+        private Integer restSeconds;
+        public Integer getRestSeconds() { return restSeconds; }
+        public void setRestSeconds(Integer value) { restSeconds = value; }
+
+
         public DayPlanDto() {}
 
         public Long getId() { return id; }
@@ -48,6 +55,27 @@ public class WorkoutPlanResponse {
         private Integer targetCount;
         private Integer sortOrder;
 
+
+        private Integer plannedSets;
+
+        private List<PlanSetTarget> setTargets;
+        public List<PlanSetTarget> getSetTargets() { return setTargets; }
+        public void setSetTargets(List<PlanSetTarget> value) { setTargets = value; }
+
+        public Integer getPlannedSets() { return plannedSets; }
+        public void setPlannedSets(Integer value) { plannedSets = value; }
+
+        private Integer plannedReps;
+        public Integer getPlannedReps() { return plannedReps; }
+        public void setPlannedReps(Integer value) { plannedReps = value; }
+
+        private Integer restSeconds;
+        public Integer getRestSeconds() { return restSeconds; }
+        public void setRestSeconds(Integer value) { restSeconds = value; }
+
+        private Double weightLbs;
+        public Double getWeightLbs() { return weightLbs; }
+        public void setWeightLbs(Double value) { weightLbs = value; }
 
         private Long exerciseId;
         private String exerciseName;
@@ -89,6 +117,7 @@ public class WorkoutPlanResponse {
                 dayDto.id = dp.getId();
                 dayDto.dayOfWeek = dp.getDayOfWeek();
                 dayDto.label = dp.getLabel();
+                dayDto.restSeconds = dp.getRestSeconds();
 
                 if (dp.getItems() != null) {
                     dayDto.items = dp.getItems().stream().map(item -> {
@@ -99,6 +128,11 @@ public class WorkoutPlanResponse {
                         itemDto.equipmentType = item.getEquipmentType();
                         itemDto.muscleGroup = item.getMuscleGroup();
                         itemDto.targetCount = item.getTargetCount();
+                        itemDto.plannedSets = item.getPlannedSets();
+                        itemDto.setTargets = item.getSetTargets();
+                        itemDto.plannedReps = item.getPlannedReps();
+                        itemDto.restSeconds = item.getRestSeconds();
+                        itemDto.weightLbs = item.getWeightLbs();
                         itemDto.sortOrder = item.getSortOrder();
                         return itemDto;
                     }).collect(Collectors.toList());

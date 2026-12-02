@@ -1,0 +1,2 @@
+ALTER TABLE day_plans ADD COLUMN IF NOT EXISTS rest_seconds INTEGER;
+ALTER TABLE day_plan_items ADD COLUMN IF NOT EXISTS set_targets JSONB;

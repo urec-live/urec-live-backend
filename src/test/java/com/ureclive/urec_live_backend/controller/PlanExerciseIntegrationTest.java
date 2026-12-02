@@ -19,18 +19,26 @@ class PlanExerciseIntegrationTest extends ApiIntegrationTestSupport {
         String token = tokenFor("plan-picker", "ROLE_USER");
         var bench = exercises.save(new Exercise("Plan bench", "Chest", null));
         var fly = exercises.save(new Exercise("Plan fly", "Chest", null));
-        var first = fields("exerciseId", bench.getId(), "muscleGroup", "Wrong client muscle", "targetCount", 1);
+        var first = fields("exerciseId", bench.getId(), "muscleGroup", "Wrong client muscle", "targetCount", 1,
+                "plannedSets", 3, "plannedReps", 8, "restSeconds", 45, "weightLbs", 22.5);
+        first.put("setTargets", List.of(fields("reps", 8, "weightLbs", 22.5),
+                fields("reps", 6, "weightLbs", 30), fields("reps", 4, "weightLbs", 35)));
         var second = fields("exerciseId", fly.getId(), "muscleGroup", "Chest", "targetCount", 1);
         var legacy = fields("muscleGroup", "Back", "targetCount", 2);
-        var day = fields("dayOfWeek", LocalDate.now().getDayOfWeek().getValue(), "items", List.of(first, second, legacy));
+        var day = fields("dayOfWeek", LocalDate.now().getDayOfWeek().getValue(), "restSeconds", 75, "items", List.of(first, second, legacy));
         var body = fields("name", "Exercise plan", "days", List.of(day));
         var created = mvc.perform(json(post("/api/plans"), body).header("Authorization", bearer(token)))
                 .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.days[0].items[0].plannedSets").value(3))
+                .andExpect(jsonPath("$.days[0].items[0].weightLbs").value(22.5))
                 .andExpect(jsonPath("$.days[0].items[0].muscleGroup").value("Chest"))
                 .andExpect(jsonPath("$.days[0].items[0].exerciseName").value("Plan bench"))
                 .andReturn();
         long id = objectMapper.readTree(created.getResponse().getContentAsString()).get("id").asLong();
         getAs(token, "/api/plans/me")
+                .andExpect(jsonPath("$.days[0].restSeconds").value(75))
+                .andExpect(jsonPath("$.days[0].items[0].setTargets[1].reps").value(6))
+                .andExpect(jsonPath("$.days[0].items[0].setTargets[1].weightLbs").value(30))
                 .andExpect(jsonPath("$.days[0].items[1].exerciseId").value(fly.getId()));
         day.put("items", List.of(second, first, legacy));
         mvc.perform(json(put("/api/plans/" + id), body).header("Authorization", bearer(token)))
@@ -38,7 +46,9 @@ class PlanExerciseIntegrationTest extends ApiIntegrationTestSupport {
                 .andExpect(jsonPath("$.days[0].items[0].exerciseId").value(fly.getId()));
         mvc.perform(post("/api/plans/" + id + "/copy").header("Authorization", bearer(token)))
                 .andExpect(status().isCreated())
-                .andExpect(jsonPath("$.days[0].items[0].exerciseName").value("Plan fly"));
+                .andExpect(jsonPath("$.days[0].restSeconds").value(75))
+                .andExpect(jsonPath("$.days[0].items[0].exerciseName").value("Plan fly"))
+                .andExpect(jsonPath("$.days[0].items[1].setTargets[2].reps").value(4));
 
         var completed = new WorkoutSession();
         completed.setUser(users.findByUsername("plan-picker").orElseThrow());

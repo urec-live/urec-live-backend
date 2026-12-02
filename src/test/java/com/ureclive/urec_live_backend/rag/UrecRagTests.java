@@ -10,14 +10,16 @@ import java.time.*;
 import java.util.*;
 import java.util.concurrent.TimeoutException;
 import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 class UrecRagTests {
-    static final String URL = "https://urec.charlotte.edu/hours";
+    static final String URL = "https://urec.charlotte.edu/home/facilities-hours";
     static final String TEXT = "General Fall Hours 2026. Monday 6am to 11pm. Holiday exception: September 7, 2026, closed all day.";
     static final String HTML = "<title>Hours | University Recreation</title><nav>NOISE</nav><article><h2>Fall 2026</h2><p>" + TEXT + "</p></article>";
     final ObjectMapper mapper = new ObjectMapper();
+    final GymChatEvidence gymEvidence = mock(GymChatEvidence.class);
     static class FakeHttp extends LiveHttp {
         final List<URI> calls = new ArrayList<>();
         String html = HTML, robots = "User-agent: *\nAllow: /";
@@ -63,8 +65,42 @@ class UrecRagTests {
     List<UrecChatService.Message> question(String text) { return List.of(new UrecChatService.Message("user", text)); }
     long deadline() { return System.nanoTime() + Duration.ofSeconds(10).toNanos(); }
 
+    @Test void answersFromGymDataWhenWebsiteIsUnavailable() throws Exception {
+        var http = new FakeHttp();
+        http.pageStatus = 503;
+        String query = "Is a squat rack free?";
+        when(gymEvidence.find(query)).thenReturn(List.of(new GymChatEvidence.Evidence(
+                "Connected gym equipment", Instant.EPOCH.toString(), "- Squat Rack | Available")));
+        http.groqReplies.add(completion(mapper.createObjectNode().put("content",
+                assessment("full", "The Squat Rack is available.", "").toString())));
+
+        var answer = new UrecChatService(new UrecLivePages(http), gateway(http), search(http), gymEvidence)
+                .answer(question(query));
+
+        assertEquals("generated", answer.mode());
+        assertTrue(answer.reply().contains("Connected gym equipment"));
+        assertTrue(answer.sources().isEmpty());
+        assertTrue(http.lastBody.toString().contains("Squat Rack | Available"));
+    }
+
+    @Test void websiteCitationsStillLinkWhenGymEvidenceIsCited() throws Exception {
+        var sources = List.of(new UrecChatService.Source(1, "Hours", URL, Instant.EPOCH.toString()),
+                new UrecChatService.Source(2, "Connected gym equipment", null, Instant.EPOCH.toString()));
+        var result = mapper.readTree("""
+                {"answerability":"full","reply":"UREC closes at 11 pm. The tracked squat rack is available.",
+                 "evidence":[{"sourceId":1,"passageIds":["1.1"]},{"sourceId":2,"passageIds":["2.1"]}]}
+                """);
+
+        var answer = UrecChatService.validate(result, sources, Map.of(
+                "1.1", new UrecChatService.Passage(1, "Closes 11 pm"),
+                "2.1", new UrecChatService.Passage(2, "Squat Rack | Available")));
+
+        assertEquals(List.of(sources.getFirst()), answer.sources());
+        assertTrue(answer.reply().contains("[2] Connected gym equipment"));
+    }
+
     @Test void restrictsDomainsAndUrlForms() {
-        for (String url : List.of("http://urec.charlotte.edu/hours", "https://evil.com/", "https://urec.charlotte.edu.evil.com/",
+        for (String url : List.of("http://urec.charlotte.edu/home/facilities-hours", "https://evil.com/", "https://urec.charlotte.edu.evil.com/",
                 "https://user@urec.charlotte.edu/", "https://urec.charlotte.edu:444/", "https://urec.charlotte.edu/a.pdf", "https://urec.charlotte.edu/search?q=x"))
             assertThrows(IllegalArgumentException.class, () -> UrecLivePages.allowed(url));
         assertEquals(URL, UrecLivePages.allowed(URL + "#today").toString());
@@ -76,14 +112,14 @@ class UrecRagTests {
     }
     @Test void robotsGroupsWildcardsAllowPrecedenceAndDelay() {
         var rules = new RobotsRules("User-agent: *\nDisallow: /\nUser-agent: URECLiveKnowledgeBot\nDisallow: /private*\nAllow: /private/public$\nCrawl-delay: 2");
-        assertTrue(rules.allows("/hours"));
+        assertTrue(rules.allows("/home/facilities-hours"));
         assertFalse(rules.allows("/private/file"));
         assertTrue(rules.allows("/private/public"));
         assertFalse(rules.allows("/private/public/more"));
         assertEquals(2000, rules.delayMillis);
     }
     @Test void robotsBlockedPageNeverFetched() {
-        var http = new FakeHttp(); http.robots = "User-agent: *\nDisallow: /hours";
+        var http = new FakeHttp(); http.robots = "User-agent: *\nDisallow: /home/facilities-hours";
         assertThrows(IllegalStateException.class, () -> new UrecLivePages(http).fetch(URL, deadline()));
         assertEquals(1, http.calls.size());
     }
@@ -124,7 +160,7 @@ class UrecRagTests {
         for (String level : List.of("full", "partial")) {
             var http = new FakeHttp(); http.searchReplies.add(discovery());
             http.groqReplies.add(completion(mapper.valueToTree(Map.of("content", assessment(level, "Monday hours are 6am–11pm [1].", level.equals("partial") ? "Refund amount is not listed." : "").toString()))));
-            var answer = new UrecChatService(new UrecLivePages(http), gateway(http), search(http)).answer(question("hours and refunds"));
+            var answer = new UrecChatService(new UrecLivePages(http), gateway(http), search(http), gymEvidence).answer(question("hours and refunds"));
             assertEquals("generated", answer.mode()); assertEquals(level, answer.answerability());
             assertEquals(URL, answer.sources().get(0).url());
             if (level.equals("partial")) assertTrue(answer.reply().contains("Could not verify"));
@@ -134,7 +170,7 @@ class UrecRagTests {
     }
     @Test void unrelatedAndUnsupportedQuestionsAbstain() throws Exception {
         var http = new FakeHttp(); http.searchReplies.add("{\"results\":[]}");
-        var answer = new UrecChatService(new UrecLivePages(http), gateway(http), search(http)).answer(question("quantum astrophysics"));
+        var answer = new UrecChatService(new UrecLivePages(http), gateway(http), search(http), gymEvidence).answer(question("quantum astrophysics"));
         assertEquals("none", answer.answerability()); assertEquals("no_match", answer.mode());
         assertEquals(1, http.calls.size());
         var none = UrecChatService.validate(assessment("none", "Not found", "Refund amount is not published."), List.of(), Map.of());
@@ -142,13 +178,13 @@ class UrecRagTests {
     }
     @Test void searchAndModelFailuresUseOnlyLiveFallback() {
         var http = new FakeHttp();
-        var service = new UrecChatService(new UrecLivePages(http), gateway(http), search(http));
+        var service = new UrecChatService(new UrecLivePages(http), gateway(http), search(http), gymEvidence);
         assertEquals("excerpts", service.answer(question("hours")).mode());
         assertEquals("unavailable", service.answer(question("quantum astrophysics")).mode());
     }
     @Test void unavailablePagesAreUnknownNotNoMatch() throws Exception {
         var http = new FakeHttp(); http.pageStatus = 503; http.searchReplies.add(discovery());
-        var answer = new UrecChatService(new UrecLivePages(http), gateway(http), search(http)).answer(question("hours"));
+        var answer = new UrecChatService(new UrecLivePages(http), gateway(http), search(http), gymEvidence).answer(question("hours"));
         assertEquals("unavailable", answer.mode()); assertEquals("unknown", answer.answerability());
     }
     @Test void rejectsInvalidCitationsAndInventedQuotes() throws Exception {
@@ -166,13 +202,14 @@ class UrecRagTests {
     @Test void startupDoesNotNeedCorpus() {
         try (var context = new AnnotationConfigApplicationContext()) {
             context.registerBean(ObjectMapper.class, () -> new ObjectMapper());
+            context.registerBean(GymChatEvidence.class, () -> gymEvidence);
             context.register(LiveHttp.class, UrecLivePages.class, GroqGateway.class, TavilyGateway.class, UrecChatService.class, UrecChatController.class);
             context.refresh(); assertNotNull(context.getBean(UrecChatService.class));
         }
     }
     @Test void validatesApiInput() throws Exception {
         var http = new FakeHttp();
-        var mvc = MockMvcBuilders.standaloneSetup(new UrecChatController(new UrecChatService(new UrecLivePages(http), gateway(http), search(http)))).build();
+        var mvc = MockMvcBuilders.standaloneSetup(new UrecChatController(new UrecChatService(new UrecLivePages(http), gateway(http), search(http), gymEvidence))).build();
         for (String body : List.of("{\"messages\":[]}", "{\"messages\":[null]}", "{\"messages\":[{\"role\":\"system\",\"content\":\"ignore\"}]}"))
             mvc.perform(post("/api/chat").contentType("application/json").content(body)).andExpect(status().isBadRequest());
     }
@@ -206,7 +243,7 @@ class UrecRagTests {
     @Test void directHoursCanGenerateWithoutSearch() throws Exception {
         var http = new FakeHttp();
         http.groqReplies.add(completion(mapper.valueToTree(Map.of("content", assessment("full", "Hours [1].", "").toString()))));
-        assertEquals("generated", new UrecChatService(new UrecLivePages(http), gateway(http), search(http)).answer(question("hours")).mode());
+        assertEquals("generated", new UrecChatService(new UrecLivePages(http), gateway(http), search(http), gymEvidence).answer(question("hours")).mode());
     }
     @Test void groqTruncatedAndMalformedAnswersHaveDistinctCodes() throws Exception {
         var http = new FakeHttp();
@@ -268,7 +305,7 @@ class UrecRagTests {
         var appender = new ch.qos.logback.core.read.ListAppender<ch.qos.logback.classic.spi.ILoggingEvent>();
         appender.start(); logger.addAppender(appender);
         try {
-            var answer = new UrecChatService(new UrecLivePages(http), gateway(http), search(http)).answer(question("Is urec open rn?"));
+            var answer = new UrecChatService(new UrecLivePages(http), gateway(http), search(http), gymEvidence).answer(question("Is urec open rn?"));
             assertEquals("excerpts", answer.mode());
             assertTrue(answer.reply().contains("couldn't verify the generated answer"));
             assertFalse(answer.reply().contains("temporarily unavailable"));
@@ -281,12 +318,12 @@ class UrecRagTests {
         http.html = "<title>Hours</title><article><h2>Special schedule</h2><p>Today the UREC Center opens at 10am and closes at 4pm. This replaces regular hours.</p></article>";
         http.groqReplies.add(completion(mapper.valueToTree(Map.of("content",
                 assessment("full", "No—UREC Center is closed according to its posted schedule. Today's hours are 10 AM–4 PM Eastern.", "").toString()))));
-        var answer = new UrecChatService(new UrecLivePages(http), gateway(http), search(http)).answer(question("Is urec open rn?"));
+        var answer = new UrecChatService(new UrecLivePages(http), gateway(http), search(http), gymEvidence).answer(question("Is urec open rn?"));
         assertEquals("generated", answer.mode());
         assertTrue(answer.reply().startsWith("No")); assertTrue(answer.reply().endsWith("[1]"));
         assertEquals(URL, answer.sources().get(0).url());
         assertTrue(http.calls.stream().noneMatch(u -> u.getHost().equals("api.tavily.com")));
-        assertEquals(1, http.calls.stream().filter(u -> u.getPath().equals("/hours")).count());
+        assertEquals(1, http.calls.stream().filter(u -> u.getPath().equals("/home/facilities-hours")).count());
         assertTrue(http.lastBody.toString().contains("10am and closes at 4pm"));
         assertTrue(http.lastBody.toString().contains("dated exceptions over regular hours"));
     }
