@@ -28,6 +28,10 @@ public class DayPlan {
     @OrderBy("sortOrder ASC")
     private List<DayPlanItem> items = new ArrayList<>();
 
+    private Integer restSeconds;
+    public Integer getRestSeconds() { return restSeconds; }
+    public void setRestSeconds(Integer value) { restSeconds = value; }
+
     public DayPlan() {}
 
     public Long getId() { return id; }

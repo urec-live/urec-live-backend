@@ -66,6 +66,7 @@ public class WorkoutPlanService {
                 dayPlan.setPlan(plan);
                 dayPlan.setDayOfWeek(dayDto.getDayOfWeek());
                 dayPlan.setLabel(dayDto.getLabel());
+                dayPlan.setRestSeconds(dayDto.getRestSeconds());
 
                 if (dayDto.getItems() != null) {
                     int sortIdx = 0;
@@ -81,6 +82,11 @@ public class WorkoutPlanService {
                             item.setMuscleGroup(exercise.muscleGroup());
                         }
                         item.setTargetCount(itemDto.getTargetCount());
+                        item.setPlannedSets(itemDto.getPlannedSets());
+                        item.setSetTargets(itemDto.getSetTargets());
+                        item.setPlannedReps(itemDto.getPlannedReps());
+                        item.setRestSeconds(itemDto.getRestSeconds());
+                        item.setWeightLbs(itemDto.getWeightLbs());
                         item.setSortOrder(itemDto.getSortOrder() != null ? itemDto.getSortOrder() : sortIdx);
                         dayPlan.getItems().add(item);
                         sortIdx++;
@@ -130,6 +136,7 @@ public class WorkoutPlanService {
                 dayPlan.setPlan(plan);
                 dayPlan.setDayOfWeek(dayDto.getDayOfWeek());
                 dayPlan.setLabel(dayDto.getLabel());
+                dayPlan.setRestSeconds(dayDto.getRestSeconds());
 
                 if (dayDto.getItems() != null) {
                     int sortIdx = 0;
@@ -145,6 +152,11 @@ public class WorkoutPlanService {
                             item.setMuscleGroup(exercise.muscleGroup());
                         }
                         item.setTargetCount(itemDto.getTargetCount());
+                        item.setPlannedSets(itemDto.getPlannedSets());
+                        item.setSetTargets(itemDto.getSetTargets());
+                        item.setPlannedReps(itemDto.getPlannedReps());
+                        item.setRestSeconds(itemDto.getRestSeconds());
+                        item.setWeightLbs(itemDto.getWeightLbs());
                         item.setSortOrder(itemDto.getSortOrder() != null ? itemDto.getSortOrder() : sortIdx);
                         dayPlan.getItems().add(item);
                         sortIdx++;
@@ -203,6 +215,7 @@ public class WorkoutPlanService {
             dayPlan.setPlan(copy);
             dayPlan.setDayOfWeek(srcDay.getDayOfWeek());
             dayPlan.setLabel(srcDay.getLabel());
+            dayPlan.setRestSeconds(srcDay.getRestSeconds());
             for (DayPlanItem srcItem : srcDay.getItems()) {
                 DayPlanItem item = new DayPlanItem();
                 item.setDayPlan(dayPlan);
@@ -211,6 +224,11 @@ public class WorkoutPlanService {
                 item.setExerciseName(srcItem.getExerciseName());
                 item.setEquipmentType(srcItem.getEquipmentType());
                 item.setTargetCount(srcItem.getTargetCount());
+                item.setPlannedSets(srcItem.getPlannedSets());
+                item.setSetTargets(srcItem.getSetTargets());
+                item.setPlannedReps(srcItem.getPlannedReps());
+                item.setRestSeconds(srcItem.getRestSeconds());
+                item.setWeightLbs(srcItem.getWeightLbs());
                 item.setSortOrder(srcItem.getSortOrder());
                 dayPlan.getItems().add(item);
             }
