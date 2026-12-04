@@ -1,6 +1,9 @@
 package com.ureclive.urec_live_backend.entity;
 
 import jakarta.persistence.*;
+import java.util.List;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 
 @Entity
 @Table(name = "day_plan_items")
@@ -23,6 +26,27 @@ public class DayPlanItem {
     @Column(nullable = false)
     private Integer sortOrder = 0;
 
+
+    @JdbcTypeCode(SqlTypes.JSON)
+    private List<PlanSetTarget> setTargets;
+    public List<PlanSetTarget> getSetTargets() { return setTargets; }
+    public void setSetTargets(List<PlanSetTarget> value) { setTargets = value; }
+
+    private Integer plannedSets;
+    public Integer getPlannedSets() { return plannedSets; }
+    public void setPlannedSets(Integer value) { plannedSets = value; }
+
+    private Integer plannedReps;
+    public Integer getPlannedReps() { return plannedReps; }
+    public void setPlannedReps(Integer value) { plannedReps = value; }
+
+    private Integer restSeconds;
+    public Integer getRestSeconds() { return restSeconds; }
+    public void setRestSeconds(Integer value) { restSeconds = value; }
+
+    private Double weightLbs;
+    public Double getWeightLbs() { return weightLbs; }
+    public void setWeightLbs(Double value) { weightLbs = value; }
 
     private Long exerciseId;
     private String exerciseName;

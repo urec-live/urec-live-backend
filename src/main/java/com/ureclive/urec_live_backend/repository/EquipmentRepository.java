@@ -24,6 +24,8 @@ public interface EquipmentRepository extends JpaRepository<Equipment, Long> {
 
     List<Equipment> findAllByDeletedFalse();
 
+    List<Equipment> findAllByDeletedFalseAndGymId(Long gymId);
+
     Page<Equipment> findAllByDeletedFalse(Pageable pageable);
 
     Page<Equipment> findAllByDeletedFalseAndNameContainingIgnoreCase(

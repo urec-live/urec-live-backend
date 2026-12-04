@@ -1,5 +1,7 @@
 package com.ureclive.urec_live_backend.dto;
 
+import com.ureclive.urec_live_backend.entity.PlanSetTarget;
+
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -28,6 +30,13 @@ public class WorkoutPlanRequest {
         @Valid
         private List<DayPlanItemDto> items;
 
+        @jakarta.validation.constraints.Min(0)
+        @jakarta.validation.constraints.Max(3600)
+        private Integer restSeconds;
+        public Integer getRestSeconds() { return restSeconds; }
+        public void setRestSeconds(Integer value) { restSeconds = value; }
+
+
         public DayPlanDto() {}
 
         public Integer getDayOfWeek() { return dayOfWeek; }
@@ -50,6 +59,37 @@ public class WorkoutPlanRequest {
         private Integer targetCount;
 
         private Integer sortOrder;
+
+        @jakarta.validation.constraints.DecimalMin("1")
+        @jakarta.validation.constraints.DecimalMax("100")
+        private Integer plannedSets;
+
+        @Valid
+        @Size(min = 1, max = 100)
+        private List<@NotNull PlanSetTarget> setTargets;
+        public List<PlanSetTarget> getSetTargets() { return setTargets; }
+        public void setSetTargets(List<PlanSetTarget> value) { setTargets = value; }
+
+        public Integer getPlannedSets() { return plannedSets; }
+        public void setPlannedSets(Integer value) { plannedSets = value; }
+
+        @jakarta.validation.constraints.DecimalMin("1")
+        @jakarta.validation.constraints.DecimalMax("1000")
+        private Integer plannedReps;
+        public Integer getPlannedReps() { return plannedReps; }
+        public void setPlannedReps(Integer value) { plannedReps = value; }
+
+        @jakarta.validation.constraints.DecimalMin("0")
+        @jakarta.validation.constraints.DecimalMax("3600")
+        private Integer restSeconds;
+        public Integer getRestSeconds() { return restSeconds; }
+        public void setRestSeconds(Integer value) { restSeconds = value; }
+
+        @jakarta.validation.constraints.DecimalMin("0")
+        @jakarta.validation.constraints.DecimalMax("5000")
+        private Double weightLbs;
+        public Double getWeightLbs() { return weightLbs; }
+        public void setWeightLbs(Double value) { weightLbs = value; }
 
         private Long exerciseId;
         public Long getExerciseId() { return exerciseId; }
