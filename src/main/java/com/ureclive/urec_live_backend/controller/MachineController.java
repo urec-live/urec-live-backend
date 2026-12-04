@@ -8,6 +8,7 @@ import com.ureclive.urec_live_backend.entity.FloorPlan;
 import com.ureclive.urec_live_backend.repository.EquipmentRepository;
 import com.ureclive.urec_live_backend.repository.ExerciseRepository;
 import com.ureclive.urec_live_backend.repository.FloorPlanRepository;
+import com.ureclive.urec_live_backend.service.LocalLayoutStore;
 import com.ureclive.urec_live_backend.service.ActivityLogService;
 import com.ureclive.urec_live_backend.service.CvAvailabilityService;
 
@@ -31,6 +32,7 @@ import java.util.stream.Collectors;
 public class MachineController {
 
     @Autowired private com.ureclive.urec_live_backend.service.GymAccessService gymAccess;
+    @Autowired private LocalLayoutStore localLayout;
 
     private static final Logger logger = LoggerFactory.getLogger(MachineController.class);
     private final EquipmentRepository equipmentRepository;
@@ -58,7 +60,8 @@ public class MachineController {
 
     // ✅ Get all machines
     @GetMapping
-    public List<MachineDTO> getAllMachines() {
+    public List<MachineDTO> getAllMachines(
+            @RequestHeader(value = LocalLayoutStore.HEADER, required = false) String layout) {
         logger.info("[GET /api/machines] Fetching all machines");
         Predicate<Long> visible = gymAccess.visibleFilter();
         List<Equipment> equipment =
@@ -66,7 +69,9 @@ public class MachineController {
                         .filter(e -> visible.test(e.getGymId()))
                         .toList();
         List<MachineDTO> dtos =
-                equipment.stream().map(this::toMachineDto).collect(Collectors.toList());
+                LocalLayoutStore.requested(layout)
+                        ? localLayout.toDtos(equipment, this::toMachineDto)
+                        : equipment.stream().map(this::toMachineDto).collect(Collectors.toList());
         logger.info("[GET /api/machines] Returned {} machines", dtos.size());
         return dtos;
     }
@@ -366,7 +371,8 @@ public class MachineController {
 
     // ✅ Get all floor plans with equipment grouped by floor
     @GetMapping("/floor-plans")
-    public List<FloorPlanResponse> getFloorPlans() {
+    public List<FloorPlanResponse> getFloorPlans(
+            @RequestHeader(value = LocalLayoutStore.HEADER, required = false) String layout) {
         logger.info("[GET /api/machines/floor-plans] Fetching all floor plans with equipment");
         Predicate<Long> visible = gymAccess.visibleFilter();
         List<FloorPlan> plans =
@@ -392,6 +398,20 @@ public class MachineController {
             return List.of(FloorPlanResponse.from(defaultPlan, allEquipment));
         }
 
+        if (LocalLayoutStore.requested(layout)) {
+            List<MachineDTO> placed =
+                    localLayout.toDtos(
+                            equipmentRepository.findAllByDeletedFalse().stream()
+                                    .filter(e -> visible.test(e.getGymId()))
+                                    .toList(),
+                            this::toMachineDto);
+            return plans.stream()
+                    .map(plan -> FloorPlanResponse.from(plan, placed.stream()
+                            .filter(d -> plan.getId().equals(d.getFloorPlanId()))
+                            .toList()))
+                    .toList();
+        }
+
         return plans.stream()
                 .map(
                         plan -> {
@@ -409,9 +429,10 @@ public class MachineController {
 
     // Backward-compatible single floor plan endpoint
     @GetMapping("/floor-plan")
-    public org.springframework.http.ResponseEntity<FloorPlanResponse> getFloorPlan() {
+    public org.springframework.http.ResponseEntity<FloorPlanResponse> getFloorPlan(
+            @RequestHeader(value = LocalLayoutStore.HEADER, required = false) String layout) {
         logger.info("[GET /api/machines/floor-plan] Fetching primary floor plan");
-        List<FloorPlanResponse> plans = getFloorPlans();
+        List<FloorPlanResponse> plans = getFloorPlans(layout);
         return org.springframework.http.ResponseEntity.ok(plans.get(0));
     }
 
