@@ -18,10 +18,10 @@ class MapDemoIntegrationTest {
     @Autowired EquipmentRepository machines;
     @Test void createsTheBuildingFloorsAnd160UnplacedMachinesAndNeverOverwritesEdits() throws Exception {
         var created=floors.findAllByActiveTrueOrderByFloorNumberAsc();
-        assertEquals(List.of(1,3,4,5),created.stream().map(FloorPlan::getFloorNumber).toList());
-        assertEquals(List.of("Level 1","Level 3","Level 4","Level 5"),created.stream().map(FloorPlan::getName).toList());
+        assertEquals(List.of(1,2,3,4,5),created.stream().map(FloorPlan::getFloorNumber).toList());
+        assertEquals(List.of("Level 1","Level 2","Level 3","Level 4","Level 5"),created.stream().map(FloorPlan::getName).toList());
         assertTrue(created.stream().noneMatch(FloorPlan::isIllustrative));
-        assertEquals(List.of(1820,2680,2680,2680),created.stream().map(FloorPlan::getWidth).toList());
+        assertEquals(List.of(1820,2480,2680,2680,2680),created.stream().map(FloorPlan::getWidth).toList());
         assertTrue(created.stream().allMatch(f->f.getLayout().areas().size()>10));
         assertEquals(160,machines.count());
         assertTrue(machines.findAll().stream().allMatch(m->m.getFloorPlan()==null&&m.getFloorX()==null));
@@ -29,13 +29,19 @@ class MapDemoIntegrationTest {
         var floor=created.getFirst();floor.setName("Staff edited name");floors.save(floor);
         var machine=machines.findAll().getFirst();machine.setStatus("Out of Order");machine.setFloorPlan(floor);machine.setFloorX(1000.0);machine.setFloorY(400.0);machines.save(machine);
         venue.run(new DefaultApplicationArguments());demo.run(new DefaultApplicationArguments());
-        assertEquals(4,floors.count());assertEquals(160,machines.count());
+        assertEquals(5,floors.count());assertEquals(160,machines.count());
         assertEquals("Staff edited name",floors.findById(floor.getId()).orElseThrow().getName());
         var after=machines.findById(machine.getId()).orElseThrow();
         assertEquals("Out of Order",after.getStatus());assertEquals(floor.getId(),after.getFloorPlan().getId());assertEquals(1000.0,after.getFloorX());
         // A floor an admin deleted stays deleted.
         floor.setActive(false);floors.save(floor);
         venue.run(new DefaultApplicationArguments());
-        assertEquals(4,floors.count());
+        assertEquals(5,floors.count());
+        // A database seeded before Level 2 was traced gets just that level on the next start.
+        floors.delete(floors.findAll().stream().filter(f->f.getFloorNumber()==2).findFirst().orElseThrow());
+        venue.run(new DefaultApplicationArguments());
+        assertEquals(5,floors.count());
+        assertEquals("Level 2",floors.findAll().stream().filter(f->f.getFloorNumber()==2).findFirst().orElseThrow().getName());
+        assertFalse(floors.findById(floor.getId()).orElseThrow().getActive());
     }
 }
