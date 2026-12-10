@@ -60,18 +60,14 @@ public class MachineController {
 
     // ✅ Get all machines
     @GetMapping
-    public List<MachineDTO> getAllMachines(
-            @RequestHeader(value = LocalLayoutStore.HEADER, required = false) String layout) {
+    public List<MachineDTO> getAllMachines() {
         logger.info("[GET /api/machines] Fetching all machines");
         Predicate<Long> visible = gymAccess.visibleFilter();
-        List<Equipment> equipment =
+        List<MachineDTO> dtos =
                 equipmentRepository.findAllByDeletedFalse().stream()
                         .filter(e -> visible.test(e.getGymId()))
-                        .toList();
-        List<MachineDTO> dtos =
-                LocalLayoutStore.requested(layout)
-                        ? localLayout.toDtos(equipment, this::toMachineDto)
-                        : equipment.stream().map(this::toMachineDto).collect(Collectors.toList());
+                        .map(this::toMachineDto)
+                        .collect(Collectors.toList());
         logger.info("[GET /api/machines] Returned {} machines", dtos.size());
         return dtos;
     }
@@ -400,7 +396,7 @@ public class MachineController {
 
         if (LocalLayoutStore.requested(layout)) {
             List<MachineDTO> placed =
-                    localLayout.toDtos(
+                    localLayout.copies(
                             equipmentRepository.findAllByDeletedFalse().stream()
                                     .filter(e -> visible.test(e.getGymId()))
                                     .toList(),

@@ -16,19 +16,26 @@ import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.util.*;
 import java.util.function.Function;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 /**
- * A sandbox for machine positions: a JSON file in the backend repo (venue/equipment-locations.json),
- * read and written instead of the database by requests with "X-Map-Layout: local" (the admin Floor
- * Map's Local switch, the app's dev-only Local map layout switch). Machines are keyed by code and
+ * A sandbox map: a JSON file in the backend repo (venue/equipment-locations.json), read and written
+ * instead of the database by requests with "X-Map-Layout: local" (the admin Floor Map's Local switch,
+ * the app's dev-only Local map layout switch). Each database machine is a type there, and the file
+ * holds any number of copies of it ("Leg Curl 1 #2"), keyed by the type's code and the copy number and
  * placed by level (the floorNumber of a non-illustrative floor), so the file works on any database.
- * Outside the repo (prod) the file is missing: everything reads as unplaced and saves fail with 409.
+ * Outside the repo (prod) the file is missing: nothing is placed and saves fail with 409.
  */
 @Service
 public class LocalLayoutStore {
     public static final String HEADER = "X-Map-Layout";
+    /** Copies aren't database rows, so they have no live status. */
+    public static final String COPY_STATUS = "No live status";
 
-    public record Spot(String code, String name, int level, double x, double y) {}
+    public record Spot(String code, int copy, String name, int level, double x, double y) {
+        public String key() { return code + "#" + copy; }
+    }
 
     record Layout(int pxPerMetre, List<Spot> machines) {}
 
@@ -49,56 +56,73 @@ public class LocalLayoutStore {
         return "local".equalsIgnoreCase(header);
     }
 
-    /** Spots by machine code; empty when there's no file. */
-    public synchronized Map<String, Spot> read() {
-        if (!Files.exists(file)) return Map.of();
+    /** A copy's id in responses: negative, so it never matches a real machine, and the same on every read. */
+    public static long copyId(long typeId, int copy) {
+        return -(typeId * 1000 + copy);
+    }
+
+    /** The copies in the file; empty when there's no file. */
+    public synchronized List<Spot> read() {
+        if (!Files.exists(file)) return List.of();
         try {
-            Map<String, Spot> spots = new LinkedHashMap<>();
-            for (Spot s : mapper.readValue(file.toFile(), Layout.class).machines()) spots.put(s.code(), s);
-            return spots;
+            return mapper.readValue(file.toFile(), Layout.class).machines();
         } catch (IOException e) {
             throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Couldn't read " + file, e);
         }
     }
 
-    /** Adds or moves the given spots and removes the given codes, keeping the file sorted by level, then code. */
-    public synchronized void save(Collection<Spot> spots, Collection<String> removedCodes) {
+    /**
+     * Makes the given spots the level's copies: the level's other copies go, and a copy saved here
+     * leaves any other level. Keeps the file sorted by level, code, then copy.
+     */
+    public synchronized void replaceLevel(int level, Collection<Spot> spots) {
         Path dir = file.toAbsolutePath().getParent();
         if (!Files.isDirectory(dir))
             throw new ResponseStatusException(HttpStatus.CONFLICT,
                     "The local layout needs " + dir + " (run the backend from urec-live-backend)");
-        Map<String, Spot> all = new HashMap<>(read());
-        removedCodes.forEach(all::remove);
-        spots.forEach(s -> all.put(s.code(), s));
-        List<Spot> sorted = all.values().stream()
-                .sorted(Comparator.comparingInt(Spot::level).thenComparing(Spot::code))
+        Set<String> saved = spots.stream().map(Spot::key).collect(Collectors.toSet());
+        List<Spot> all = Stream.concat(
+                        read().stream().filter(s -> s.level() != level && !saved.contains(s.key())),
+                        spots.stream())
+                .sorted(Comparator.comparingInt(Spot::level).thenComparing(Spot::code).thenComparingInt(Spot::copy))
                 .toList();
         try {
             Path tmp = Files.createTempFile(dir, "equipment-locations", ".tmp");
-            mapper.writerWithDefaultPrettyPrinter().writeValue(tmp.toFile(), new Layout(20, sorted));
+            mapper.writerWithDefaultPrettyPrinter().writeValue(tmp.toFile(), new Layout(20, all));
             Files.move(tmp, file, StandardCopyOption.REPLACE_EXISTING);
         } catch (IOException e) {
             throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Couldn't write " + file, e);
         }
     }
 
-    /** The machines as DTOs with their positions from the file; machines it doesn't list are unplaced. */
-    public List<MachineDTO> toDtos(List<Equipment> machines, Function<Equipment, MachineDTO> toDto) {
-        Map<String, Spot> spots = read();
+    /**
+     * One DTO per copy of these machine types, on its type's gym's floor at the copy's level. Copies of
+     * other types, or on a level that gym has no building floor for, are left out.
+     */
+    public List<MachineDTO> copies(List<Equipment> types, Function<Equipment, MachineDTO> toDto) {
+        Map<String, Equipment> byCode = new HashMap<>();
+        types.stream().filter(e -> e.getCode() != null).forEach(e -> byCode.putIfAbsent(e.getCode(), e));
         List<FloorPlan> floors = floorPlans.findAllByActiveTrueOrderByFloorNumberAsc().stream()
                 .filter(f -> !f.isIllustrative())
                 .sorted(Comparator.comparing(FloorPlan::getId))
                 .toList();
-        return machines.stream().map(e -> {
-            MachineDTO dto = toDto.apply(e);
-            Spot s = spots.get(e.getCode());
-            FloorPlan plan = s == null ? null : floors.stream()
-                    .filter(f -> Objects.equals(f.getGymId(), e.getGymId()) && Objects.equals(f.getFloorNumber(), s.level()))
+        return read().stream().flatMap(s -> {
+            Equipment type = byCode.get(s.code());
+            FloorPlan plan = type == null ? null : floors.stream()
+                    .filter(f -> Objects.equals(f.getGymId(), type.getGymId()) && Objects.equals(f.getFloorNumber(), s.level()))
                     .findFirst().orElse(null);
-            dto.setFloorPlanId(plan == null ? null : plan.getId());
-            dto.setFloorX(plan == null ? null : s.x());
-            dto.setFloorY(plan == null ? null : s.y());
-            return dto;
+            if (plan == null) return Stream.empty();
+            MachineDTO dto = toDto.apply(type);
+            dto.setId(copyId(type.getId(), s.copy()));
+            dto.setTypeId(type.getId());
+            dto.setCopy(s.copy());
+            dto.setName(type.getName() + " #" + s.copy());
+            dto.setStatus(COPY_STATUS);
+            dto.setHeldByMe(false);
+            dto.setFloorPlanId(plan.getId());
+            dto.setFloorX(s.x());
+            dto.setFloorY(s.y());
+            return Stream.of(dto);
         }).toList();
     }
 }

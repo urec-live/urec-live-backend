@@ -21,7 +21,7 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-/** "X-Map-Layout: local" reads and writes machine positions in a JSON file, never the database. */
+/** "X-Map-Layout: local" reads and writes numbered copies of machines in a JSON file, never the database. */
 class LocalLayoutIntegrationTest extends ApiIntegrationTestSupport {
     @Autowired FloorPlanRepository floors;
     @Autowired GymRepository gyms;
@@ -56,49 +56,76 @@ class LocalLayoutIntegrationTest extends ApiIntegrationTestSupport {
         return objectMapper.readTree(body);
     }
 
-    static JsonNode byCode(JsonNode machines, String code) {
+    static JsonNode byField(JsonNode machines, String field, String value) {
         return StreamSupport.stream(machines.spliterator(), false)
-                .filter(m -> code.equals(m.get("code").asText())).findFirst().orElse(null);
+                .filter(m -> value.equals(m.get(field).asText())).findFirst().orElse(null);
     }
 
-    @Test void localSavesGoToTheFileAndOnlyLocalReadsSeeThem() throws Exception {
+    static JsonNode plan(JsonNode plans, long id) {
+        return StreamSupport.stream(plans.spliterator(), false)
+                .filter(p -> p.get("id").asLong() == id).findFirst().orElseThrow();
+    }
+
+    void saveLocal(String admin, FloorPlan f, Object body, int status) throws Exception {
+        mvc.perform(local(json(put("/api/admin/floor-plans/" + f.getId() + "/equipment"), body))
+                        .header("Authorization", bearer(admin)))
+                .andExpect(status().is(status));
+    }
+
+    @Test void localCopiesGoToTheFileAndOnlyLocalReadsSeeThem() throws Exception {
         var admin = tokenFor("local-layout-admin", "ROLE_ADMIN");
         var member = tokenFor("local-layout-member", "ROLE_USER");
         var f = floor(41, false);
         var bike = machine("LOCAL-LAYOUT-1", "Local bike", false);
 
-        mvc.perform(local(json(put("/api/admin/floor-plans/" + f.getId() + "/equipment"),
-                        List.of(fields("equipmentId", bike.getId(), "floorX", 120, "floorY", 80))))
-                        .header("Authorization", bearer(admin)))
-                .andExpect(status().isOk());
+        saveLocal(admin, f, List.of(
+                fields("equipmentId", bike.getId(), "copy", 1, "floorX", 120, "floorY", 80),
+                fields("equipmentId", bike.getId(), "copy", 2, "floorX", 200, "floorY", 90)), 200);
 
         assertNull(equipmentRepository.findById(bike.getId()).orElseThrow().getFloorPlan(), "database untouched");
         JsonNode saved = objectMapper.readTree(Path.of(layoutFile).toFile());
         assertEquals(20, saved.get("pxPerMetre").asInt());
-        assertEquals("LOCAL-LAYOUT-1", saved.get("machines").get(0).get("code").asText());
-        assertEquals(41, saved.get("machines").get(0).get("level").asInt());
-        assertEquals(120, saved.get("machines").get(0).get("x").asDouble());
+        assertEquals(2, saved.get("machines").size());
+        JsonNode firstSpot = saved.get("machines").get(0);
+        assertEquals("LOCAL-LAYOUT-1", firstSpot.get("code").asText());
+        assertEquals(1, firstSpot.get("copy").asInt());
+        assertEquals(41, firstSpot.get("level").asInt());
+        assertEquals(120, firstSpot.get("x").asDouble());
 
-        JsonNode localBike = byCode(read(member, local(get("/api/machines"))), "LOCAL-LAYOUT-1");
-        assertEquals(f.getId(), localBike.get("floorPlanId").asLong());
-        assertEquals(80, localBike.get("floorY").asDouble());
-        assertTrue(byCode(read(member, get("/api/machines")), "LOCAL-LAYOUT-1").get("floorPlanId").isNull());
+        // The app's map: one marker per copy, neutral, pointing back at the machine
+        JsonNode copies = plan(read(member, local(get("/api/machines/floor-plans"))), f.getId()).get("equipment");
+        assertEquals(2, copies.size());
+        JsonNode second = byField(copies, "name", "Local bike #2");
+        assertEquals(-(bike.getId() * 1000 + 2), second.get("id").asLong());
+        assertEquals(bike.getId(), second.get("typeId").asLong());
+        assertEquals(2, second.get("copy").asInt());
+        assertEquals("No live status", second.get("status").asText());
+        assertEquals(f.getId(), second.get("floorPlanId").asLong());
+        assertEquals(90, second.get("floorY").asDouble());
+        assertTrue(plan(read(member, get("/api/machines/floor-plans")), f.getId()).get("equipment").isEmpty());
 
-        JsonNode plans = read(member, local(get("/api/machines/floor-plans")));
-        JsonNode plan = StreamSupport.stream(plans.spliterator(), false)
-                .filter(p -> p.get("id").asLong() == f.getId()).findFirst().orElseThrow();
-        assertNotNull(byCode(plan.get("equipment"), "LOCAL-LAYOUT-1"));
-        assertNull(byCode(read(admin, local(get("/api/admin/floor-plans/unassigned-equipment"))), "LOCAL-LAYOUT-1"));
-        assertNotNull(byCode(read(admin, get("/api/admin/floor-plans/unassigned-equipment")), "LOCAL-LAYOUT-1"));
+        // The machine list stays the real machines, whatever the header
+        JsonNode listed = byField(read(member, local(get("/api/machines"))), "code", "LOCAL-LAYOUT-1");
+        assertEquals(bike.getId(), listed.get("id").asLong());
+        assertTrue(listed.get("floorPlanId").isNull());
+        assertTrue(listed.get("typeId").isNull());
 
-        mvc.perform(local(delete("/api/admin/floor-plans/" + f.getId() + "/equipment/" + bike.getId()))
-                        .header("Authorization", bearer(admin)))
-                .andExpect(status().isOk());
+        // The admin's floor shows the copies, and the catalog still offers the machine
+        assertEquals(2, plan(read(admin, local(get("/api/admin/floor-plans"))), f.getId()).get("equipment").size());
+        assertNotNull(byField(read(admin, local(get("/api/admin/floor-plans/unassigned-equipment"))), "code", "LOCAL-LAYOUT-1"));
+
+        // Saving the floor's list replaces it, so removing every copy is an empty save
+        saveLocal(admin, f, List.of(fields("equipmentId", bike.getId(), "copy", 2, "floorX", 50, "floorY", 60)), 200);
+        assertEquals(List.of("Local bike #2"), names(plan(read(admin, local(get("/api/admin/floor-plans"))), f.getId()).get("equipment")));
+        saveLocal(admin, f, List.of(), 200);
         assertEquals(0, objectMapper.readTree(Path.of(layoutFile).toFile()).get("machines").size());
-        assertNotNull(byCode(read(admin, local(get("/api/admin/floor-plans/unassigned-equipment"))), "LOCAL-LAYOUT-1"));
     }
 
-    @Test void cloudSavesLeaveTheFileAloneAndLocalSavesNeedARealFloor() throws Exception {
+    static List<String> names(JsonNode machines) {
+        return StreamSupport.stream(machines.spliterator(), false).map(m -> m.get("name").asText()).toList();
+    }
+
+    @Test void cloudSavesLeaveTheFileAloneAndLocalSavesNeedCopyNumbersAndARealFloor() throws Exception {
         var admin = tokenFor("local-layout-admin-2", "ROLE_ADMIN");
         var real = floor(42, false);
         var drawing = floor(43, true);
@@ -111,14 +138,18 @@ class LocalLayoutIntegrationTest extends ApiIntegrationTestSupport {
         assertEquals(real.getId(), equipmentRepository.findById(rower.getId()).orElseThrow().getFloorPlan().getId());
         assertFalse(Files.exists(Path.of(layoutFile)));
 
-        mvc.perform(local(json(put("/api/admin/floor-plans/" + drawing.getId() + "/equipment"),
-                        List.of(fields("equipmentId", rower.getId(), "floorX", 10, "floorY", 20))))
-                        .header("Authorization", bearer(admin)))
-                .andExpect(status().isBadRequest());
+        saveLocal(admin, drawing, List.of(fields("equipmentId", rower.getId(), "copy", 1, "floorX", 10, "floorY", 20)), 400);
+        saveLocal(admin, real, List.of(fields("equipmentId", rower.getId(), "floorX", 10, "floorY", 20)), 400);
+        saveLocal(admin, real, List.of(fields("equipmentId", rower.getId(), "copy", 0, "floorX", 10, "floorY", 20)), 400);
+        saveLocal(admin, real, List.of(fields("equipmentId", rower.getId(), "copy", 1000, "floorX", 10, "floorY", 20)), 400);
+        saveLocal(admin, real, List.of(
+                fields("equipmentId", rower.getId(), "copy", 1, "floorX", 10, "floorY", 20),
+                fields("equipmentId", rower.getId(), "copy", 1, "floorX", 30, "floorY", 40)), 400);
         mvc.perform(local(delete("/api/admin/floor-plans/" + real.getId() + "/equipment/" + rower.getId()))
                         .header("Authorization", bearer(admin)))
-                .andExpect(status().isBadRequest()); // on the floor in the database, not in the file
+                .andExpect(status().isBadRequest()); // local removals are saves; never the database row
         assertFalse(Files.exists(Path.of(layoutFile)));
+        assertEquals(real.getId(), equipmentRepository.findById(rower.getId()).orElseThrow().getFloorPlan().getId());
 
         var cleanup = equipmentRepository.findById(rower.getId()).orElseThrow();
         cleanup.setFloorPlan(null);
