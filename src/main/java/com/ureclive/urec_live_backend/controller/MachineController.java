@@ -8,7 +8,7 @@ import com.ureclive.urec_live_backend.entity.FloorPlan;
 import com.ureclive.urec_live_backend.repository.EquipmentRepository;
 import com.ureclive.urec_live_backend.repository.ExerciseRepository;
 import com.ureclive.urec_live_backend.repository.FloorPlanRepository;
-import com.ureclive.urec_live_backend.service.LocalLayoutStore;
+import com.ureclive.urec_live_backend.service.EquipmentPlacements;
 import com.ureclive.urec_live_backend.service.ActivityLogService;
 import com.ureclive.urec_live_backend.service.CvAvailabilityService;
 
@@ -32,7 +32,7 @@ import java.util.stream.Collectors;
 public class MachineController {
 
     @Autowired private com.ureclive.urec_live_backend.service.GymAccessService gymAccess;
-    @Autowired private LocalLayoutStore localLayout;
+    @Autowired private EquipmentPlacements placements;
 
     private static final Logger logger = LoggerFactory.getLogger(MachineController.class);
     private final EquipmentRepository equipmentRepository;
@@ -367,8 +367,7 @@ public class MachineController {
 
     // ✅ Get all floor plans with equipment grouped by floor
     @GetMapping("/floor-plans")
-    public List<FloorPlanResponse> getFloorPlans(
-            @RequestHeader(value = LocalLayoutStore.HEADER, required = false) String layout) {
+    public List<FloorPlanResponse> getFloorPlans() {
         logger.info("[GET /api/machines/floor-plans] Fetching all floor plans with equipment");
         Predicate<Long> visible = gymAccess.visibleFilter();
         List<FloorPlan> plans =
@@ -394,41 +393,26 @@ public class MachineController {
             return List.of(FloorPlanResponse.from(defaultPlan, allEquipment));
         }
 
-        if (LocalLayoutStore.requested(layout)) {
-            List<MachineDTO> placed =
-                    localLayout.copies(
-                            equipmentRepository.findAllByDeletedFalse().stream()
-                                    .filter(e -> visible.test(e.getGymId()))
-                                    .toList(),
-                            this::toMachineDto);
-            return plans.stream()
-                    .map(plan -> FloorPlanResponse.from(plan, placed.stream()
-                            .filter(d -> plan.getId().equals(d.getFloorPlanId()))
-                            .toList()))
-                    .toList();
-        }
-
+        // Each floor's numbered copies of machines (equipment_placements), placed by staff on the Floor Map
+        List<MachineDTO> copies =
+                placements.copies(
+                        plans,
+                        equipmentRepository.findAllByDeletedFalse().stream()
+                                .filter(e -> visible.test(e.getGymId()))
+                                .toList(),
+                        this::toMachineDto);
         return plans.stream()
-                .map(
-                        plan -> {
-                            List<MachineDTO> equipment =
-                                    equipmentRepository
-                                            .findAllByDeletedFalseAndFloorPlanId(plan.getId())
-                                            .stream()
-                                            .filter(e -> visible.test(e.getGymId()))
-                                            .map(this::toMachineDto)
-                                            .collect(Collectors.toList());
-                            return FloorPlanResponse.from(plan, equipment);
-                        })
-                .collect(Collectors.toList());
+                .map(plan -> FloorPlanResponse.from(plan, copies.stream()
+                        .filter(d -> plan.getId().equals(d.getFloorPlanId()))
+                        .toList()))
+                .toList();
     }
 
     // Backward-compatible single floor plan endpoint
     @GetMapping("/floor-plan")
-    public org.springframework.http.ResponseEntity<FloorPlanResponse> getFloorPlan(
-            @RequestHeader(value = LocalLayoutStore.HEADER, required = false) String layout) {
+    public org.springframework.http.ResponseEntity<FloorPlanResponse> getFloorPlan() {
         logger.info("[GET /api/machines/floor-plan] Fetching primary floor plan");
-        List<FloorPlanResponse> plans = getFloorPlans(layout);
+        List<FloorPlanResponse> plans = getFloorPlans();
         return org.springframework.http.ResponseEntity.ok(plans.get(0));
     }
 

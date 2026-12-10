@@ -1,4 +1,5 @@
 package com.ureclive.urec_live_backend;
+import com.ureclive.urec_live_backend.entity.EquipmentPlacement;
 import com.ureclive.urec_live_backend.entity.FloorPlan;
 import com.ureclive.urec_live_backend.repository.*;
 import java.util.List;
@@ -16,6 +17,7 @@ class MapDemoIntegrationTest {
     @Autowired VenueFloorsInitializer venue;
     @Autowired FloorPlanRepository floors;
     @Autowired EquipmentRepository machines;
+    @Autowired EquipmentPlacementRepository placements;
     @Test void createsTheBuildingFloorsAnd160UnplacedMachinesAndNeverOverwritesEdits() throws Exception {
         var created=floors.findAllByActiveTrueOrderByFloorNumberAsc();
         assertEquals(List.of(1,2,3,4,5),created.stream().map(FloorPlan::getFloorNumber).toList());
@@ -27,12 +29,12 @@ class MapDemoIntegrationTest {
         assertTrue(machines.findAll().stream().allMatch(m->m.getFloorPlan()==null&&m.getFloorX()==null));
         // Staff place a machine, rename a floor and take a machine out of order; restarts keep all of it.
         var floor=created.getFirst();floor.setName("Staff edited name");floors.save(floor);
-        var machine=machines.findAll().getFirst();machine.setStatus("Out of Order");machine.setFloorPlan(floor);machine.setFloorX(1000.0);machine.setFloorY(400.0);machines.save(machine);
+        var machine=machines.findAll().getFirst();machine.setStatus("Out of Order");machines.save(machine);placements.save(new EquipmentPlacement(machine.getId(),1,floor.getId(),1000,400));
         venue.run(new DefaultApplicationArguments());demo.run(new DefaultApplicationArguments());
         assertEquals(5,floors.count());assertEquals(160,machines.count());
         assertEquals("Staff edited name",floors.findById(floor.getId()).orElseThrow().getName());
         var after=machines.findById(machine.getId()).orElseThrow();
-        assertEquals("Out of Order",after.getStatus());assertEquals(floor.getId(),after.getFloorPlan().getId());assertEquals(1000.0,after.getFloorX());
+        assertEquals("Out of Order",after.getStatus());assertEquals(List.of(1000.0),placements.findAllByFloorPlanIdIn(List.of(floor.getId())).stream().map(EquipmentPlacement::getFloorX).toList());
         // A floor an admin deleted stays deleted.
         floor.setActive(false);floors.save(floor);
         venue.run(new DefaultApplicationArguments());

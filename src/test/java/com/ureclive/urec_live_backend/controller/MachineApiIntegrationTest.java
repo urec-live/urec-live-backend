@@ -2,9 +2,13 @@ package com.ureclive.urec_live_backend.controller;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.ureclive.urec_live_backend.entity.Equipment;
+import com.ureclive.urec_live_backend.entity.EquipmentPlacement;
 import com.ureclive.urec_live_backend.entity.EquipmentStatuses;
 import com.ureclive.urec_live_backend.entity.Exercise;
+import com.ureclive.urec_live_backend.entity.FloorPlan;
+import com.ureclive.urec_live_backend.repository.EquipmentPlacementRepository;
 import com.ureclive.urec_live_backend.repository.ExerciseRepository;
+import com.ureclive.urec_live_backend.repository.FloorPlanRepository;
 import com.ureclive.urec_live_backend.repository.GymRepository;
 import jakarta.persistence.EntityManagerFactory;
 import org.hibernate.SessionFactory;
@@ -51,6 +55,8 @@ class MachineApiIntegrationTest extends ApiIntegrationTestSupport {
 
     @Autowired private ExerciseRepository exerciseRepository;
     @Autowired private GymRepository gymRepository;
+    @Autowired private FloorPlanRepository floorPlanRepository;
+    @Autowired private EquipmentPlacementRepository placementRepository;
     @Autowired private TransactionTemplate transactionTemplate;
     @Autowired private EntityManagerFactory entityManagerFactory;
     @Autowired @Qualifier("brokerChannel") private AbstractSubscribableChannel brokerChannel;
@@ -171,6 +177,16 @@ class MachineApiIntegrationTest extends ApiIntegrationTestSupport {
         long machines = equipmentRepository.count();
         assertTrue(machines >= 50, "needs the seeded machines to mean anything, found " + machines);
 
+        // A floor with a copy of every machine, so the floor plans list goes through the copies
+        FloorPlan floor = new FloorPlan();
+        floor.setName("Query count floor");
+        floor.setFloorNumber(90);
+        floor.setGymId(gymRepository.findByName("UREC").orElseThrow().getId());
+        FloorPlan savedFloor = floorPlanRepository.save(floor);
+        List<EquipmentPlacement> copies = placementRepository.saveAll(equipmentRepository.findAllByDeletedFalse().stream()
+                .map(e -> new EquipmentPlacement(e.getId(), 900, savedFloor.getId(), 10, 10))
+                .toList());
+
         Statistics statistics = entityManagerFactory.unwrap(SessionFactory.class).getStatistics();
         boolean wasEnabled = statistics.isStatisticsEnabled();
         statistics.setStatisticsEnabled(true);
@@ -180,13 +196,15 @@ class MachineApiIntegrationTest extends ApiIntegrationTestSupport {
             assertTrue(listQueries < 10, "GET /api/machines ran " + listQueries + " queries for " + machines + " machines");
 
             long floorQueries = queriesFor(statistics, "/api/machines/floor-plans");
-            assertTrue(floorQueries < 10, "GET /api/machines/floor-plans ran " + floorQueries + " queries for " + machines + " machines");
+            assertTrue(floorQueries < 10, "GET /api/machines/floor-plans ran " + floorQueries + " queries for " + copies.size() + " copies");
 
             // The machine picker's list; Running has the 6 seeded treadmills
             long pickerQueries = queriesFor(statistics, "/api/machines/exercise/Running");
             assertTrue(pickerQueries < 8, "GET /api/machines/exercise/Running ran " + pickerQueries + " queries for 6 machines");
         } finally {
             statistics.setStatisticsEnabled(wasEnabled);
+            placementRepository.deleteAll(copies);
+            floorPlanRepository.delete(savedFloor);
         }
     }
 

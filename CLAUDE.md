@@ -35,7 +35,7 @@ UREC Live is a cross-platform gym management and fitness tracking platform targe
 
 ### Database Schema
 
-Core tables include `users`, `roles`, `user_roles`, `equipment`, `exercise`, `equipment_exercise`, `workout_sessions`, `workout_sets`, `workout_plans`, `day_plans`, `day_plan_items`, `floor_plans`, `activity_log`, `equipment_issue_reports`, `help_requests`, `user_badges`, `user_league_scores`, `community_messages`, `direct_messages`, `chat_message_reactions`, `chat_message_reports`, and `chat_media`.
+Core tables include `users`, `roles`, `user_roles`, `equipment`, `exercise`, `equipment_exercise`, `workout_sessions`, `workout_sets`, `workout_plans`, `day_plans`, `day_plan_items`, `floor_plans`, `equipment_placements`, `activity_log`, `equipment_issue_reports`, `help_requests`, `user_badges`, `user_league_scores`, `community_messages`, `direct_messages`, `chat_message_reactions`, `chat_message_reports`, and `chat_media`.
 
 - Schema auto-managed via `spring.jpa.hibernate.ddl-auto=update`
 - `DataInitializer` seeds 40+ exercises across all muscle groups on first startup
@@ -53,7 +53,8 @@ Core tables include `users`, `roles`, `user_roles`, `equipment`, `exercise`, `eq
 - **EquipmentIssueReport** — equipment, reporter (User), severity (`IssueSeverity`, worst first: OUT_OF_ORDER/DAMAGED, then MISSING/MOVED for a machine the floor map shows in the wrong place; adding a value needs a migration that drops Hibernate's `severity` check constraint, see `migrations/20261201_issue_severity_map_reports.sql`), description (10–1000 chars), status (`IssueStatus`: REPORTED → ACKNOWLEDGED → IN_PROGRESS → RESOLVED), reportedAt, updatedAt, resolvedAt, withdrawnAt (set when the member withdrew it as a mistake; it's then RESOLVED for good). One open report per member per machine (409 otherwise). Reports don't change `Equipment.status`, except that resolving the last open report on an Out of Order machine puts it back to Available.
 - **HelpRequest** — a member's "Call staff" at a machine: member, equipment, optional exercise, status (`HelpRequestStatus`: open REQUEST_RECEIVED/ON_THE_WAY/TOO_BUSY, closed RESOLVED/CANCELLED/EXPIRED), staff (who last responded), createdAt, updatedAt, firstResponseAt, closedAt, closedBy (`HelpRequestClosedBy`: STAFF/MEMBER/SYSTEM), `@Version`. One open request per member (409 otherwise). `HelpRequestExpiryJob` expires requests idle for 30 min.
 - **WorkoutPlan / DayPlan / DayPlanItem** — reusable weekly plans and ordered muscle-group targets
-- **FloorPlan** — floor metadata and equipment positions
+- **FloorPlan** — floor metadata and rooms (`layout`)
+- **EquipmentPlacement** — one numbered copy of a machine on a floor map (`equipment_id`, `copy_number`, `floor_plan_id`, `floor_x`, `floor_y`; plain ids, no relations). `(equipment_id, copy_number)` is unique across floors
 - **UserBadge / UserLeagueScore** — achievement and leaderboard state
 - **CommunityMessage / DirectMessage** — persisted community and one-to-one chat messages; shared columns in `ChatMessageBase` (`kind` TEXT/GIF/STICKER/IMAGE, embedded `MessageMedia` (KLIPY URLs, or `media_upload_id` for a photo), `clientId`, `deletedAt`, `removedByStaff`). Enums on these tables use `EnumStringConverter` subclasses instead of `@Enumerated`, so adding a value never trips a check constraint that ddl-auto=update can't widen; a name the running build doesn't know (from a newer deploy) reads as the converter's null default instead of failing the query. `(sender_username, client_id)` is unique
 - **MessageReaction** — one emoji per member per message (channel + message id, no FK, since messages live in two tables)
@@ -176,17 +177,16 @@ The app's community chat and DMs (`app/chat/`) use these. The app also calls `PO
 | PUT | `/api/admin/chat-reports/{community\|dm}/{messageId}/dismiss` | Close the open reports, keep the message; 409 if none open, or if another admin resolved them at the same moment |
 | PUT | `/api/admin/chat-reports/{community\|dm}/{messageId}/remove` | "Removed by staff" for members (broadcast live), reports ACTIONED; 404 if never reported; 409 if already removed, or if another admin resolved the reports at the same moment |
 
-`/api/admin/floor-plans` supports floor-plan CRUD, unassigned-equipment listing, bulk position updates, and removing equipment from a floor. `PUT /api/admin/equipment/{id}/position` updates one equipment position.
+`/api/admin/floor-plans` supports floor-plan CRUD, the equipment catalog (`/unassigned-equipment`, every machine) and saving a floor's copies. `PUT /api/admin/equipment/{id}/position` still sets the old per-machine position columns, which the maps no longer read.
 
 `VenueFloorsInitializer` gives the UREC gym the real building's floors (Levels 1 to 5) from `venue/urec-floors.json` on startup: each level the gym has never had a real (non-illustrative) floor for, deleted ones included, so a level added to the file later reaches an existing database and a floor an admin deleted stays deleted. Rooms are in pixels at 20 per metre, the frame the app's Mapbox map uses, so positions admins save line up there. The JSON is generated by the app's `scripts/export-venue-floors.ts`; regenerate it when the app's trace changes. It doesn't run under the `test` profile (only with `map-demo`).
 
-`X-Map-Layout: local` switches the map to the repo's `venue/equipment-locations.json` (`LocalLayoutStore`; the property `urec.map.local-layout-file`, relative to the working folder). There, each machine is a type, and the file holds numbered copies of it (`{code, copy, name, level, x, y}`), keyed by code + copy and placed by level (the `floorNumber` of an active non-illustrative floor of the machine's gym). With the header:
-- `GET /api/machines/floor-plans` (and `/floor-plan`) and the admin floor-plan list return the copies as `MachineDTO`s. A copy's id is `-(machine id × 1000 + copy)`, so it never matches a real machine; it also carries `typeId`, `copy`, the name `<name> #<copy>` and the status `LocalLayoutStore.COPY_STATUS` ("No live status").
-- The admin unassigned list is the catalog: every machine.
-- The bulk position save needs `copy` on each entry (1–999, once each) and replaces that level's copies, so an empty list clears the level.
-- Remove answers 400, so it never reaches the database.
+The floor maps place numbered **copies** of machines (`EquipmentPlacements`, table `equipment_placements`): each machine row is a type, and admins place any number of copies of it. A copy's number is unique for its machine across floors.
+- `GET /api/machines/floor-plans` (and `/floor-plan`) and the admin floor-plan responses list each floor's copies as `MachineDTO`s. A copy's id is `-(machine id × 1000 + copy)`, so it never matches a real machine; it also carries `typeId`, `copy`, the name `<name> #<copy>` and the status `EquipmentPlacements.COPY_STATUS` ("No live status"). Copies of deleted machines are left out. With no floors at all, `/floor-plans` still returns one virtual "Gym Floor" with every machine.
+- `PUT /api/admin/floor-plans/{id}/equipment` takes the floor's whole list (`{equipmentId, copy, floorX, floorY}`, `copy` 1–999 and once each) and replaces its copies, so an empty list clears the floor. A number the machine uses on another floor is a 409 naming it. The old rows are removed with a bulk delete first: Hibernate flushes inserts before entity deletes, which would break the unique key when a copy is saved again.
+- Resizing a floor can't strand a copy outside it (400), and deleting a floor deletes its copies.
 
-`GET /api/machines` ignores the header. A missing file means nothing is placed, and a missing folder makes saves 409. The admin Floor Map's Local layout switch and the app's dev-only Settings switch send the header. Tests use `target/test-equipment-locations.json` (`application-test.properties`); `src/test/resources/application-map-demo.properties` points the map demo back at the repo file. Testing: `docs/MAP_PLACEMENT_TESTING.md`.
+`GET /api/machines` lists the machines themselves. The admin Floor Map keeps unsaved changes as a draft in the browser until Save. Testing: `docs/MAP_PLACEMENT_TESTING.md`.
 
 Admin-made status changes (the out-of-order endpoint, `PUT /api/admin/equipment/{id}`, and the automatic return to service) go through `MachineStatusService`, which broadcasts to `/topic/machines` (after the same `CvAvailabilityService` pass as the machine endpoints) and logs `EQUIPMENT_OUT_OF_ORDER` / `EQUIPMENT_BACK_IN_SERVICE`.
 

@@ -7,7 +7,8 @@ import com.ureclive.urec_live_backend.entity.Exercise;
 import com.ureclive.urec_live_backend.entity.FloorPlan;
 import com.ureclive.urec_live_backend.repository.EquipmentRepository;
 import com.ureclive.urec_live_backend.repository.FloorPlanRepository;
-import com.ureclive.urec_live_backend.service.LocalLayoutStore;
+import com.ureclive.urec_live_backend.entity.EquipmentPlacement;
+import com.ureclive.urec_live_backend.service.EquipmentPlacements;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -18,7 +19,6 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 import java.util.Map;
-import java.util.stream.Collectors;
 
 @RestController
 @RequestMapping("/api/admin/floor-plans")
@@ -27,7 +27,7 @@ import java.util.stream.Collectors;
 public class AdminFloorPlanController {
     @Autowired private com.ureclive.urec_live_backend.service.FloorLayoutValidator layoutValidator;
     @Autowired private com.ureclive.urec_live_backend.service.UrecAdminScope facility;
-    @Autowired private LocalLayoutStore localLayout;
+    @Autowired private EquipmentPlacements placements;
 
     @org.springframework.beans.factory.annotation.Autowired
     private com.ureclive.urec_live_backend.repository.GymRepository gymRepository;
@@ -45,33 +45,11 @@ public class AdminFloorPlanController {
     }
 
     @GetMapping
-    public List<FloorPlanResponse> getAll(
-            @RequestHeader(value = LocalLayoutStore.HEADER, required = false) String layout) {
+    public List<FloorPlanResponse> getAll() {
         logger.info("[GET /api/admin/floor-plans] Fetching all floor plans");
-        List<FloorPlan> plans = floorPlanRepository.findAllByActiveTrueOrderByFloorNumberAsc();
-        if (LocalLayoutStore.requested(layout)) {
-            List<MachineDTO> placed = localCopies();
-            return plans.stream()
-                    .filter(f -> facility.includes(f.getGymId()))
-                    .map(plan -> FloorPlanResponse.from(plan, placed.stream()
-                            .filter(d -> plan.getId().equals(d.getFloorPlanId()))
-                            .toList()))
-                    .toList();
-        }
-
-        return plans.stream()
+        return withCopies(floorPlanRepository.findAllByActiveTrueOrderByFloorNumberAsc().stream()
                 .filter(f -> facility.includes(f.getGymId()))
-                .map(
-                        plan -> {
-                            List<MachineDTO> equipment =
-                                    equipmentRepository
-                                            .findAllByDeletedFalseAndFloorPlanId(plan.getId())
-                                            .stream()
-                                            .map(e -> new MachineDTO(e, getPrimaryExerciseName(e)))
-                                            .collect(Collectors.toList());
-                            return FloorPlanResponse.from(plan, equipment);
-                        })
-                .collect(Collectors.toList());
+                .toList());
     }
 
     @PutMapping("/{id}/layout")
@@ -84,21 +62,14 @@ public class AdminFloorPlanController {
         layoutValidator.validate(layout, plan.getWidth(), plan.getHeight());
         plan.setLayout(layout);
         floorPlanRepository.save(plan);
-        return FloorPlanResponse.from(plan, equipmentRepository.findAllByDeletedFalseAndFloorPlanId(id)
-                .stream().map(e -> new MachineDTO(e, getPrimaryExerciseName(e))).toList());
+        return withCopies(plan);
     }
 
+    /** The catalog the Floor Map places copies from: every machine, however many copies are placed. */
     @GetMapping("/unassigned-equipment")
-    public List<MachineDTO> getUnassignedEquipment(
-            @RequestHeader(value = LocalLayoutStore.HEADER, required = false) String layout) {
-        logger.info(
-                "[GET /api/admin/floor-plans/unassigned-equipment] Fetching unassigned equipment");
-        if (LocalLayoutStore.requested(layout)) // the local layout's catalog: every machine, however many copies are placed
-            return facilityMachines().stream().map(e -> new MachineDTO(e, getPrimaryExerciseName(e))).toList();
-        return equipmentRepository.findAllByDeletedFalseAndFloorPlanIsNull().stream()
-                .filter(e -> facility.includes(e.getGymId()))
-                .map(e -> new MachineDTO(e, getPrimaryExerciseName(e)))
-                .collect(Collectors.toList());
+    public List<MachineDTO> getUnassignedEquipment() {
+        logger.info("[GET /api/admin/floor-plans/unassigned-equipment] Fetching the equipment catalog");
+        return facilityMachines().stream().map(e -> new MachineDTO(e, getPrimaryExerciseName(e))).toList();
     }
 
     @PostMapping
@@ -146,22 +117,14 @@ public class AdminFloorPlanController {
             plan.setFloorNumber(((Number) body.get("floorNumber")).intValue());
 
         layoutValidator.validate(plan.getLayout(), plan.getWidth(), plan.getHeight());
-        for (Equipment e : equipmentRepository.findAllByDeletedFalseAndFloorPlanId(id)) {
-            if (e.getFloorX() != null && e.getFloorY() != null)
-                layoutValidator.point(e.getFloorX(), e.getFloorY(), plan.getWidth(), plan.getHeight());
-        }
-        FloorPlan saved = floorPlanRepository.save(plan);
-
-        List<MachineDTO> equipment =
-                equipmentRepository.findAllByDeletedFalseAndFloorPlanId(saved.getId()).stream()
-                        .map(e -> new MachineDTO(e, getPrimaryExerciseName(e)))
-                        .collect(Collectors.toList());
-
-        return FloorPlanResponse.from(saved, equipment);
+        for (EquipmentPlacement copy : placements.onFloor(id))
+            layoutValidator.point(copy.getFloorX(), copy.getFloorY(), plan.getWidth(), plan.getHeight());
+        return withCopies(floorPlanRepository.save(plan));
     }
 
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
+    @org.springframework.transaction.annotation.Transactional
     public void delete(@PathVariable Long id) {
         logger.info("[DELETE /api/admin/floor-plans/{}] Soft-deleting floor plan", id);
         FloorPlan plan =
@@ -171,7 +134,8 @@ public class AdminFloorPlanController {
                         .orElseThrow(() -> new org.springframework.web.server.ResponseStatusException(HttpStatus.NOT_FOUND, "Floor plan not found"));
         plan.setActive(false);
 
-        // Unassign equipment from this floor
+        placements.clearFloor(id);
+        // Machine rows placed before copies existed
         List<Equipment> equipment = equipmentRepository.findAllByDeletedFalseAndFloorPlanId(id);
         for (Equipment e : equipment) {
             e.setFloorPlan(null);
@@ -182,17 +146,16 @@ public class AdminFloorPlanController {
         floorPlanRepository.save(plan);
     }
 
-    /** {@code copy} is the copy's number in the local layout (required there, ignored for the database). */
-    public record EquipmentMapPosition(Long equipmentId, Double floorX, Double floorY, String floorLabel, Integer copy) {}
+    /** One copy of machine {@code equipmentId}: its number (1–999, unique per machine across floors) and spot. */
+    public record EquipmentMapPosition(Long equipmentId, Double floorX, Double floorY, Integer copy) {}
 
+    /** Saves a floor's whole list of copies, so an empty list clears it. */
     @PutMapping("/{id}/equipment")
     @org.springframework.transaction.annotation.Transactional
     public FloorPlanResponse updateEquipmentPositions(
-            @PathVariable Long id, @RequestBody List<EquipmentMapPosition> positions,
-            @RequestHeader(value = LocalLayoutStore.HEADER, required = false) String layout) {
-        boolean local = LocalLayoutStore.requested(layout);
+            @PathVariable Long id, @RequestBody List<EquipmentMapPosition> positions) {
         logger.info(
-                "[PUT /api/admin/floor-plans/{}/equipment] Bulk updating {} positions",
+                "[PUT /api/admin/floor-plans/{}/equipment] Saving {} copies",
                 id,
                 positions.size());
         FloorPlan plan =
@@ -202,75 +165,35 @@ public class AdminFloorPlanController {
                         .orElseThrow(() -> new org.springframework.web.server.ResponseStatusException(HttpStatus.NOT_FOUND, "Floor plan not found"));
 
         layoutValidator.check(positions.size() <= 1000, "At most 1000 positions");
-        layoutValidator.check(!local || (!plan.isIllustrative() && Boolean.TRUE.equals(plan.getActive())), "The local layout uses the building floors only");
-        List<LocalLayoutStore.Spot> spots = new java.util.ArrayList<>();
+        List<EquipmentPlacement> copies = new java.util.ArrayList<>();
+        Map<Long, String> names = new java.util.HashMap<>();
+        java.util.Set<String> keys = new java.util.HashSet<>();
         for (EquipmentMapPosition pos : positions) {
             layoutValidator.check(pos != null && pos.equipmentId() != null, "Equipment ID is required");
-            Long equipmentId = pos.equipmentId();
-            Double floorX = pos.floorX();
-            Double floorY = pos.floorY();
-            String floorLabel = pos.floorLabel();
-
             Equipment equipment =
                     equipmentRepository
-                            .findById(equipmentId)
+                            .findById(pos.equipmentId())
                             .filter(e -> facility.includes(e.getGymId()))
                             .orElseThrow(
                                     () ->
                                             new org.springframework.web.server.ResponseStatusException(HttpStatus.NOT_FOUND, "Equipment not found"));
             layoutValidator.check(java.util.Objects.equals(equipment.getGymId(), plan.getGymId()) && !equipment.isDeleted() && Boolean.TRUE.equals(plan.getActive()), "Equipment and active floor must belong to the same gym");
-            layoutValidator.point(floorX, floorY, plan.getWidth(), plan.getHeight());
-            layoutValidator.check(floorLabel == null || floorLabel.length() <= 50, "Label is too long");
-            if (local) {
-                Integer copy = pos.copy();
-                layoutValidator.check(copy != null && copy >= 1 && copy <= 999, "A copy number from 1 to 999 is required");
-                layoutValidator.check(equipment.getCode() != null, "The machine needs a code");
-                var spot = new LocalLayoutStore.Spot(equipment.getCode(), copy, equipment.getName(), plan.getFloorNumber(), floorX, floorY);
-                layoutValidator.check(spots.stream().noneMatch(s -> s.key().equals(spot.key())), "Each copy can be placed only once");
-                spots.add(spot);
-                continue;
-            }
-            equipment.setFloorPlan(plan);
-            equipment.setFloorX(floorX);
-            equipment.setFloorY(floorY);
-            if (floorLabel != null) equipment.setFloorLabel(floorLabel);
-            equipmentRepository.save(equipment);
+            layoutValidator.point(pos.floorX(), pos.floorY(), plan.getWidth(), plan.getHeight());
+            Integer copy = pos.copy();
+            layoutValidator.check(copy != null && copy >= 1 && copy <= 999, "A copy number from 1 to 999 is required");
+            layoutValidator.check(keys.add(equipment.getId() + "#" + copy), "Each copy can be placed only once");
+            names.put(equipment.getId(), equipment.getName());
+            copies.add(new EquipmentPlacement(equipment.getId(), copy, plan.getId(), pos.floorX(), pos.floorY()));
         }
-        if (local) { // the body is the floor's whole list of copies, so an empty one clears it
-            localLayout.replaceLevel(plan.getFloorNumber(), spots);
-            return FloorPlanResponse.from(plan, localCopies().stream()
-                    .filter(d -> plan.getId().equals(d.getFloorPlanId()))
-                    .toList());
-        }
-
-        List<MachineDTO> equipment =
-                equipmentRepository.findAllByDeletedFalseAndFloorPlanId(plan.getId()).stream()
-                        .map(e -> new MachineDTO(e, getPrimaryExerciseName(e)))
-                        .collect(Collectors.toList());
-
-        return FloorPlanResponse.from(plan, equipment);
+        placements.replaceFloor(plan, copies, names);
+        return withCopies(plan);
     }
 
-    @DeleteMapping("/{floorId}/equipment/{equipmentId}")
-    public void removeEquipmentFromFloor(
-            @PathVariable Long floorId, @PathVariable Long equipmentId,
-            @RequestHeader(value = LocalLayoutStore.HEADER, required = false) String layout) {
-        logger.info(
-                "[DELETE /api/admin/floor-plans/{}/equipment/{}] Removing equipment from floor",
-                floorId,
-                equipmentId);
-        layoutValidator.check(!LocalLayoutStore.requested(layout), "In the local layout, remove copies on the map and press Save");
-        Equipment equipment =
-                equipmentRepository
-                        .findById(equipmentId)
-                        .filter(e -> facility.includes(e.getGymId()))
-                        .orElseThrow(
-                                () -> new org.springframework.web.server.ResponseStatusException(HttpStatus.NOT_FOUND, "Equipment not found"));
-        layoutValidator.check(equipment.getFloorPlan() != null && equipment.getFloorPlan().getId().equals(floorId), "Equipment is not on this floor");
-        equipment.setFloorPlan(null);
-        equipment.setFloorX(null);
-        equipment.setFloorY(null);
-        equipmentRepository.save(equipment);
+    /** Errors carry their reason, so the Floor Map can say what to fix (Spring's default body leaves it out). */
+    @ExceptionHandler(org.springframework.web.server.ResponseStatusException.class)
+    public org.springframework.http.ResponseEntity<Map<String, Object>> error(org.springframework.web.server.ResponseStatusException e) {
+        return org.springframework.http.ResponseEntity.status(e.getStatusCode())
+                .body(Map.of("status", e.getStatusCode().value(), "message", java.util.Objects.toString(e.getReason(), "")));
     }
 
     private List<Equipment> facilityMachines() {
@@ -279,9 +202,18 @@ public class AdminFloorPlanController {
                 .toList();
     }
 
-    /** The copies of this facility's machines that the local layout file places. */
-    private List<MachineDTO> localCopies() {
-        return localLayout.copies(facilityMachines(), e -> new MachineDTO(e, getPrimaryExerciseName(e)));
+    /** Each floor with its copies of this facility's machines. */
+    private List<FloorPlanResponse> withCopies(List<FloorPlan> plans) {
+        List<MachineDTO> copies = placements.copies(plans, facilityMachines(), e -> new MachineDTO(e, getPrimaryExerciseName(e)));
+        return plans.stream()
+                .map(plan -> FloorPlanResponse.from(plan, copies.stream()
+                        .filter(d -> plan.getId().equals(d.getFloorPlanId()))
+                        .toList()))
+                .toList();
+    }
+
+    private FloorPlanResponse withCopies(FloorPlan plan) {
+        return withCopies(List.of(plan)).getFirst();
     }
 
     private String getPrimaryExerciseName(Equipment equipment) {

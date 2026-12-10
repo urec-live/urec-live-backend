@@ -27,7 +27,7 @@ public class MachineDTO {
     private String secondaryStatus;
     private Double secondaryConfidence;
     private String secondaryTimestamp;
-    // Only on a local layout copy (LocalLayoutStore): the machine it's a copy of, and its number
+    // Only on a floor map copy (EquipmentPlacements): the machine it's a copy of, and its number
     private Long typeId;
     private Integer copy;
 
