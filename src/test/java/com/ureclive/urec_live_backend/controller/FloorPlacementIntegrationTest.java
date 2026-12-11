@@ -122,6 +122,32 @@ class FloorPlacementIntegrationTest extends ApiIntegrationTestSupport {
         assertEquals(List.of(), saved(f));
     }
 
+    @Test void copiesKeepTheirMarkerSize() throws Exception {
+        var admin = tokenFor("placement-admin-size", "ROLE_ADMIN");
+        var member = tokenFor("placement-member-size", "ROLE_USER");
+        var f = floor("Sized placement floor");
+        var rack = machine("PLACEMENT-SIZE", "Placement rack", false);
+        Object big = fields("equipmentId", rack.getId(), "copy", 1, "floorX", 100, "floorY", 100, "floorSize", 80);
+
+        // A size outside 20 to 160 is refused, and nothing is saved
+        save(admin, f, List.of(fields("equipmentId", rack.getId(), "copy", 1, "floorX", 100, "floorY", 100, "floorSize", 19)), 400);
+        save(admin, f, List.of(fields("equipmentId", rack.getId(), "copy", 1, "floorX", 100, "floorY", 100, "floorSize", 161)), 400);
+        assertEquals(List.of(), saved(f));
+
+        // A size is kept per copy; a copy saved without one has none (the default)
+        save(admin, f, List.of(big, copy(rack, 2, 200, 100),
+                fields("equipmentId", rack.getId(), "copy", 3, "floorX", 300, "floorY", 100, "floorSize", 20),
+                fields("equipmentId", rack.getId(), "copy", 4, "floorX", 400, "floorY", 100, "floorSize", 160)), 200);
+        JsonNode adminCopies = plan(read(admin, get("/api/admin/floor-plans")), f.getId()).get("equipment");
+        assertEquals(80, byField(adminCopies, "name", "Placement rack #1").get("floorSize").asInt());
+        assertTrue(byField(adminCopies, "name", "Placement rack #2").get("floorSize").isNull());
+        assertEquals(20, byField(adminCopies, "name", "Placement rack #3").get("floorSize").asInt());
+        assertEquals(160, byField(adminCopies, "name", "Placement rack #4").get("floorSize").asInt());
+        // The app's map gets it too
+        JsonNode appCopies = plan(read(member, get("/api/machines/floor-plans")), f.getId()).get("equipment");
+        assertEquals(80, byField(appCopies, "name", "Placement rack #1").get("floorSize").asInt());
+    }
+
     @Test void savesAreCheckedAndAllOrNothing() throws Exception {
         var admin = tokenFor("placement-admin-2", "ROLE_ADMIN");
         var first = floor("First placement floor");

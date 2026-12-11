@@ -184,7 +184,7 @@ class MachineApiIntegrationTest extends ApiIntegrationTestSupport {
         floor.setGymId(gymRepository.findByName("UREC").orElseThrow().getId());
         FloorPlan savedFloor = floorPlanRepository.save(floor);
         List<EquipmentPlacement> copies = placementRepository.saveAll(equipmentRepository.findAllByDeletedFalse().stream()
-                .map(e -> new EquipmentPlacement(e.getId(), 900, savedFloor.getId(), 10, 10))
+                .map(e -> new EquipmentPlacement(e.getId(), 900, savedFloor.getId(), 10, 10, null))
                 .toList());
 
         Statistics statistics = entityManagerFactory.unwrap(SessionFactory.class).getStatistics();

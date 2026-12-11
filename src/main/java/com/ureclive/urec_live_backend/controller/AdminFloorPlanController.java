@@ -146,8 +146,8 @@ public class AdminFloorPlanController {
         floorPlanRepository.save(plan);
     }
 
-    /** One copy of machine {@code equipmentId}: its number (1–999, unique per machine across floors) and spot. */
-    public record EquipmentMapPosition(Long equipmentId, Double floorX, Double floorY, Integer copy) {}
+    /** One copy of machine {@code equipmentId}: its number (1–999, unique per machine across floors), spot and marker width (null: the default). */
+    public record EquipmentMapPosition(Long equipmentId, Double floorX, Double floorY, Integer copy, Integer floorSize) {}
 
     /** Saves a floor's whole list of copies, so an empty list clears it. */
     @PutMapping("/{id}/equipment")
@@ -182,8 +182,11 @@ public class AdminFloorPlanController {
             Integer copy = pos.copy();
             layoutValidator.check(copy != null && copy >= 1 && copy <= 999, "A copy number from 1 to 999 is required");
             layoutValidator.check(keys.add(equipment.getId() + "#" + copy), "Each copy can be placed only once");
+            Integer size = pos.floorSize();
+            layoutValidator.check(size == null || (size >= EquipmentPlacements.MIN_SIZE && size <= EquipmentPlacements.MAX_SIZE),
+                    "Size must be from " + EquipmentPlacements.MIN_SIZE + " to " + EquipmentPlacements.MAX_SIZE);
             names.put(equipment.getId(), equipment.getName());
-            copies.add(new EquipmentPlacement(equipment.getId(), copy, plan.getId(), pos.floorX(), pos.floorY()));
+            copies.add(new EquipmentPlacement(equipment.getId(), copy, plan.getId(), pos.floorX(), pos.floorY(), size));
         }
         placements.replaceFloor(plan, copies, names);
         return withCopies(plan);

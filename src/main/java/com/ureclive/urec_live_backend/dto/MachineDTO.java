@@ -30,6 +30,7 @@ public class MachineDTO {
     // Only on a floor map copy (EquipmentPlacements): the machine it's a copy of, and its number
     private Long typeId;
     private Integer copy;
+    private Integer floorSize; // the copy's marker width in floor pixels; null for the default
 
     public MachineDTO() {}
 
@@ -115,4 +116,7 @@ public class MachineDTO {
 
     public Integer getCopy() { return copy; }
     public void setCopy(Integer copy) { this.copy = copy; }
+
+    public Integer getFloorSize() { return floorSize; }
+    public void setFloorSize(Integer floorSize) { this.floorSize = floorSize; }
 }

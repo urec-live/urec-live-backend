@@ -29,7 +29,7 @@ class MapDemoIntegrationTest {
         assertTrue(machines.findAll().stream().allMatch(m->m.getFloorPlan()==null&&m.getFloorX()==null));
         // Staff place a machine, rename a floor and take a machine out of order; restarts keep all of it.
         var floor=created.getFirst();floor.setName("Staff edited name");floors.save(floor);
-        var machine=machines.findAll().getFirst();machine.setStatus("Out of Order");machines.save(machine);placements.save(new EquipmentPlacement(machine.getId(),1,floor.getId(),1000,400));
+        var machine=machines.findAll().getFirst();machine.setStatus("Out of Order");machines.save(machine);placements.save(new EquipmentPlacement(machine.getId(),1,floor.getId(),1000,400,null));
         venue.run(new DefaultApplicationArguments());demo.run(new DefaultApplicationArguments());
         assertEquals(5,floors.count());assertEquals(160,machines.count());
         assertEquals("Staff edited name",floors.findById(floor.getId()).orElseThrow().getName());

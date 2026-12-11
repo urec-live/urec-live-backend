@@ -33,14 +33,19 @@ public class EquipmentPlacement {
     @Column(name = "floor_y", nullable = false)
     private Double floorY;
 
+    /** The marker's width on the map, in floor pixels; null for the default (rows saved before sizes). */
+    @Column(name = "floor_size")
+    private Integer floorSize;
+
     protected EquipmentPlacement() {}
 
-    public EquipmentPlacement(Long equipmentId, int copyNumber, Long floorPlanId, double floorX, double floorY) {
+    public EquipmentPlacement(Long equipmentId, int copyNumber, Long floorPlanId, double floorX, double floorY, Integer floorSize) {
         this.equipmentId = equipmentId;
         this.copyNumber = copyNumber;
         this.floorPlanId = floorPlanId;
         this.floorX = floorX;
         this.floorY = floorY;
+        this.floorSize = floorSize;
     }
 
     public Long getId() { return id; }
@@ -49,4 +54,5 @@ public class EquipmentPlacement {
     public Long getFloorPlanId() { return floorPlanId; }
     public Double getFloorX() { return floorX; }
     public Double getFloorY() { return floorY; }
+    public Integer getFloorSize() { return floorSize; }
 }

@@ -24,6 +24,8 @@ import java.util.stream.Collectors;
 public class EquipmentPlacements {
     /** Copies are spots on a map, not machines with a sensor or QR code, so they have no live status. */
     public static final String COPY_STATUS = "No live status";
+    /** A copy's marker width in floor pixels (the admin's default is 40), from MIN_SIZE to MAX_SIZE. */
+    public static final int MIN_SIZE = 20, MAX_SIZE = 160;
 
     private final EquipmentPlacementRepository placements;
     private final FloorPlanRepository floorPlans;
@@ -57,6 +59,7 @@ public class EquipmentPlacements {
                     dto.setFloorPlanId(p.getFloorPlanId());
                     dto.setFloorX(p.getFloorX());
                     dto.setFloorY(p.getFloorY());
+                    dto.setFloorSize(p.getFloorSize());
                     return dto;
                 })
                 .toList();
