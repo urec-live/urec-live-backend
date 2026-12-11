@@ -11,6 +11,9 @@ import java.time.Duration;
  */
 public interface MediaStorage {
 
+    /** Removes the object if it exists. */
+    void delete(String key);
+
     /** Saves the bytes under the key, replacing anything already there. */
     void put(String key, byte[] bytes, String contentType);
 

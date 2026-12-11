@@ -62,6 +62,15 @@ public class LocalDiskMediaStorage implements MediaStorage {
     }
 
     /** The stored bytes, or empty if the file is gone. */
+    @Override
+    public void delete(String key) {
+        try {
+            Files.deleteIfExists(resolve(key));
+        } catch (IOException exception) {
+            throw new java.io.UncheckedIOException(exception);
+        }
+    }
+
     public Optional<byte[]> read(String key) {
         try {
             return Optional.of(Files.readAllBytes(resolve(key)));

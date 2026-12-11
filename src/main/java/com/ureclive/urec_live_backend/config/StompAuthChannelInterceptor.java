@@ -31,13 +31,23 @@ public class StompAuthChannelInterceptor implements ChannelInterceptor {
             if (authHeader != null && authHeader.startsWith("Bearer ")) {
                 String token = authHeader.substring(7);
                 try {
-                    if (jwtUtil.validateToken(token)) {
-                        String username = jwtUtil.extractUsername(token);
-                        accessor.setUser(() -> username);
+                    var account = jwtUtil.authenticatedAccount(token);
+                    if (accessor.getSessionAttributes() != null) {
+                        accessor.getSessionAttributes().put(AccountWebSocketSessions.ACCOUNT_ID, account.getId());
                     }
+                    accessor.setUser(account::getUsername);
                 } catch (Exception ignored) {
                     // invalid token — connection continues without a Principal
                 }
+            }
+        }
+        if (accessor != null && (StompCommand.SEND.equals(accessor.getCommand())
+                || StompCommand.SUBSCRIBE.equals(accessor.getCommand())) && accessor.getUser() != null) {
+            var attributes = accessor.getSessionAttributes();
+            var account = users.findByUsername(accessor.getUser().getName());
+            if (attributes == null || account.isEmpty()
+                    || !account.get().getId().equals(attributes.get(AccountWebSocketSessions.ACCOUNT_ID))) {
+                throw new org.springframework.security.access.AccessDeniedException("Sign in again");
             }
         }
         if (accessor != null && StompCommand.SUBSCRIBE.equals(accessor.getCommand())) {

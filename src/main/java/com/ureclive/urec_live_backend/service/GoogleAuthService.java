@@ -64,8 +64,8 @@ public class GoogleAuthService {
                 .build();
 
         return new AuthResponse(
-                jwtUtil.generateToken(userDetails),
-                jwtUtil.generateRefreshToken(userDetails),
+                jwtUtil.generateToken(userDetails, user.getId()),
+                jwtUtil.generateRefreshToken(userDetails, user.getId()),
                 user.getUsername(),
                 user.getEmail(),
                 roles);

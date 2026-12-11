@@ -55,6 +55,11 @@ public class S3MediaStorage implements MediaStorage, AutoCloseable {
     }
 
     @Override
+    public void delete(String key) {
+        client.deleteObject(request -> request.bucket(bucket).key(key));
+    }
+
+    @Override
     public String viewUrl(ChatMedia media, Duration ttl) {
         return presigner.presignGetObject(GetObjectPresignRequest.builder()
                         .signatureDuration(ttl)

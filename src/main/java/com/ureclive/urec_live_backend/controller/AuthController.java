@@ -6,11 +6,14 @@ import com.ureclive.urec_live_backend.dto.GoogleAuthRequest;
 import com.ureclive.urec_live_backend.dto.RefreshTokenRequest;
 import com.ureclive.urec_live_backend.dto.RegisterRequest;
 import com.ureclive.urec_live_backend.service.AuthService;
+import com.ureclive.urec_live_backend.service.AccountDeletionService;
 import com.ureclive.urec_live_backend.service.GoogleAuthService;
 import com.ureclive.urec_live_backend.security.GoogleSignInException;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.core.Authentication;
+import org.springframework.web.server.ResponseStatusException;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -26,6 +29,21 @@ public class AuthController {
 
     @Autowired
     private GoogleAuthService googleAuthService;
+
+    @Autowired
+    private AccountDeletionService accountDeletionService;
+
+    @DeleteMapping("/account")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void deleteAccount(Authentication authentication, @RequestBody Map<String, String> body) {
+        if (!"DELETE".equals(body.get("confirmation"))) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Type DELETE to confirm.");
+        }
+        if (!(authentication.getCredentials() instanceof Long accountId)) {
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED);
+        }
+        accountDeletionService.delete(authentication.getName(), accountId);
+    }
 
     @PostMapping("/register")
     public ResponseEntity<?> register(@RequestBody RegisterRequest registerRequest) {
