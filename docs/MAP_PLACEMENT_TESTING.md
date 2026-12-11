@@ -12,6 +12,24 @@ SELECT conname FROM pg_constraint WHERE conrelid = 'equipment_issue_reports'::re
 
 On first start after deploy, `VenueFloorsInitializer` creates the five building floors (log line `Created 5 UREC building floors`). A database seeded before Level 2 existed gets just Level 2 on the next start (`Created 1 UREC building floors`). It doesn't move or create machines.
 
+## The real gym's layout on Neon (since 2026-12-11)
+
+Neon now holds the UREC gym's machine layout: 228 numbered copies on Levels 1, 2, 4 and 5 (Level 3 has no machines), drafted from walkthrough videos, plus 26 machine types added for it (ids 96 to 121, such as Curved Treadmill, Adjustable Bench and Smith Machine) with their exercise links. Positions are approximate: drag them into place on the Floor Map.
+
+To see it:
+
+1. Check out `feature/admin-map-placement` in the backend, admin and app. `main` has no map code; it only lists the new machines.
+2. Run the backend against Neon (the database values in your `.env`). A local copy of Neon made before 2026-12-11 doesn't have the layout, so refresh it first.
+3. Admin: run it locally (it uses `localhost:8080`) and open **Floor Map**.
+4. App (emulator or phone build): it talks to the backend on your computer's port 8080 unless `EXPO_PUBLIC_BACKEND_ORIGIN` is set. Leave that unset, since the deployed backend runs `main`. The building map needs `EXPO_PUBLIC_MAPBOX_TOKEN` in `.env.local`.
+
+Good to know:
+
+- **Save changes** on the Floor Map writes to Neon for everyone, and replaces all of that floor's copies.
+- "Restored your unsaved changes on …" in the admin means an old draft from your browser is laid over the shared layout. **Discard** drops it.
+- Moved/Missing reports from the app need the migration above on Neon; nobody has checked whether Neon has it yet.
+- The deployed app shows the layout only after this branch is merged and deployed.
+
 ## Automated
 
 ```bash
