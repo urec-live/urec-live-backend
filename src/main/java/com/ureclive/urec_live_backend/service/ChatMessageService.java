@@ -74,6 +74,7 @@ public class ChatMessageService {
     private final ActivityLogService activityLogService;
     private final ChatMediaService media;
     private final TransactionTemplate transactions;
+    private final ChatModeration moderation;
 
     @Autowired
     public ChatMessageService(
@@ -86,7 +87,7 @@ public class ChatMessageService {
             KlipyClient klipy,
             ActivityLogService activityLogService,
             ChatMediaService media,
-            TransactionTemplate transactions) {
+            TransactionTemplate transactions, ChatModeration moderation) {
         this.communityRepo = communityRepo;
         this.dmRepo = dmRepo;
         this.reactionRepo = reactionRepo;
@@ -97,6 +98,7 @@ public class ChatMessageService {
         this.activityLogService = activityLogService;
         this.media = media;
         this.transactions = transactions;
+        this.moderation = moderation;
     }
 
     // ── Sending ────────────────────────────────────────────────────────────
@@ -116,6 +118,10 @@ public class ChatMessageService {
         }
         if (recipient.isEmpty() || !Boolean.TRUE.equals(userRepository.existsByUsername(recipient))) {
             throw new ChatSendException("UNKNOWN_RECIPIENT", "That member doesn't exist");
+        }
+
+        if (moderation.separated(sender, recipient)) {
+            throw new ChatSendException("CHAT_UNAVAILABLE", "You can’t message this member.");
         }
 
         DirectMessage message = new DirectMessage();
@@ -172,6 +178,9 @@ public class ChatMessageService {
     /** Validates the request and copies it onto the new message. */
     private void fill(ChatMessageBase message, SendChatMessageRequest request) {
         MessageKind kind = request.getKind();
+        if (kind != MessageKind.TEXT && !moderation.mediaEnabled()) {
+            throw new ChatSendException("MEDIA_DISABLED", "Chat media is unavailable.");
+        }
         message.setKind(kind);
         if (kind == MessageKind.IMAGE) {
             // The caption is optional; the photo must be the sender's own and not sent yet
@@ -188,7 +197,7 @@ public class ChatMessageService {
         message.setContent(validContent(request.getContent(), false));
     }
 
-    private static String validContent(String raw, boolean optional) {
+    private String validContent(String raw, boolean optional) {
         String content = raw == null ? "" : raw.trim();
         if (content.isEmpty() && !optional) {
             throw new ChatSendException("EMPTY", "Message is empty");
@@ -197,6 +206,7 @@ public class ChatMessageService {
             throw new ChatSendException("TOO_LONG",
                     "Messages can be at most " + SendChatMessageRequest.MAX_CONTENT_LENGTH + " characters");
         }
+        moderation.checkText(content);
         return content;
     }
 
@@ -250,16 +260,17 @@ public class ChatMessageService {
      * The newest {@code limit} community messages before {@code before} (or the very newest when null),
      * oldest first within the page.
      */
-    public List<ChatMessageResponse> communityHistory(Long before, Integer limit) {
+    public List<ChatMessageResponse> communityHistory(String viewer, Long before, Integer limit) {
         List<CommunityMessage> page =
-                communityRepo.findByIdLessThanOrderByIdDesc(cursor(before), PageRequest.of(0, pageSize(limit)));
+                communityRepo.findVisiblePage(viewer, cursor(before), moderation.mediaEnabled(), PageRequest.of(0, pageSize(limit)));
         return toResponses(ChatChannel.COMMUNITY, oldestFirst(page));
     }
 
     /** Same paging as {@link #communityHistory}, for one conversation. */
     public List<ChatMessageResponse> directHistory(String me, String partner, Long before, Integer limit) {
-        List<DirectMessage> page =
-                dmRepo.findConversationPage(me, partner, cursor(before), PageRequest.of(0, pageSize(limit)));
+        if (moderation.separated(me, partner)) return List.of();
+        List<DirectMessage> page = dmRepo.findConversationPage(
+                me, partner, cursor(before), moderation.mediaEnabled(), PageRequest.of(0, pageSize(limit)));
         return toResponses(ChatChannel.DM, oldestFirst(page));
     }
 
@@ -280,7 +291,11 @@ public class ChatMessageService {
 
     /** The inbox: one row per conversation partner, newest first. */
     public List<ConversationSummary> conversations(String me) {
-        List<DirectMessage> all = dmRepo.findAllInvolving(me);
+        var excluded = moderation.excludedPeers(me);
+        List<DirectMessage> all = dmRepo.findAllInvolving(me).stream()
+                .filter(m -> moderation.mediaEnabled() || m.getKind() == MessageKind.TEXT)
+                .filter(m -> !excluded.contains(m.getSenderUsername()) && !excluded.contains(m.getRecipientUsername()))
+                .toList();
 
         // Deduplicate: keep latest message per conversation partner
         Map<String, DirectMessage> latestByPartner = new LinkedHashMap<>();
@@ -318,7 +333,7 @@ public class ChatMessageService {
 
     @Transactional
     public void markRead(String me, String partner) {
-        dmRepo.markAllRead(partner, me);
+        if (!moderation.separated(me, partner)) dmRepo.markAllRead(partner, me);
     }
 
     // ── Reactions ──────────────────────────────────────────────────────────
@@ -444,6 +459,9 @@ public class ChatMessageService {
                 reactionsFor(message.getChannel(), List.of(message.getId())).getOrDefault(message.getId(), Map.of()),
                 photoUrlsFor(List.of(message)).get(message.getId()));
         if (message instanceof DirectMessage dm) {
+            if (moderation.separated(dm.getSenderUsername(), dm.getRecipientUsername())) {
+                return response;
+            }
             messagingTemplate.convertAndSendToUser(dm.getRecipientUsername(), USER_QUEUE, response);
             messagingTemplate.convertAndSendToUser(dm.getSenderUsername(), USER_QUEUE, response);
         } else {
@@ -458,7 +476,10 @@ public class ChatMessageService {
             case COMMUNITY -> communityRepo.findById(messageId).map(m -> (ChatMessageBase) m);
             case DM -> dmRepo.findById(messageId).filter(m -> m.involves(me)).map(m -> (ChatMessageBase) m);
         };
-        return message.orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Message not found"));
+        return message.filter(m -> !moderation.separated(me, m.getSenderUsername()))
+                .filter(m -> !(m instanceof DirectMessage dm) || !moderation.separated(me, dm.getRecipientUsername()))
+                .filter(m -> moderation.mediaEnabled() || m.getKind() == MessageKind.TEXT)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Message not found"));
     }
 
     private List<ChatMessageResponse> toResponses(ChatChannel channel, List<? extends ChatMessageBase> messages) {

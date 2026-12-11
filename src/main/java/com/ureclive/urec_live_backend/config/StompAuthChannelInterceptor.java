@@ -35,6 +35,9 @@ public class StompAuthChannelInterceptor implements ChannelInterceptor {
                     if (accessor.getSessionAttributes() != null) {
                         accessor.getSessionAttributes().put(AccountWebSocketSessions.ACCOUNT_ID, account.getId());
                     }
+                    if (accessor.getSessionAttributes() != null) {
+                        accessor.getSessionAttributes().put(AccountWebSocketSessions.USERNAME, account.getUsername());
+                    }
                     accessor.setUser(account::getUsername);
                 } catch (Exception ignored) {
                     // invalid token — connection continues without a Principal
@@ -48,6 +51,18 @@ public class StompAuthChannelInterceptor implements ChannelInterceptor {
             if (attributes == null || account.isEmpty()
                     || !account.get().getId().equals(attributes.get(AccountWebSocketSessions.ACCOUNT_ID))) {
                 throw new org.springframework.security.access.AccessDeniedException("Sign in again");
+            }
+        }
+        if (accessor != null && accessor.getDestination() != null) {
+            String destination = accessor.getDestination();
+            boolean chatTopic = destination.equals("/topic/chat.community");
+            boolean rawQueue = destination.startsWith("/queue/");
+            boolean userDestination = destination.startsWith("/user/");
+            if ((StompCommand.SEND.equals(accessor.getCommand()) && (chatTopic || rawQueue || userDestination))
+                    || (StompCommand.SUBSCRIBE.equals(accessor.getCommand()) && (rawQueue
+                        || ((chatTopic || userDestination) && accessor.getUser() == null)
+                        || (userDestination && !destination.startsWith("/user/queue/"))))) {
+                throw new org.springframework.security.access.AccessDeniedException("Chat destination unavailable");
             }
         }
         if (accessor != null && StompCommand.SUBSCRIBE.equals(accessor.getCommand())) {

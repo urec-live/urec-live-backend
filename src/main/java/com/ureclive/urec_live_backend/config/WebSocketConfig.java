@@ -18,6 +18,14 @@ public class WebSocketConfig implements WebSocketMessageBrokerConfigurer {
     @Autowired
     private AccountWebSocketSessions sessions;
 
+    @Autowired
+    private ChatDeliveryFilter chatDeliveryFilter;
+
+    @Override
+    public void configureClientOutboundChannel(ChannelRegistration registration) {
+        registration.interceptors(chatDeliveryFilter);
+    }
+
     @Override
     public void configureWebSocketTransport(
             org.springframework.web.socket.config.annotation.WebSocketTransportRegistration registration) {

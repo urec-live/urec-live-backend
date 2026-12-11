@@ -118,8 +118,8 @@ public class ChatMessagingController {
     @GetMapping("/api/messaging/community/history")
     public List<ChatMessageResponse> getCommunityHistory(
             @RequestParam(required = false) Long before,
-            @RequestParam(required = false) Integer limit) {
-        return chat.communityHistory(before, limit);
+            @RequestParam(required = false) Integer limit, Authentication auth) {
+        return chat.communityHistory(auth.getName(), before, limit);
     }
 
     /** GET /api/messaging/dm/{username}?before={id}&limit=50 — same paging, for one conversation */

@@ -57,7 +57,13 @@ class ChatPhotoSendTest {
     @Mock private ChatMediaService media;
     @Mock private TransactionTemplate transactions;
 
+    @Mock private ChatModeration moderation;
     @InjectMocks private ChatMessageService service;
+
+    @org.junit.jupiter.api.BeforeEach
+    void allowTestMedia() {
+        lenient().when(moderation.mediaEnabled()).thenReturn(true);
+    }
 
     /** True while the mocked transaction's callback runs. */
     private final AtomicBoolean inTransaction = new AtomicBoolean();
@@ -181,11 +187,11 @@ class ChatPhotoSendTest {
         text.setContent("nice");
         ReflectionTestUtils.setField(text, "id", 4L);
         ReflectionTestUtils.setField(text, "sentAt", Instant.parse("2026-11-05T12:00:00Z"));
-        when(communityRepo.findByIdLessThanOrderByIdDesc(anyLong(), any()))
+        when(communityRepo.findVisiblePage(eq("member"), anyLong(), eq(true), any()))
                 .thenReturn(List.of(text, unsignable, deleted, first));
         when(media.viewUrls(Set.of(11L, 13L))).thenReturn(Map.of(11L, "https://r2.example/11"));
 
-        List<ChatMessageResponse> page = service.communityHistory(null, null);
+        List<ChatMessageResponse> page = service.communityHistory("member", null, null);
 
         verify(media, times(1)).viewUrls(any());
         assertEquals(List.of(1L, 2L, 3L, 4L), page.stream().map(r -> r.id).toList());

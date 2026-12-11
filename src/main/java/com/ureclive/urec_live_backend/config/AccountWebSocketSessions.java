@@ -25,6 +25,12 @@ public class AccountWebSocketSessions {
         sessions.remove(session.getId());
     }
 
+    String username(String sessionId) {
+        var session = sessionId == null ? null : sessions.get(sessionId);
+        return session == null ? null : (String) session.getAttributes().get(USERNAME);
+    }
+
+    static final String USERNAME = AccountWebSocketSessions.class.getName() + ".username";
     static final String ACCOUNT_ID = AccountWebSocketSessions.class.getName() + ".accountId";
 
     @TransactionalEventListener

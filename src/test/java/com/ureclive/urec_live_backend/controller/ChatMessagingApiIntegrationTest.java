@@ -46,6 +46,8 @@ import static org.junit.jupiter.api.Assertions.fail;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 /**
@@ -83,6 +85,42 @@ class ChatMessagingApiIntegrationTest extends ApiIntegrationTestSupport {
         bobToken = tokenFor(BOB, "USER");
         carolToken = tokenFor(CAROL, "USER");
         adminToken = tokenFor("chat_admin", "ADMIN");
+    }
+
+    @Test
+    void blockingHidesHistoryAndDeniesNewDirectMessagesUntilUnblocked() throws Exception {
+        String block = "/api/messaging/moderation/blocks/" + BOB;
+        var original = text(nextClientId(), "message before block");
+        original.setRecipient(BOB);
+        controller.sendDM(original, as(ALICE));
+
+        mvc.perform(put(block).header("Authorization", bearer(aliceToken)))
+                .andExpect(status().isNoContent());
+        try {
+            mvc.perform(put(block).header("Authorization", bearer(aliceToken)))
+                    .andExpect(status().isNoContent());
+            mvc.perform(get("/api/messaging/moderation").header("Authorization", bearer(aliceToken)))
+                    .andExpect(jsonPath("$.blockedUsers[0]").value(BOB));
+            mvc.perform(get("/api/messaging/dm/" + ALICE).header("Authorization", bearer(bobToken)))
+                    .andExpect(jsonPath("$.length()").value(0));
+            var blocked = text(nextClientId(), "message while blocked");
+            blocked.setRecipient(BOB);
+            assertRejected(blocked, "CHAT_UNAVAILABLE", true);
+            assertTrue(dmRepo.findFirstBySenderUsernameAndClientId(ALICE, blocked.getClientId()).isEmpty());
+        } finally {
+            mvc.perform(delete(block).header("Authorization", bearer(aliceToken)))
+                    .andExpect(status().isNoContent());
+        }
+
+        mvc.perform(get("/api/messaging/dm/" + ALICE).header("Authorization", bearer(bobToken)))
+                .andExpect(jsonPath("$[?(@.content == 'message before block')]").exists());
+    }
+
+    @Test
+    void contentRejectedBeforeStorageAndBroadcast() throws Exception {
+        var message = text(nextClientId(), "I WILL kill you");
+        assertRejected(message, "CONTENT_REJECTED");
+        assertTrue(communityRepo.findFirstBySenderUsernameAndClientId(ALICE, message.getClientId()).isEmpty());
     }
 
     // ── Sending ────────────────────────────────────────────────────────────

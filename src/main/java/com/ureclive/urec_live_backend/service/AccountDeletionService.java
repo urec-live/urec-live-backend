@@ -32,6 +32,7 @@ public class AccountDeletionService {
         }
         // These records use scalar ownership columns and are outside the User entity graph.
         removeChat(username);
+        jdbc.update("delete from chat_blocks where blocker_username = ? or blocked_username = ?", username, username);
         jdbc.update("delete from workout_sets where session_id in (select id from workout_sessions where user_id = ?)", accountId);
         jdbc.update("delete from workout_sessions where user_id = ?", accountId);
         jdbc.update("""

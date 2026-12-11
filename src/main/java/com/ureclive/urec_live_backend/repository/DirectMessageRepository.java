@@ -15,8 +15,8 @@ import java.util.Optional;
 public interface DirectMessageRepository extends JpaRepository<DirectMessage, Long> {
 
     /** One page of a conversation, newest first: messages older than {@code beforeId} (Long.MAX_VALUE for the latest). */
-    @Query("SELECT m FROM DirectMessage m WHERE ((m.senderUsername = :a AND m.recipientUsername = :b) OR (m.senderUsername = :b AND m.recipientUsername = :a)) AND m.id < :beforeId ORDER BY m.id DESC")
-    List<DirectMessage> findConversationPage(@Param("a") String a, @Param("b") String b, @Param("beforeId") Long beforeId, Pageable page);
+    @Query("SELECT m FROM DirectMessage m WHERE ((m.senderUsername = :a AND m.recipientUsername = :b) OR (m.senderUsername = :b AND m.recipientUsername = :a)) AND m.id < :beforeId AND (:mediaEnabled = true OR m.kind = com.ureclive.urec_live_backend.entity.MessageKind.TEXT) ORDER BY m.id DESC")
+    List<DirectMessage> findConversationPage(@Param("a") String a, @Param("b") String b, @Param("beforeId") Long beforeId, boolean mediaEnabled, Pageable page);
 
     @Query("SELECT m FROM DirectMessage m WHERE m.senderUsername = :me OR m.recipientUsername = :me ORDER BY m.sentAt DESC")
     List<DirectMessage> findAllInvolving(@Param("me") String me);

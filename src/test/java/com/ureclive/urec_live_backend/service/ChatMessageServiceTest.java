@@ -50,7 +50,13 @@ class ChatMessageServiceTest {
     @Mock private KlipyClient klipy;
     @Mock private ActivityLogService activityLogService;
 
+    @Mock private ChatModeration moderation;
     @InjectMocks private ChatMessageService service;
+
+    @org.junit.jupiter.api.BeforeEach
+    void allowTestMedia() {
+        lenient().when(moderation.mediaEnabled()).thenReturn(true);
+    }
 
     private static DataIntegrityViolationException duplicateKey() {
         return new DataIntegrityViolationException("duplicate key value violates unique constraint");
