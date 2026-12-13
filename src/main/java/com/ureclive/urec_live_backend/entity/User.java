@@ -93,6 +93,17 @@ public class User {
         this.password = password;
     }
 
+    @Column(length = 100)
+    private String activeMattConversation;
+
+    public String getActiveMattConversation() {
+        return activeMattConversation;
+    }
+
+    public void setActiveMattConversation(String conversation) {
+        activeMattConversation = conversation;
+    }
+
     public Long getId() {
         return id;
     }

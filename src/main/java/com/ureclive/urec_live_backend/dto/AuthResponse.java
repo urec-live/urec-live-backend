@@ -8,6 +8,16 @@ public class AuthResponse {
     private String username;
     private String email;
     private List<String> roles;
+    private boolean accountCreated;
+
+    public boolean isAccountCreated() {
+        return accountCreated;
+    }
+
+    public AuthResponse markAccountCreated() {
+        accountCreated = true;
+        return this;
+    }
 
     public AuthResponse(String accessToken, String refreshToken, String username, String email, List<String> roles) {
         this.accessToken = accessToken;

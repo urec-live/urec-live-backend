@@ -14,6 +14,10 @@ import com.ureclive.urec_live_backend.repository.WorkoutPlanRepository;
 import com.ureclive.urec_live_backend.repository.WorkoutSessionRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
+import java.util.Objects;
+import java.util.UUID;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.DayOfWeek;
@@ -45,8 +49,23 @@ public class WorkoutPlanService {
     }
 
     @Transactional
+    public void importGuestPlan(WorkoutPlanRequest request, UUID importId, String username, Long replacePlanId) {
+        User user = userRepository.lockByUsername(username).orElseThrow();
+        String id = importId.toString();
+        if (planRepository.findByUserAndGuestImportId(user, id).isPresent()) return;
+        Long current = planRepository.findByUserAndActiveTrue(user).map(WorkoutPlan::getId).orElse(null);
+        if (current != null && !Objects.equals(current, replacePlanId)) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "An active workout plan already exists");
+        }
+        var created = createPlan(request, username);
+        var plan = planRepository.findById(created.getId()).orElseThrow();
+        plan.setGuestImportId(id);
+        plan.setVisibility(PlanVisibility.PRIVATE);
+    }
+
+    @Transactional
     public WorkoutPlanResponse createPlan(WorkoutPlanRequest request, String username) {
-        User user = userRepository.findByUsername(username)
+        User user = userRepository.lockByUsername(username)
                 .orElseThrow(() -> new RuntimeException("User not found: " + username));
 
         // Deactivate any existing active plan

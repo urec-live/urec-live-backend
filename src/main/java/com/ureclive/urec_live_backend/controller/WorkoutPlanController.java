@@ -13,6 +13,8 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
+import org.springframework.web.server.ResponseStatusException;
 
 @RestController
 @RequestMapping("/api/plans")
@@ -32,6 +34,19 @@ public class WorkoutPlanController {
             Authentication auth) {
         WorkoutPlanResponse response = planService.createPlan(request, auth.getName());
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
+    }
+
+    public record PlanImport(@Valid @jakarta.validation.constraints.NotNull WorkoutPlanRequest plan,
+                             @jakarta.validation.constraints.NotBlank String ownerUsername,
+                             Long replacePlanId) {}
+
+    @PutMapping("/me/imports/{id}")
+    public ResponseEntity<Void> importGuestPlan(
+            @PathVariable UUID id, @Valid @RequestBody PlanImport request, Authentication auth) {
+        if (!auth.getName().equals(request.ownerUsername()))
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Import belongs to another account");
+        planService.importGuestPlan(request.plan(), id, auth.getName(), request.replacePlanId());
+        return ResponseEntity.noContent().build();
     }
 
     @GetMapping("/me")

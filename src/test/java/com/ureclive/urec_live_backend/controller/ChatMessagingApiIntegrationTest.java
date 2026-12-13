@@ -612,6 +612,11 @@ class ChatMessagingApiIntegrationTest extends ApiIntegrationTestSupport {
         assertFalse(group.get("removedByStaff").asBoolean());
 
         putJsonAs(adminToken, CHAT_REPORTS + "/community/" + id + "/dismiss", Map.of()).andExpect(status().isConflict());
+        String secondAdmin = tokenFor("chat_second_admin", "ADMIN");
+        List<Sent> staleRemoval = capture(() -> putJsonAs(secondAdmin, CHAT_REPORTS + "/community/" + id + "/remove", Map.of())
+                .andExpect(status().isConflict()));
+        assertTrue(staleRemoval.isEmpty(), "a stale removal must not broadcast");
+        assertFalse(communityRepo.findById(id).orElseThrow().isRemovedByStaff());
         assertTrue(findGroup(getJson(adminToken, CHAT_REPORTS), "COMMUNITY", id) == null);
         assertNotNull(findGroup(getJson(adminToken, CHAT_REPORTS + "?includeResolved=true"), "COMMUNITY", id));
         assertFalse(findById(getJson(aliceToken, HISTORY), id).get("removedByStaff").asBoolean());
