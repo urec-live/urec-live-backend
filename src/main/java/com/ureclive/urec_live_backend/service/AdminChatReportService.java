@@ -129,8 +129,8 @@ public class AdminChatReportService {
 
         boolean newlyRemoved = !message.isRemovedByStaff();
         int closed = resolveOpen(reports, ReportStatus.ACTIONED, staffUsername);
-        if (!newlyRemoved && closed == 0) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "This message was already removed");
+        if (closed == 0) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "This message has no open reports");
         }
         // Before the message changes, so a lost race leaves it untouched and nothing is broadcast
         saveOrConflict(reports);

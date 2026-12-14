@@ -1,6 +1,8 @@
 package com.ureclive.urec_live_backend.controller;
 
 import com.ureclive.urec_live_backend.rag.UrecChatService;
+import com.ureclive.urec_live_backend.service.AiUsageLimits;
+import java.security.Principal;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.*;
 import org.springframework.http.HttpStatus;
@@ -16,14 +18,24 @@ public class UrecChatController {
     public record Request(@NotEmpty @Size(max = 20) List<@NotNull @Valid Message> messages) {}
     private final UrecChatService service;
 
-    public UrecChatController(UrecChatService service) { this.service = service; }
+    private final AiUsageLimits limits;
+
+    public UrecChatController(UrecChatService service, AiUsageLimits limits) {
+        this.service = service;
+        this.limits = limits;
+    }
 
     @PostMapping
-    public UrecChatService.Answer chat(@Valid @RequestBody Request request) {
+    public UrecChatService.Answer chat(@Valid @RequestBody Request request, Principal account) {
+        limits.chat(account.getName());
+        return answer(service, request, false);
+    }
+
+    static UrecChatService.Answer answer(UrecChatService service, Request request, boolean guest) {
         if (!request.messages().get(request.messages().size() - 1).role().equals("user")) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Last message must be from the user");
         }
         return service.answer(request.messages().stream()
-                .map(m -> new UrecChatService.Message(m.role(), m.content())).toList());
+                .map(m -> new UrecChatService.Message(m.role(), m.content())).toList(), guest);
     }
 }

@@ -68,14 +68,16 @@ public class ExerciseCatalogService {
             int size) {
         if (page < 0 || size < 1 || size > 200)
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid page size");
-        var user = access.user();
+        var user = access.catalogViewer();
+        Long viewerId = user == null ? null : user.getId();
+        Long gymId = user == null ? null : user.getConnectedGymId();
         var all =
                 exercises.findAll().stream()
                         .filter(
                                 e ->
                                         !e.getArchived()
                                                 && (e.getOwnerId() == null
-                                                        || e.getOwnerId().equals(user.getId())))
+                                                        || e.getOwnerId().equals(viewerId)))
                         .filter(
                                 e ->
                                         e.getName()
@@ -104,7 +106,7 @@ public class ExerciseCatalogService {
                         .filter(
                                 e ->
                                         !atMyGym
-                                                || (user.getConnectedGymId() != null
+                                                || (gymId != null
                                                         && e.getEquipment().stream()
                                                                 .anyMatch(
                                                                         m ->
@@ -113,8 +115,7 @@ public class ExerciseCatalogService {
                                                                                                 .equals(
                                                                                                         m
                                                                                                                 .getGymId(),
-                                                                                                        user
-                                                                                                                .getConnectedGymId()))))
+                                                                                                        gymId))))
                         .sorted(
                                 Comparator.comparing(
                                         Exercise::getName, String.CASE_INSENSITIVE_ORDER))
@@ -136,8 +137,11 @@ public class ExerciseCatalogService {
                 exercises
                         .findById(id)
                         .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
-        if (e.getOwnerId() != null && !e.getOwnerId().equals(access.user().getId()))
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND);
+        if (e.getOwnerId() != null) {
+            var viewer = access.catalogViewer();
+            if (viewer == null || !e.getOwnerId().equals(viewer.getId()))
+                throw new ResponseStatusException(HttpStatus.NOT_FOUND);
+        }
         return e;
     }
 

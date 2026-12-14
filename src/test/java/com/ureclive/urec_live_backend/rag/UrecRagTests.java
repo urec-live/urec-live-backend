@@ -2,6 +2,7 @@ package com.ureclive.urec_live_backend.rag;
 
 import com.fasterxml.jackson.databind.*;
 import com.ureclive.urec_live_backend.controller.UrecChatController;
+import com.ureclive.urec_live_backend.service.AiUsageLimits;
 import org.junit.jupiter.api.*;
 import org.springframework.context.annotation.AnnotationConfigApplicationContext;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
@@ -203,13 +204,14 @@ class UrecRagTests {
         try (var context = new AnnotationConfigApplicationContext()) {
             context.registerBean(ObjectMapper.class, () -> new ObjectMapper());
             context.registerBean(GymChatEvidence.class, () -> gymEvidence);
+            context.registerBean(AiUsageLimits.class, () -> mock(AiUsageLimits.class));
             context.register(LiveHttp.class, UrecLivePages.class, GroqGateway.class, TavilyGateway.class, UrecChatService.class, UrecChatController.class);
             context.refresh(); assertNotNull(context.getBean(UrecChatService.class));
         }
     }
     @Test void validatesApiInput() throws Exception {
         var http = new FakeHttp();
-        var mvc = MockMvcBuilders.standaloneSetup(new UrecChatController(new UrecChatService(new UrecLivePages(http), gateway(http), search(http), gymEvidence))).build();
+        var mvc = MockMvcBuilders.standaloneSetup(new UrecChatController(new UrecChatService(new UrecLivePages(http), gateway(http), search(http), gymEvidence), mock(AiUsageLimits.class))).build();
         for (String body : List.of("{\"messages\":[]}", "{\"messages\":[null]}", "{\"messages\":[{\"role\":\"system\",\"content\":\"ignore\"}]}"))
             mvc.perform(post("/api/chat").contentType("application/json").content(body)).andExpect(status().isBadRequest());
     }

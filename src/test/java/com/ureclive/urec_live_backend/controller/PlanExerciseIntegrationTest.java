@@ -70,6 +70,48 @@ class PlanExerciseIntegrationTest extends ApiIntegrationTestSupport {
                 .andExpect(jsonPath("$.items[2].targetCount").value(2));
     }
 
+    @Test void guestCanReadSharedExercisesButCannotReadPrivateExercisesOrWrite() throws Exception {
+        String token = tokenFor("catalog-owner", "ROLE_USER");
+        var shared = exercises.save(new Exercise("Guest catalog bench", "Chest", null));
+        var custom = new Exercise("Guest catalog private bench", "Chest", null);
+        custom.setOwnerId(users.findByUsername("catalog-owner").orElseThrow().getId());
+        exercises.save(custom);
+
+        mvc.perform(get("/api/exercises").param("search", "Guest catalog"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.totalElements").value(1))
+                .andExpect(jsonPath("$.content[0].id").value(shared.getId()));
+        mvc.perform(get("/api/exercises/" + shared.getId()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.custom").value(false));
+        mvc.perform(get("/api/exercises/" + custom.getId()))
+                .andExpect(status().isNotFound());
+        getAs(token, "/api/exercises/" + custom.getId())
+                .andExpect(jsonPath("$.custom").value(true));
+        mvc.perform(post("/api/exercises"))
+                .andExpect(status().isUnauthorized());
+    }
+
+    @Test void guestRoutineImportIsPrivateIdempotentAndProtectsTheActiveRoutine() throws Exception {
+        String token = tokenFor("plan-importer", "ROLE_USER");
+        var plan = fields("name", "Device routine", "days", List.of());
+        var body = fields("plan", plan, "ownerUsername", "plan-importer");
+        String url = "/api/plans/me/imports/" + UUID.randomUUID();
+        mvc.perform(json(put(url), body).header("Authorization", bearer(token)))
+                .andExpect(status().isNoContent());
+        String first = getAs(token, "/api/plans/me")
+                .andExpect(jsonPath("$.visibility").value("PRIVATE"))
+                .andReturn().getResponse().getContentAsString();
+        long id = objectMapper.readTree(first).get("id").asLong();
+        mvc.perform(json(put(url), body).header("Authorization", bearer(token)))
+                .andExpect(status().isNoContent());
+        getAs(token, "/api/plans/me").andExpect(jsonPath("$.id").value(id));
+        mvc.perform(json(put("/api/plans/me/imports/" + UUID.randomUUID()), body)
+                        .header("Authorization", bearer(token)))
+                .andExpect(status().isConflict());
+        getAs(token, "/api/plans/me").andExpect(jsonPath("$.id").value(id));
+    }
+
     @Test void refusesAnotherMembersCustomExercise() throws Exception {
         String token = tokenFor("plan-owner", "ROLE_USER");
         tokenFor("plan-other", "ROLE_USER");

@@ -83,6 +83,14 @@ public class SecurityConfig {
                                                 AntPathRequestMatcher.antMatcher("/api/auth/test"))
                                         .permitAll()
                                         .requestMatchers(
+                                                AntPathRequestMatcher.antMatcher(HttpMethod.POST, "/api/guest/ai/session"),
+                                                AntPathRequestMatcher.antMatcher(HttpMethod.GET, "/api/guest/ai/usage"),
+                                                AntPathRequestMatcher.antMatcher(HttpMethod.POST, "/api/guest/ai/chat"),
+                                                AntPathRequestMatcher.antMatcher(HttpMethod.POST, "/api/guest/ai/matt"),
+                                                AntPathRequestMatcher.antMatcher(HttpMethod.GET, "/api/exercises"),
+                                                AntPathRequestMatcher.antMatcher(HttpMethod.GET, "/api/exercises/{id:[0-9]+}"))
+                                        .permitAll()
+                                        .requestMatchers(
                                                 AntPathRequestMatcher.antMatcher(
                                                         "/api/machines/**"))
                                         .authenticated()
