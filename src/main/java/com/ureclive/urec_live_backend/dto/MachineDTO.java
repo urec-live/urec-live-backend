@@ -27,11 +27,18 @@ public class MachineDTO {
     private String secondaryStatus;
     private Double secondaryConfidence;
     private String secondaryTimestamp;
+    // Only on a floor map copy (EquipmentPlacements): the machine it's a copy of, and its number
+    private Long typeId;
+    private Integer copy;
+    private Integer floorSize; // the copy's marker width in floor pixels; null for the default
 
     public MachineDTO() {}
 
     public MachineDTO(Equipment equipment, String primaryExerciseName) {
         this.id = equipment.getId();
+        this.manufacturer = equipment.getManufacturer();
+        this.model = equipment.getModel();
+        this.category = equipment.getCategory();
         this.code = equipment.getCode();
         this.name = equipment.getName();
         this.status = equipment.getStatus();
@@ -106,4 +113,25 @@ public class MachineDTO {
 
     public String getSecondaryTimestamp() { return secondaryTimestamp; }
     public void setSecondaryTimestamp(String secondaryTimestamp) { this.secondaryTimestamp = secondaryTimestamp; }
+
+    public Long getTypeId() { return typeId; }
+    public void setTypeId(Long typeId) { this.typeId = typeId; }
+
+    public Integer getCopy() { return copy; }
+    public void setCopy(Integer copy) { this.copy = copy; }
+
+    public Integer getFloorSize() { return floorSize; }
+    public void setFloorSize(Integer floorSize) { this.floorSize = floorSize; }
+
+    private String manufacturer;
+    public String getManufacturer() { return manufacturer; }
+    public void setManufacturer(String value) { manufacturer = value; }
+
+    private String model;
+    public String getModel() { return model; }
+    public void setModel(String value) { model = value; }
+
+    private String category;
+    public String getCategory() { return category; }
+    public void setCategory(String value) { category = value; }
 }

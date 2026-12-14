@@ -1,0 +1,3089 @@
+{
+  "version": 1,
+  "floorNumber": 2,
+  "width": 2480,
+  "height": 900,
+  "types": [
+    {
+      "key": "F2-01",
+      "name": "Freemotion Dual Cable Cross",
+      "manufacturer": "Freemotion",
+      "model": "Genesis",
+      "category": "Cable strength",
+      "exercises": [
+        {
+          "name": "Cable Incline / Decline Press",
+          "muscleGroup": "Chest",
+          "secondaryMuscles": "Triceps, Shoulders",
+          "equipmentType": "CABLE",
+          "trainingType": "STRENGTH",
+          "loggingMode": "WEIGHT_REPS",
+          "movementPattern": "Horizontal push",
+          "instructions": "Use a comfortable range of motion. Keep the movement controlled on the way out and back."
+        },
+        {
+          "name": "Cable Squat",
+          "muscleGroup": "Quads",
+          "secondaryMuscles": "Glutes, Hamstrings",
+          "equipmentType": "CABLE",
+          "trainingType": "STRENGTH",
+          "loggingMode": "WEIGHT_REPS",
+          "movementPattern": "Squat or lunge",
+          "instructions": "Use a comfortable range of motion. Keep the movement controlled on the way out and back."
+        },
+        {
+          "name": "Cable Kickback",
+          "muscleGroup": "Glutes",
+          "secondaryMuscles": "Hamstrings",
+          "equipmentType": "CABLE",
+          "trainingType": "STRENGTH",
+          "loggingMode": "WEIGHT_REPS",
+          "movementPattern": "Hip extension",
+          "instructions": "Use a comfortable range of motion. Keep the movement controlled on the way out and back."
+        },
+        {
+          "name": "Standing Cable Rotation",
+          "muscleGroup": "Core",
+          "secondaryMuscles": "Obliques",
+          "equipmentType": "CABLE",
+          "trainingType": "STRENGTH",
+          "loggingMode": "WEIGHT_REPS",
+          "movementPattern": "Trunk rotation",
+          "instructions": "Use a comfortable range of motion. Keep the movement controlled on the way out and back."
+        },
+        {
+          "name": "Cable Push-Pull",
+          "muscleGroup": "Chest",
+          "secondaryMuscles": "Triceps, Shoulders",
+          "equipmentType": "CABLE",
+          "trainingType": "STRENGTH",
+          "loggingMode": "WEIGHT_REPS",
+          "movementPattern": "Horizontal push",
+          "instructions": "Use a comfortable range of motion. Keep the movement controlled on the way out and back."
+        },
+        {
+          "name": "Cable Lat Pulldown With Lunge",
+          "muscleGroup": "Back",
+          "secondaryMuscles": "Biceps, Rear deltoids",
+          "equipmentType": "CABLE",
+          "trainingType": "STRENGTH",
+          "loggingMode": "WEIGHT_REPS",
+          "movementPattern": "Vertical pull",
+          "instructions": "Use a comfortable range of motion. Keep the movement controlled on the way out and back."
+        },
+        {
+          "name": "Standing Cable Shoulder Press",
+          "muscleGroup": "Shoulders",
+          "secondaryMuscles": "Triceps",
+          "equipmentType": "CABLE",
+          "trainingType": "STRENGTH",
+          "loggingMode": "WEIGHT_REPS",
+          "movementPattern": "Vertical push",
+          "instructions": "Use a comfortable range of motion. Keep the movement controlled on the way out and back."
+        },
+        {
+          "name": "Stability Ball Cable Crunch",
+          "muscleGroup": "Core",
+          "secondaryMuscles": "Hip flexors",
+          "equipmentType": "CABLE",
+          "trainingType": "STRENGTH",
+          "loggingMode": "WEIGHT_REPS",
+          "movementPattern": "Trunk flexion",
+          "instructions": "Use a comfortable range of motion. Keep the movement controlled on the way out and back."
+        },
+        {
+          "name": "Cable Chest Press With Lunge",
+          "muscleGroup": "Chest",
+          "secondaryMuscles": "Triceps, Shoulders",
+          "equipmentType": "CABLE",
+          "trainingType": "STRENGTH",
+          "loggingMode": "WEIGHT_REPS",
+          "movementPattern": "Horizontal push",
+          "instructions": "Use a comfortable range of motion. Keep the movement controlled on the way out and back."
+        },
+        {
+          "name": "Two-Person Cable Wood Chop",
+          "muscleGroup": "Core",
+          "secondaryMuscles": "Obliques",
+          "equipmentType": "CABLE",
+          "trainingType": "STRENGTH",
+          "loggingMode": "WEIGHT_REPS",
+          "movementPattern": "Trunk rotation",
+          "instructions": "Use a comfortable range of motion. Keep the movement controlled on the way out and back."
+        },
+        {
+          "name": "Standing Cable Chest Press",
+          "muscleGroup": "Chest",
+          "secondaryMuscles": "Triceps, Shoulders",
+          "equipmentType": "CABLE",
+          "trainingType": "STRENGTH",
+          "loggingMode": "WEIGHT_REPS",
+          "movementPattern": "Horizontal push",
+          "instructions": "Use a comfortable range of motion. Keep the movement controlled on the way out and back."
+        },
+        {
+          "name": "Cable Fly",
+          "muscleGroup": "Chest",
+          "secondaryMuscles": "Shoulders",
+          "equipmentType": "CABLE",
+          "trainingType": "STRENGTH",
+          "loggingMode": "WEIGHT_REPS",
+          "movementPattern": "Horizontal adduction",
+          "instructions": "Use a comfortable range of motion. Keep the movement controlled on the way out and back."
+        },
+        {
+          "name": "Cable Crunch",
+          "muscleGroup": "Core",
+          "secondaryMuscles": "Hip flexors",
+          "equipmentType": "CABLE",
+          "trainingType": "STRENGTH",
+          "loggingMode": "WEIGHT_REPS",
+          "movementPattern": "Trunk flexion",
+          "instructions": "Use a comfortable range of motion. Keep the movement controlled on the way out and back."
+        }
+      ]
+    },
+    {
+      "key": "F2-02",
+      "name": "Freemotion Total Glute Hamstring",
+      "manufacturer": "Freemotion",
+      "model": "Genesis",
+      "category": "Cable strength",
+      "exercises": [
+        {
+          "name": "Standing Cable Leg Curl",
+          "muscleGroup": "Hamstrings",
+          "secondaryMuscles": "Calves",
+          "equipmentType": "CABLE",
+          "trainingType": "STRENGTH",
+          "loggingMode": "WEIGHT_REPS",
+          "movementPattern": "Knee flexion",
+          "instructions": "Use a comfortable range of motion. Keep the movement controlled on the way out and back."
+        },
+        {
+          "name": "Standing Cable Hip Extension",
+          "muscleGroup": "Glutes",
+          "secondaryMuscles": "Hamstrings",
+          "equipmentType": "CABLE",
+          "trainingType": "STRENGTH",
+          "loggingMode": "WEIGHT_REPS",
+          "movementPattern": "Hip extension",
+          "instructions": "Use a comfortable range of motion. Keep the movement controlled on the way out and back."
+        },
+        {
+          "name": "Cable Kickback",
+          "muscleGroup": "Glutes",
+          "secondaryMuscles": "Hamstrings",
+          "equipmentType": "CABLE",
+          "trainingType": "STRENGTH",
+          "loggingMode": "WEIGHT_REPS",
+          "movementPattern": "Hip extension",
+          "instructions": "Use a comfortable range of motion. Keep the movement controlled on the way out and back."
+        },
+        {
+          "name": "Cable Hip Abduction",
+          "muscleGroup": "Glutes",
+          "secondaryMuscles": "Hip abductors",
+          "equipmentType": "CABLE",
+          "trainingType": "STRENGTH",
+          "loggingMode": "WEIGHT_REPS",
+          "movementPattern": "Hip abduction",
+          "instructions": "Use a comfortable range of motion. Keep the movement controlled on the way out and back."
+        }
+      ]
+    },
+    {
+      "key": "F2-03",
+      "name": "Freemotion Row",
+      "manufacturer": "Freemotion",
+      "model": "Genesis",
+      "category": "Cable strength",
+      "exercises": [
+        {
+          "name": "Seated Cable Row",
+          "muscleGroup": "Back",
+          "secondaryMuscles": "Biceps",
+          "equipmentType": "CABLE",
+          "trainingType": "STRENGTH",
+          "loggingMode": "WEIGHT_REPS",
+          "movementPattern": "Horizontal pull",
+          "instructions": "Use a comfortable range of motion. Keep the movement controlled on the way out and back."
+        },
+        {
+          "name": "Single Arm Cable Row",
+          "muscleGroup": "Back",
+          "secondaryMuscles": "Biceps, Rear deltoids",
+          "equipmentType": "CABLE",
+          "trainingType": "STRENGTH",
+          "loggingMode": "WEIGHT_REPS",
+          "movementPattern": "Horizontal pull",
+          "instructions": "Use a comfortable range of motion. Keep the movement controlled on the way out and back."
+        },
+        {
+          "name": "Alternating Row With Rotation",
+          "muscleGroup": "Back",
+          "secondaryMuscles": "Biceps, Rear deltoids",
+          "equipmentType": "CABLE",
+          "trainingType": "STRENGTH",
+          "loggingMode": "WEIGHT_REPS",
+          "movementPattern": "Horizontal pull",
+          "instructions": "Use a comfortable range of motion. Keep the movement controlled on the way out and back."
+        },
+        {
+          "name": "Standing Alternating Row With Rotation",
+          "muscleGroup": "Back",
+          "secondaryMuscles": "Biceps, Rear deltoids",
+          "equipmentType": "CABLE",
+          "trainingType": "STRENGTH",
+          "loggingMode": "WEIGHT_REPS",
+          "movementPattern": "Horizontal pull",
+          "instructions": "Use a comfortable range of motion. Keep the movement controlled on the way out and back."
+        },
+        {
+          "name": "One-Arm One-Leg Row",
+          "muscleGroup": "Back",
+          "secondaryMuscles": "Biceps, Rear deltoids",
+          "equipmentType": "CABLE",
+          "trainingType": "STRENGTH",
+          "loggingMode": "WEIGHT_REPS",
+          "movementPattern": "Horizontal pull",
+          "instructions": "Use a comfortable range of motion. Keep the movement controlled on the way out and back."
+        }
+      ]
+    },
+    {
+      "key": "F2-04",
+      "name": "Freemotion Multi-Plane Chest",
+      "manufacturer": "Freemotion",
+      "model": "Genesis",
+      "category": "Cable strength",
+      "exercises": [
+        {
+          "name": "Seated Cable Chest Press",
+          "muscleGroup": "Chest",
+          "secondaryMuscles": "Triceps, Shoulders",
+          "equipmentType": "CABLE",
+          "trainingType": "STRENGTH",
+          "loggingMode": "WEIGHT_REPS",
+          "movementPattern": "Horizontal push",
+          "instructions": "Use a comfortable range of motion. Keep the movement controlled on the way out and back."
+        },
+        {
+          "name": "Cable Fly",
+          "muscleGroup": "Chest",
+          "secondaryMuscles": "Shoulders",
+          "equipmentType": "CABLE",
+          "trainingType": "STRENGTH",
+          "loggingMode": "WEIGHT_REPS",
+          "movementPattern": "Horizontal adduction",
+          "instructions": "Use a comfortable range of motion. Keep the movement controlled on the way out and back."
+        },
+        {
+          "name": "Cable Incline / Decline Press",
+          "muscleGroup": "Chest",
+          "secondaryMuscles": "Triceps, Shoulders",
+          "equipmentType": "CABLE",
+          "trainingType": "STRENGTH",
+          "loggingMode": "WEIGHT_REPS",
+          "movementPattern": "Horizontal push",
+          "instructions": "Use a comfortable range of motion. Keep the movement controlled on the way out and back."
+        },
+        {
+          "name": "Unsupported One-Arm Press",
+          "muscleGroup": "Chest",
+          "secondaryMuscles": "Triceps, Shoulders",
+          "equipmentType": "CABLE",
+          "trainingType": "STRENGTH",
+          "loggingMode": "WEIGHT_REPS",
+          "movementPattern": "Horizontal push",
+          "instructions": "Use a comfortable range of motion. Keep the movement controlled on the way out and back."
+        },
+        {
+          "name": "Standing Cable Chest Press",
+          "muscleGroup": "Chest",
+          "secondaryMuscles": "Triceps, Shoulders",
+          "equipmentType": "CABLE",
+          "trainingType": "STRENGTH",
+          "loggingMode": "WEIGHT_REPS",
+          "movementPattern": "Horizontal push",
+          "instructions": "Use a comfortable range of motion. Keep the movement controlled on the way out and back."
+        }
+      ]
+    },
+    {
+      "key": "F2-05",
+      "name": "Freemotion Biceps",
+      "manufacturer": "Freemotion",
+      "model": "Genesis",
+      "category": "Cable strength",
+      "exercises": [
+        {
+          "name": "Two-Arm Cable Preacher Curl",
+          "muscleGroup": "Biceps",
+          "secondaryMuscles": "Forearms",
+          "equipmentType": "CABLE",
+          "trainingType": "STRENGTH",
+          "loggingMode": "WEIGHT_REPS",
+          "movementPattern": "Elbow flexion",
+          "instructions": "Use a comfortable range of motion. Keep the movement controlled on the way out and back."
+        },
+        {
+          "name": "One-Arm Cable Preacher Curl",
+          "muscleGroup": "Biceps",
+          "secondaryMuscles": "Forearms",
+          "equipmentType": "CABLE",
+          "trainingType": "STRENGTH",
+          "loggingMode": "WEIGHT_REPS",
+          "movementPattern": "Elbow flexion",
+          "instructions": "Use a comfortable range of motion. Keep the movement controlled on the way out and back."
+        },
+        {
+          "name": "Cable Curl",
+          "muscleGroup": "Biceps",
+          "secondaryMuscles": "Forearms",
+          "equipmentType": "CABLE",
+          "trainingType": "STRENGTH",
+          "loggingMode": "WEIGHT_REPS",
+          "movementPattern": "Elbow flexion",
+          "instructions": "Use a comfortable range of motion. Keep the movement controlled on the way out and back."
+        },
+        {
+          "name": "Single Arm Cable Curl",
+          "muscleGroup": "Biceps",
+          "secondaryMuscles": "Forearms",
+          "equipmentType": "CABLE",
+          "trainingType": "STRENGTH",
+          "loggingMode": "WEIGHT_REPS",
+          "movementPattern": "Elbow flexion",
+          "instructions": "Use a comfortable range of motion. Keep the movement controlled on the way out and back."
+        },
+        {
+          "name": "Standing Two-Arm Biceps Curl",
+          "muscleGroup": "Biceps",
+          "secondaryMuscles": "Forearms",
+          "equipmentType": "CABLE",
+          "trainingType": "STRENGTH",
+          "loggingMode": "WEIGHT_REPS",
+          "movementPattern": "Elbow flexion",
+          "instructions": "Use a comfortable range of motion. Keep the movement controlled on the way out and back."
+        },
+        {
+          "name": "Standing One-Arm Biceps Curl",
+          "muscleGroup": "Biceps",
+          "secondaryMuscles": "Forearms",
+          "equipmentType": "CABLE",
+          "trainingType": "STRENGTH",
+          "loggingMode": "WEIGHT_REPS",
+          "movementPattern": "Elbow flexion",
+          "instructions": "Use a comfortable range of motion. Keep the movement controlled on the way out and back."
+        },
+        {
+          "name": "Standing One-Arm One-Leg Biceps Curl",
+          "muscleGroup": "Biceps",
+          "secondaryMuscles": "Forearms",
+          "equipmentType": "CABLE",
+          "trainingType": "STRENGTH",
+          "loggingMode": "WEIGHT_REPS",
+          "movementPattern": "Elbow flexion",
+          "instructions": "Use a comfortable range of motion. Keep the movement controlled on the way out and back."
+        }
+      ]
+    },
+    {
+      "key": "F2-06",
+      "name": "Freemotion Lat",
+      "manufacturer": "Freemotion",
+      "model": "Genesis",
+      "category": "Cable strength",
+      "exercises": [
+        {
+          "name": "Lat Pulldown",
+          "muscleGroup": "Back",
+          "secondaryMuscles": "Biceps, Rear deltoids",
+          "equipmentType": "CABLE",
+          "trainingType": "STRENGTH",
+          "loggingMode": "WEIGHT_REPS",
+          "movementPattern": "Vertical pull",
+          "instructions": "Use a comfortable range of motion. Keep the movement controlled on the way out and back."
+        },
+        {
+          "name": "Single Arm Lat Pulldown",
+          "muscleGroup": "Back",
+          "secondaryMuscles": "Biceps, Rear deltoids",
+          "equipmentType": "CABLE",
+          "trainingType": "STRENGTH",
+          "loggingMode": "WEIGHT_REPS",
+          "movementPattern": "Vertical pull",
+          "instructions": "Use a comfortable range of motion. Keep the movement controlled on the way out and back."
+        },
+        {
+          "name": "Standing Cable Lat Pulldown",
+          "muscleGroup": "Back",
+          "secondaryMuscles": "Biceps, Rear deltoids",
+          "equipmentType": "CABLE",
+          "trainingType": "STRENGTH",
+          "loggingMode": "WEIGHT_REPS",
+          "movementPattern": "Vertical pull",
+          "instructions": "Use a comfortable range of motion. Keep the movement controlled on the way out and back."
+        },
+        {
+          "name": "Standing Single Arm Cable Lat Pulldown",
+          "muscleGroup": "Back",
+          "secondaryMuscles": "Biceps, Rear deltoids",
+          "equipmentType": "CABLE",
+          "trainingType": "STRENGTH",
+          "loggingMode": "WEIGHT_REPS",
+          "movementPattern": "Vertical pull",
+          "instructions": "Use a comfortable range of motion. Keep the movement controlled on the way out and back."
+        },
+        {
+          "name": "Static Squat Cable Lat Pulldown",
+          "muscleGroup": "Back",
+          "secondaryMuscles": "Biceps, Rear deltoids",
+          "equipmentType": "CABLE",
+          "trainingType": "STRENGTH",
+          "loggingMode": "WEIGHT_REPS",
+          "movementPattern": "Vertical pull",
+          "instructions": "Use a comfortable range of motion. Keep the movement controlled on the way out and back."
+        }
+      ]
+    },
+    {
+      "key": "F2-07",
+      "name": "Freemotion Triceps",
+      "manufacturer": "Freemotion",
+      "model": "Genesis",
+      "category": "Cable strength",
+      "exercises": [
+        {
+          "name": "Seated Two-Arm Triceps Extension",
+          "muscleGroup": "Triceps",
+          "secondaryMuscles": "",
+          "equipmentType": "CABLE",
+          "trainingType": "STRENGTH",
+          "loggingMode": "WEIGHT_REPS",
+          "movementPattern": "Elbow extension",
+          "instructions": "Use a comfortable range of motion. Keep the movement controlled on the way out and back."
+        },
+        {
+          "name": "Seated Cable Overhead Triceps Extension",
+          "muscleGroup": "Triceps",
+          "secondaryMuscles": "",
+          "equipmentType": "CABLE",
+          "trainingType": "STRENGTH",
+          "loggingMode": "WEIGHT_REPS",
+          "movementPattern": "Elbow extension",
+          "instructions": "Use a comfortable range of motion. Keep the movement controlled on the way out and back."
+        },
+        {
+          "name": "Standing Two-Arm Triceps Extension",
+          "muscleGroup": "Triceps",
+          "secondaryMuscles": "",
+          "equipmentType": "CABLE",
+          "trainingType": "STRENGTH",
+          "loggingMode": "WEIGHT_REPS",
+          "movementPattern": "Elbow extension",
+          "instructions": "Use a comfortable range of motion. Keep the movement controlled on the way out and back."
+        },
+        {
+          "name": "Standing One-Arm Cable Overhead Triceps Extension",
+          "muscleGroup": "Triceps",
+          "secondaryMuscles": "",
+          "equipmentType": "CABLE",
+          "trainingType": "STRENGTH",
+          "loggingMode": "WEIGHT_REPS",
+          "movementPattern": "Elbow extension",
+          "instructions": "Use a comfortable range of motion. Keep the movement controlled on the way out and back."
+        },
+        {
+          "name": "Standing One-Arm One-Leg Triceps Extension",
+          "muscleGroup": "Triceps",
+          "secondaryMuscles": "",
+          "equipmentType": "CABLE",
+          "trainingType": "STRENGTH",
+          "loggingMode": "WEIGHT_REPS",
+          "movementPattern": "Elbow extension",
+          "instructions": "Use a comfortable range of motion. Keep the movement controlled on the way out and back."
+        },
+        {
+          "name": "Standing One-Arm One-Leg Overhead Triceps Extension",
+          "muscleGroup": "Triceps",
+          "secondaryMuscles": "",
+          "equipmentType": "CABLE",
+          "trainingType": "STRENGTH",
+          "loggingMode": "WEIGHT_REPS",
+          "movementPattern": "Elbow extension",
+          "instructions": "Use a comfortable range of motion. Keep the movement controlled on the way out and back."
+        }
+      ]
+    },
+    {
+      "key": "F2-08",
+      "name": "Freemotion Multi-Plane Shoulder",
+      "manufacturer": "Freemotion",
+      "model": "Genesis",
+      "category": "Cable strength",
+      "exercises": [
+        {
+          "name": "Seated Cable Shoulder Press",
+          "muscleGroup": "Shoulders",
+          "secondaryMuscles": "Triceps",
+          "equipmentType": "CABLE",
+          "trainingType": "STRENGTH",
+          "loggingMode": "WEIGHT_REPS",
+          "movementPattern": "Vertical push",
+          "instructions": "Use a comfortable range of motion. Keep the movement controlled on the way out and back."
+        },
+        {
+          "name": "One-Arm Shoulder Press",
+          "muscleGroup": "Shoulders",
+          "secondaryMuscles": "Triceps",
+          "equipmentType": "CABLE",
+          "trainingType": "STRENGTH",
+          "loggingMode": "WEIGHT_REPS",
+          "movementPattern": "Vertical push",
+          "instructions": "Use a comfortable range of motion. Keep the movement controlled on the way out and back."
+        },
+        {
+          "name": "Unsupported Shoulder Press",
+          "muscleGroup": "Shoulders",
+          "secondaryMuscles": "Triceps",
+          "equipmentType": "CABLE",
+          "trainingType": "STRENGTH",
+          "loggingMode": "WEIGHT_REPS",
+          "movementPattern": "Vertical push",
+          "instructions": "Use a comfortable range of motion. Keep the movement controlled on the way out and back."
+        },
+        {
+          "name": "Half-Kneel Shoulder Press",
+          "muscleGroup": "Shoulders",
+          "secondaryMuscles": "Triceps",
+          "equipmentType": "CABLE",
+          "trainingType": "STRENGTH",
+          "loggingMode": "WEIGHT_REPS",
+          "movementPattern": "Vertical push",
+          "instructions": "Use a comfortable range of motion. Keep the movement controlled on the way out and back."
+        },
+        {
+          "name": "Standing One-Arm Cable Shoulder Press",
+          "muscleGroup": "Shoulders",
+          "secondaryMuscles": "Triceps",
+          "equipmentType": "CABLE",
+          "trainingType": "STRENGTH",
+          "loggingMode": "WEIGHT_REPS",
+          "movementPattern": "Vertical push",
+          "instructions": "Use a comfortable range of motion. Keep the movement controlled on the way out and back."
+        }
+      ]
+    },
+    {
+      "key": "F2-09",
+      "name": "Matrix Versa Pec Fly / Rear Delt",
+      "manufacturer": "Matrix",
+      "model": "Versa",
+      "category": "Selectorized strength",
+      "exercises": [
+        {
+          "name": "Pec Deck Fly",
+          "muscleGroup": "Chest",
+          "secondaryMuscles": "Shoulders",
+          "equipmentType": "MACHINE",
+          "trainingType": "STRENGTH",
+          "loggingMode": "WEIGHT_REPS",
+          "movementPattern": "Horizontal adduction",
+          "instructions": "Use a comfortable range of motion. Keep the movement controlled on the way out and back."
+        },
+        {
+          "name": "Reverse Pec Deck",
+          "muscleGroup": "Shoulders",
+          "secondaryMuscles": "Upper back",
+          "equipmentType": "MACHINE",
+          "trainingType": "STRENGTH",
+          "loggingMode": "WEIGHT_REPS",
+          "movementPattern": "Horizontal abduction",
+          "instructions": "Use a comfortable range of motion. Keep the movement controlled on the way out and back."
+        }
+      ]
+    },
+    {
+      "key": "F2-10",
+      "name": "Matrix Hip Adductor / Abductor",
+      "manufacturer": "Matrix",
+      "model": "",
+      "category": "Selectorized strength",
+      "exercises": [
+        {
+          "name": "Hip Adduction Machine",
+          "muscleGroup": "Adductors",
+          "secondaryMuscles": "",
+          "equipmentType": "MACHINE",
+          "trainingType": "STRENGTH",
+          "loggingMode": "WEIGHT_REPS",
+          "movementPattern": "Hip adduction",
+          "instructions": "Use a comfortable range of motion. Keep the movement controlled on the way out and back."
+        },
+        {
+          "name": "Hip Abduction Machine",
+          "muscleGroup": "Glutes",
+          "secondaryMuscles": "Hip abductors",
+          "equipmentType": "MACHINE",
+          "trainingType": "STRENGTH",
+          "loggingMode": "WEIGHT_REPS",
+          "movementPattern": "Hip abduction",
+          "instructions": "Use a comfortable range of motion. Keep the movement controlled on the way out and back."
+        }
+      ]
+    },
+    {
+      "key": "F2-11",
+      "name": "Life Fitness Glute",
+      "manufacturer": "Life Fitness",
+      "model": "LFconnect-branded station",
+      "category": "Selectorized strength",
+      "exercises": [
+        {
+          "name": "Glute Kickback Machine",
+          "muscleGroup": "Glutes",
+          "secondaryMuscles": "Hamstrings",
+          "equipmentType": "MACHINE",
+          "trainingType": "STRENGTH",
+          "loggingMode": "WEIGHT_REPS",
+          "movementPattern": "Hip extension",
+          "instructions": "Use a comfortable range of motion. Keep the movement controlled on the way out and back."
+        }
+      ]
+    },
+    {
+      "key": "F2-12",
+      "name": "Matrix Leg Extension",
+      "manufacturer": "Matrix",
+      "model": "Ultra",
+      "category": "Selectorized strength",
+      "exercises": [
+        {
+          "name": "Leg Extension",
+          "muscleGroup": "Quads",
+          "secondaryMuscles": "",
+          "equipmentType": "MACHINE",
+          "trainingType": "STRENGTH",
+          "loggingMode": "WEIGHT_REPS",
+          "movementPattern": "Knee extension",
+          "instructions": "Use a comfortable range of motion. Keep the movement controlled on the way out and back."
+        }
+      ]
+    },
+    {
+      "key": "F2-13",
+      "name": "Matrix Seated Leg Curl",
+      "manufacturer": "Matrix",
+      "model": "Ultra",
+      "category": "Selectorized strength",
+      "exercises": [
+        {
+          "name": "Seated Leg Curl",
+          "muscleGroup": "Hamstrings",
+          "secondaryMuscles": "Calves",
+          "equipmentType": "MACHINE",
+          "trainingType": "STRENGTH",
+          "loggingMode": "WEIGHT_REPS",
+          "movementPattern": "Knee flexion",
+          "instructions": "Use a comfortable range of motion. Keep the movement controlled on the way out and back."
+        }
+      ]
+    },
+    {
+      "key": "F2-14",
+      "name": "Matrix Biceps Curl",
+      "manufacturer": "Matrix",
+      "model": "Ultra",
+      "category": "Selectorized strength",
+      "exercises": [
+        {
+          "name": "Biceps Curl Machine",
+          "muscleGroup": "Biceps",
+          "secondaryMuscles": "Forearms",
+          "equipmentType": "MACHINE",
+          "trainingType": "STRENGTH",
+          "loggingMode": "WEIGHT_REPS",
+          "movementPattern": "Elbow flexion",
+          "instructions": "Use a comfortable range of motion. Keep the movement controlled on the way out and back."
+        }
+      ]
+    },
+    {
+      "key": "F2-15",
+      "name": "Matrix Triceps Press",
+      "manufacturer": "Matrix",
+      "model": "Ultra",
+      "category": "Selectorized strength",
+      "exercises": [
+        {
+          "name": "Machine Triceps Press",
+          "muscleGroup": "Triceps",
+          "secondaryMuscles": "",
+          "equipmentType": "MACHINE",
+          "trainingType": "STRENGTH",
+          "loggingMode": "WEIGHT_REPS",
+          "movementPattern": "Elbow extension",
+          "instructions": "Use a comfortable range of motion. Keep the movement controlled on the way out and back."
+        }
+      ]
+    },
+    {
+      "key": "F2-16",
+      "name": "Matrix Leg Press",
+      "manufacturer": "Matrix",
+      "model": "Ultra",
+      "category": "Selectorized strength",
+      "exercises": [
+        {
+          "name": "Leg Press",
+          "muscleGroup": "Quads",
+          "secondaryMuscles": "Glutes, Hamstrings",
+          "equipmentType": "MACHINE",
+          "trainingType": "STRENGTH",
+          "loggingMode": "WEIGHT_REPS",
+          "movementPattern": "Squat or lunge",
+          "instructions": "Use a comfortable range of motion. Keep the movement controlled on the way out and back."
+        }
+      ]
+    },
+    {
+      "key": "F2-17",
+      "name": "Matrix Back Extension",
+      "manufacturer": "Matrix",
+      "model": "Ultra",
+      "category": "Selectorized strength",
+      "exercises": [
+        {
+          "name": "Machine Back Extension",
+          "muscleGroup": "Back",
+          "secondaryMuscles": "Glutes, Hamstrings",
+          "equipmentType": "MACHINE",
+          "trainingType": "STRENGTH",
+          "loggingMode": "WEIGHT_REPS",
+          "movementPattern": "Back extension",
+          "instructions": "Use a comfortable range of motion. Keep the movement controlled on the way out and back."
+        }
+      ]
+    },
+    {
+      "key": "F2-18",
+      "name": "Freemotion Incline Trainer",
+      "manufacturer": "Freemotion",
+      "model": "i10.9b",
+      "category": "Cardio",
+      "exercises": [
+        {
+          "name": "Treadmill Walk",
+          "muscleGroup": "Full Body",
+          "secondaryMuscles": "Quads, Hamstrings, Glutes, Calves",
+          "equipmentType": "MACHINE",
+          "trainingType": "CARDIO",
+          "loggingMode": "DISTANCE_DURATION",
+          "movementPattern": "Locomotion",
+          "instructions": "Start at an easy pace and keep a steady stride."
+        },
+        {
+          "name": "Treadmill Run",
+          "muscleGroup": "Full Body",
+          "secondaryMuscles": "Quads, Hamstrings, Glutes, Calves",
+          "equipmentType": "MACHINE",
+          "trainingType": "CARDIO",
+          "loggingMode": "DISTANCE_DURATION",
+          "movementPattern": "Locomotion",
+          "instructions": "Start at an easy pace and keep a steady stride."
+        },
+        {
+          "name": "Incline Treadmill Walk",
+          "muscleGroup": "Full Body",
+          "secondaryMuscles": "Quads, Hamstrings, Glutes, Calves",
+          "equipmentType": "MACHINE",
+          "trainingType": "CARDIO",
+          "loggingMode": "DISTANCE_DURATION",
+          "movementPattern": "Locomotion",
+          "instructions": "Start at an easy pace and keep a steady stride."
+        }
+      ]
+    },
+    {
+      "key": "F2-19",
+      "name": "Freemotion REFLEX Treadmill",
+      "manufacturer": "Freemotion",
+      "model": "t10.9b",
+      "category": "Cardio",
+      "exercises": [
+        {
+          "name": "Treadmill Walk",
+          "muscleGroup": "Full Body",
+          "secondaryMuscles": "Quads, Hamstrings, Glutes, Calves",
+          "equipmentType": "MACHINE",
+          "trainingType": "CARDIO",
+          "loggingMode": "DISTANCE_DURATION",
+          "movementPattern": "Locomotion",
+          "instructions": "Start at an easy pace and keep a steady stride."
+        },
+        {
+          "name": "Treadmill Run",
+          "muscleGroup": "Full Body",
+          "secondaryMuscles": "Quads, Hamstrings, Glutes, Calves",
+          "equipmentType": "MACHINE",
+          "trainingType": "CARDIO",
+          "loggingMode": "DISTANCE_DURATION",
+          "movementPattern": "Locomotion",
+          "instructions": "Start at an easy pace and keep a steady stride."
+        }
+      ]
+    },
+    {
+      "key": "F2-20",
+      "name": "Nautilus Pull-Up / Dip / Vertical Knee Raise",
+      "manufacturer": "Nautilus",
+      "model": "",
+      "category": "Bodyweight station",
+      "exercises": [
+        {
+          "name": "Pull Up",
+          "muscleGroup": "Back",
+          "secondaryMuscles": "Biceps, Rear deltoids",
+          "equipmentType": "BODYWEIGHT",
+          "trainingType": "STRENGTH",
+          "loggingMode": "REPS",
+          "movementPattern": "Vertical pull",
+          "instructions": "Use a comfortable range of motion. Keep the movement controlled on the way out and back."
+        },
+        {
+          "name": "Chin Up",
+          "muscleGroup": "Back",
+          "secondaryMuscles": "Biceps, Rear deltoids",
+          "equipmentType": "BODYWEIGHT",
+          "trainingType": "STRENGTH",
+          "loggingMode": "REPS",
+          "movementPattern": "Vertical pull",
+          "instructions": "Use a comfortable range of motion. Keep the movement controlled on the way out and back."
+        },
+        {
+          "name": "Parallel Bar Dip",
+          "muscleGroup": "Triceps",
+          "secondaryMuscles": "Shoulders, Chest",
+          "equipmentType": "BODYWEIGHT",
+          "trainingType": "STRENGTH",
+          "loggingMode": "REPS",
+          "movementPattern": "Dip",
+          "instructions": "Use a comfortable range of motion. Keep the movement controlled on the way out and back."
+        },
+        {
+          "name": "Chest Dips",
+          "muscleGroup": "Chest",
+          "secondaryMuscles": "Shoulders, Triceps",
+          "equipmentType": "BODYWEIGHT",
+          "trainingType": "STRENGTH",
+          "loggingMode": "REPS",
+          "movementPattern": "Dip",
+          "instructions": "Use a comfortable range of motion. Keep the movement controlled on the way out and back."
+        },
+        {
+          "name": "Supported Knee Raise",
+          "muscleGroup": "Core",
+          "secondaryMuscles": "Hip flexors",
+          "equipmentType": "BODYWEIGHT",
+          "trainingType": "STRENGTH",
+          "loggingMode": "REPS",
+          "movementPattern": "Hip flexion",
+          "instructions": "Use a comfortable range of motion. Keep the movement controlled on the way out and back."
+        },
+        {
+          "name": "Supported Straight-Leg Raise",
+          "muscleGroup": "Core",
+          "secondaryMuscles": "Hip flexors",
+          "equipmentType": "BODYWEIGHT",
+          "trainingType": "STRENGTH",
+          "loggingMode": "REPS",
+          "movementPattern": "Hip flexion",
+          "instructions": "Use a comfortable range of motion. Keep the movement controlled on the way out and back."
+        }
+      ]
+    },
+    {
+      "key": "F2-21",
+      "name": "Matrix Hip Abductor",
+      "manufacturer": "Matrix",
+      "model": "Ultra",
+      "category": "Selectorized strength",
+      "exercises": [
+        {
+          "name": "Hip Abduction Machine",
+          "muscleGroup": "Glutes",
+          "secondaryMuscles": "Hip abductors",
+          "equipmentType": "MACHINE",
+          "trainingType": "STRENGTH",
+          "loggingMode": "WEIGHT_REPS",
+          "movementPattern": "Hip abduction",
+          "instructions": "Use a comfortable range of motion. Keep the movement controlled on the way out and back."
+        }
+      ]
+    },
+    {
+      "key": "F2-22",
+      "name": "Matrix Prone Leg Curl",
+      "manufacturer": "Matrix",
+      "model": "Ultra",
+      "category": "Selectorized strength",
+      "exercises": [
+        {
+          "name": "Lying Leg Curl",
+          "muscleGroup": "Hamstrings",
+          "secondaryMuscles": "Calves",
+          "equipmentType": "MACHINE",
+          "trainingType": "STRENGTH",
+          "loggingMode": "WEIGHT_REPS",
+          "movementPattern": "Knee flexion",
+          "instructions": "Use a comfortable range of motion. Keep the movement controlled on the way out and back."
+        }
+      ]
+    },
+    {
+      "key": "F2-23",
+      "name": "Matrix Seated Row",
+      "manufacturer": "Matrix",
+      "model": "Ultra",
+      "category": "Selectorized strength",
+      "exercises": [
+        {
+          "name": "Machine Row",
+          "muscleGroup": "Back",
+          "secondaryMuscles": "Biceps, Rear deltoids",
+          "equipmentType": "MACHINE",
+          "trainingType": "STRENGTH",
+          "loggingMode": "WEIGHT_REPS",
+          "movementPattern": "Horizontal pull",
+          "instructions": "Use a comfortable range of motion. Keep the movement controlled on the way out and back."
+        }
+      ]
+    },
+    {
+      "key": "F2-24",
+      "name": "Matrix Chest Press",
+      "manufacturer": "Matrix",
+      "model": "Ultra",
+      "category": "Selectorized strength",
+      "exercises": [
+        {
+          "name": "Machine Chest Press",
+          "muscleGroup": "Chest",
+          "secondaryMuscles": "Triceps, Shoulders",
+          "equipmentType": "MACHINE",
+          "trainingType": "STRENGTH",
+          "loggingMode": "WEIGHT_REPS",
+          "movementPattern": "Horizontal push",
+          "instructions": "Use a comfortable range of motion. Keep the movement controlled on the way out and back."
+        }
+      ]
+    },
+    {
+      "key": "F2-25",
+      "name": "Matrix Lateral Raise",
+      "manufacturer": "Matrix",
+      "model": "Ultra",
+      "category": "Selectorized strength",
+      "exercises": [
+        {
+          "name": "Machine Lateral Raise",
+          "muscleGroup": "Shoulders",
+          "secondaryMuscles": "Upper back",
+          "equipmentType": "MACHINE",
+          "trainingType": "STRENGTH",
+          "loggingMode": "WEIGHT_REPS",
+          "movementPattern": "Shoulder abduction",
+          "instructions": "Use a comfortable range of motion. Keep the movement controlled on the way out and back."
+        }
+      ]
+    },
+    {
+      "key": "F2-27",
+      "name": "Matrix Calf Extension",
+      "manufacturer": "Matrix",
+      "model": "Ultra",
+      "category": "Selectorized strength",
+      "exercises": [
+        {
+          "name": "Machine Calf Extension",
+          "muscleGroup": "Calves",
+          "secondaryMuscles": "",
+          "equipmentType": "MACHINE",
+          "trainingType": "STRENGTH",
+          "loggingMode": "WEIGHT_REPS",
+          "movementPattern": "Plantar flexion",
+          "instructions": "Use a comfortable range of motion. Keep the movement controlled on the way out and back."
+        }
+      ]
+    },
+    {
+      "key": "F2-28",
+      "name": "Matrix Rotary Torso",
+      "manufacturer": "Matrix",
+      "model": "Ultra",
+      "category": "Selectorized strength",
+      "exercises": [
+        {
+          "name": "Machine Rotary Torso",
+          "muscleGroup": "Core",
+          "secondaryMuscles": "Obliques",
+          "equipmentType": "MACHINE",
+          "trainingType": "STRENGTH",
+          "loggingMode": "WEIGHT_REPS",
+          "movementPattern": "Trunk rotation",
+          "instructions": "Use a comfortable range of motion. Keep the movement controlled on the way out and back."
+        }
+      ]
+    },
+    {
+      "key": "F2-29",
+      "name": "Matrix Ultra Pec Fly / Rear Delt",
+      "manufacturer": "Matrix",
+      "model": "Ultra",
+      "category": "Selectorized strength",
+      "exercises": [
+        {
+          "name": "Pec Deck Fly",
+          "muscleGroup": "Chest",
+          "secondaryMuscles": "Shoulders",
+          "equipmentType": "MACHINE",
+          "trainingType": "STRENGTH",
+          "loggingMode": "WEIGHT_REPS",
+          "movementPattern": "Horizontal adduction",
+          "instructions": "Use a comfortable range of motion. Keep the movement controlled on the way out and back."
+        },
+        {
+          "name": "Reverse Pec Deck",
+          "muscleGroup": "Shoulders",
+          "secondaryMuscles": "Upper back",
+          "equipmentType": "MACHINE",
+          "trainingType": "STRENGTH",
+          "loggingMode": "WEIGHT_REPS",
+          "movementPattern": "Horizontal abduction",
+          "instructions": "Use a comfortable range of motion. Keep the movement controlled on the way out and back."
+        }
+      ]
+    },
+    {
+      "key": "F2-30",
+      "name": "Matrix Shoulder Press",
+      "manufacturer": "Matrix",
+      "model": "Ultra",
+      "category": "Selectorized strength",
+      "exercises": [
+        {
+          "name": "Machine Shoulder Press",
+          "muscleGroup": "Shoulders",
+          "secondaryMuscles": "Triceps",
+          "equipmentType": "MACHINE",
+          "trainingType": "STRENGTH",
+          "loggingMode": "WEIGHT_REPS",
+          "movementPattern": "Vertical push",
+          "instructions": "Use a comfortable range of motion. Keep the movement controlled on the way out and back."
+        }
+      ]
+    },
+    {
+      "key": "F2-31",
+      "name": "Matrix Lat Pulldown",
+      "manufacturer": "Matrix",
+      "model": "Ultra",
+      "category": "Selectorized strength",
+      "exercises": [
+        {
+          "name": "Machine Lat Pulldown",
+          "muscleGroup": "Back",
+          "secondaryMuscles": "Biceps, Rear deltoids",
+          "equipmentType": "MACHINE",
+          "trainingType": "STRENGTH",
+          "loggingMode": "WEIGHT_REPS",
+          "movementPattern": "Vertical pull",
+          "instructions": "Use a comfortable range of motion. Keep the movement controlled on the way out and back."
+        }
+      ]
+    },
+    {
+      "key": "F2-32",
+      "name": "Matrix Hip Adductor",
+      "manufacturer": "Matrix",
+      "model": "Ultra",
+      "category": "Selectorized strength",
+      "exercises": [
+        {
+          "name": "Hip Adduction Machine",
+          "muscleGroup": "Adductors",
+          "secondaryMuscles": "",
+          "equipmentType": "MACHINE",
+          "trainingType": "STRENGTH",
+          "loggingMode": "WEIGHT_REPS",
+          "movementPattern": "Hip adduction",
+          "instructions": "Use a comfortable range of motion. Keep the movement controlled on the way out and back."
+        }
+      ]
+    },
+    {
+      "key": "F2-33",
+      "name": "Octane Fitness LateralX Elliptical",
+      "manufacturer": "Octane Fitness",
+      "model": "LateralX",
+      "category": "Cardio",
+      "exercises": [
+        {
+          "name": "Lateral Elliptical",
+          "muscleGroup": "Full Body",
+          "secondaryMuscles": "Quads, Hamstrings, Glutes, Calves",
+          "equipmentType": "MACHINE",
+          "trainingType": "CARDIO",
+          "loggingMode": "DISTANCE_DURATION",
+          "movementPattern": "Locomotion",
+          "instructions": "Start at an easy pace and keep a steady stride."
+        },
+        {
+          "name": "Elliptical",
+          "muscleGroup": "Full Body",
+          "secondaryMuscles": "Quads, Hamstrings, Glutes, Calves",
+          "equipmentType": "MACHINE",
+          "trainingType": "CARDIO",
+          "loggingMode": "DISTANCE_DURATION",
+          "movementPattern": "Locomotion",
+          "instructions": "Start at an easy pace and keep a steady stride."
+        }
+      ]
+    },
+    {
+      "key": "F2-34",
+      "name": "Octane Fitness Standard Elliptical",
+      "manufacturer": "Octane Fitness",
+      "model": "",
+      "category": "Cardio",
+      "exercises": [
+        {
+          "name": "Elliptical",
+          "muscleGroup": "Full Body",
+          "secondaryMuscles": "Quads, Hamstrings, Glutes, Calves",
+          "equipmentType": "MACHINE",
+          "trainingType": "CARDIO",
+          "loggingMode": "DISTANCE_DURATION",
+          "movementPattern": "Locomotion",
+          "instructions": "Start at an easy pace and keep a steady stride."
+        }
+      ]
+    },
+    {
+      "key": "F2-35",
+      "name": "TRUE Fitness Recumbent Bike",
+      "manufacturer": "TRUE Fitness",
+      "model": "",
+      "category": "Cardio",
+      "exercises": [
+        {
+          "name": "Recumbent Cycling",
+          "muscleGroup": "Quads",
+          "secondaryMuscles": "Hamstrings, Glutes, Calves",
+          "equipmentType": "MACHINE",
+          "trainingType": "CARDIO",
+          "loggingMode": "DISTANCE_DURATION",
+          "movementPattern": "Cycling",
+          "instructions": "Adjust the seat for a slight knee bend at full reach. Pedal smoothly."
+        },
+        {
+          "name": "Stationary Bike",
+          "muscleGroup": "Quads",
+          "secondaryMuscles": "Hamstrings, Glutes, Calves",
+          "equipmentType": "MACHINE",
+          "trainingType": "CARDIO",
+          "loggingMode": "DISTANCE_DURATION",
+          "movementPattern": "Cycling",
+          "instructions": "Adjust the seat for a slight knee bend at full reach. Pedal smoothly."
+        }
+      ]
+    },
+    {
+      "key": "F2-36",
+      "name": "Krankcycle Arm Ergometer",
+      "manufacturer": "",
+      "model": "Krankcycle",
+      "category": "Cardio",
+      "exercises": [
+        {
+          "name": "Upper-Body Ergometer",
+          "muscleGroup": "Shoulders",
+          "secondaryMuscles": "Biceps, Triceps, Chest, Back",
+          "equipmentType": "MACHINE",
+          "trainingType": "CARDIO",
+          "loggingMode": "DURATION",
+          "movementPattern": "Arm cycling",
+          "instructions": "Align the handles near shoulder height and turn them smoothly."
+        }
+      ]
+    },
+    {
+      "key": "F2-37",
+      "name": "TRUE Fitness Adjustable-Stride Elliptical",
+      "manufacturer": "TRUE Fitness",
+      "model": "",
+      "category": "Cardio",
+      "exercises": [
+        {
+          "name": "Elliptical",
+          "muscleGroup": "Full Body",
+          "secondaryMuscles": "Quads, Hamstrings, Glutes, Calves",
+          "equipmentType": "MACHINE",
+          "trainingType": "CARDIO",
+          "loggingMode": "DISTANCE_DURATION",
+          "movementPattern": "Locomotion",
+          "instructions": "Start at an easy pace and keep a steady stride."
+        }
+      ]
+    },
+    {
+      "key": "F2-38",
+      "name": "Woodway Curved Manual Treadmill",
+      "manufacturer": "Woodway",
+      "model": "",
+      "category": "Cardio",
+      "exercises": [
+        {
+          "name": "Treadmill Walk",
+          "muscleGroup": "Full Body",
+          "secondaryMuscles": "Quads, Hamstrings, Glutes, Calves",
+          "equipmentType": "MACHINE",
+          "trainingType": "CARDIO",
+          "loggingMode": "DISTANCE_DURATION",
+          "movementPattern": "Locomotion",
+          "instructions": "Start at an easy pace and keep a steady stride."
+        },
+        {
+          "name": "Treadmill Run",
+          "muscleGroup": "Full Body",
+          "secondaryMuscles": "Quads, Hamstrings, Glutes, Calves",
+          "equipmentType": "MACHINE",
+          "trainingType": "CARDIO",
+          "loggingMode": "DISTANCE_DURATION",
+          "movementPattern": "Locomotion",
+          "instructions": "Start at an easy pace and keep a steady stride."
+        },
+        {
+          "name": "Curved Treadmill Sprint",
+          "muscleGroup": "Full Body",
+          "secondaryMuscles": "Quads, Hamstrings, Glutes, Calves",
+          "equipmentType": "MACHINE",
+          "trainingType": "CARDIO",
+          "loggingMode": "DISTANCE_DURATION",
+          "movementPattern": "Locomotion",
+          "instructions": "Start at an easy pace and keep a steady stride."
+        }
+      ]
+    },
+    {
+      "key": "F2-39",
+      "name": "EGYM Leg Extension",
+      "manufacturer": "EGYM",
+      "model": "Smart strength",
+      "category": "Smart strength",
+      "exercises": [
+        {
+          "name": "Leg Extension",
+          "muscleGroup": "Quads",
+          "secondaryMuscles": "",
+          "equipmentType": "MACHINE",
+          "trainingType": "STRENGTH",
+          "loggingMode": "WEIGHT_REPS",
+          "movementPattern": "Knee extension",
+          "instructions": "Use a comfortable range of motion. Keep the movement controlled on the way out and back."
+        }
+      ]
+    },
+    {
+      "key": "F2-40",
+      "name": "EGYM Leg Curl",
+      "manufacturer": "EGYM",
+      "model": "Smart strength",
+      "category": "Smart strength",
+      "exercises": [
+        {
+          "name": "Seated Leg Curl",
+          "muscleGroup": "Hamstrings",
+          "secondaryMuscles": "Calves",
+          "equipmentType": "MACHINE",
+          "trainingType": "STRENGTH",
+          "loggingMode": "WEIGHT_REPS",
+          "movementPattern": "Knee flexion",
+          "instructions": "Use a comfortable range of motion. Keep the movement controlled on the way out and back."
+        }
+      ]
+    },
+    {
+      "key": "F2-41",
+      "name": "EGYM Chest Press",
+      "manufacturer": "EGYM",
+      "model": "Smart strength",
+      "category": "Smart strength",
+      "exercises": [
+        {
+          "name": "Machine Chest Press",
+          "muscleGroup": "Chest",
+          "secondaryMuscles": "Triceps, Shoulders",
+          "equipmentType": "MACHINE",
+          "trainingType": "STRENGTH",
+          "loggingMode": "WEIGHT_REPS",
+          "movementPattern": "Horizontal push",
+          "instructions": "Use a comfortable range of motion. Keep the movement controlled on the way out and back."
+        }
+      ]
+    },
+    {
+      "key": "F2-42",
+      "name": "EGYM Seated Row",
+      "manufacturer": "EGYM",
+      "model": "Smart strength",
+      "category": "Smart strength",
+      "exercises": [
+        {
+          "name": "Machine Row",
+          "muscleGroup": "Back",
+          "secondaryMuscles": "Biceps, Rear deltoids",
+          "equipmentType": "MACHINE",
+          "trainingType": "STRENGTH",
+          "loggingMode": "WEIGHT_REPS",
+          "movementPattern": "Horizontal pull",
+          "instructions": "Use a comfortable range of motion. Keep the movement controlled on the way out and back."
+        }
+      ]
+    },
+    {
+      "key": "F2-43",
+      "name": "Dumbbell Rack",
+      "manufacturer": "",
+      "model": "Three-tier racks",
+      "category": "Free weights",
+      "exercises": [
+        {
+          "name": "Dumbbell Bench Press",
+          "muscleGroup": "Chest",
+          "secondaryMuscles": "Triceps, Shoulders",
+          "equipmentType": "DUMBBELL",
+          "trainingType": "STRENGTH",
+          "loggingMode": "WEIGHT_REPS",
+          "movementPattern": "Horizontal push",
+          "instructions": "Use a comfortable range of motion. Keep the movement controlled on the way out and back."
+        },
+        {
+          "name": "Dumbbell Shoulder Press",
+          "muscleGroup": "Shoulders",
+          "secondaryMuscles": "Triceps",
+          "equipmentType": "DUMBBELL",
+          "trainingType": "STRENGTH",
+          "loggingMode": "WEIGHT_REPS",
+          "movementPattern": "Vertical push",
+          "instructions": "Use a comfortable range of motion. Keep the movement controlled on the way out and back."
+        },
+        {
+          "name": "One Arm Dumbbell Row",
+          "muscleGroup": "Back",
+          "secondaryMuscles": "Biceps, Rear deltoids",
+          "equipmentType": "DUMBBELL",
+          "trainingType": "STRENGTH",
+          "loggingMode": "WEIGHT_REPS",
+          "movementPattern": "Horizontal pull",
+          "instructions": "Use a comfortable range of motion. Keep the movement controlled on the way out and back."
+        },
+        {
+          "name": "Dumbbell Lateral Raise",
+          "muscleGroup": "Shoulders",
+          "secondaryMuscles": "Upper back",
+          "equipmentType": "DUMBBELL",
+          "trainingType": "STRENGTH",
+          "loggingMode": "WEIGHT_REPS",
+          "movementPattern": "Shoulder abduction",
+          "instructions": "Use a comfortable range of motion. Keep the movement controlled on the way out and back."
+        },
+        {
+          "name": "Dumbbell Curl",
+          "muscleGroup": "Biceps",
+          "secondaryMuscles": "Forearms",
+          "equipmentType": "DUMBBELL",
+          "trainingType": "STRENGTH",
+          "loggingMode": "WEIGHT_REPS",
+          "movementPattern": "Elbow flexion",
+          "instructions": "Use a comfortable range of motion. Keep the movement controlled on the way out and back."
+        },
+        {
+          "name": "Hammer Curl",
+          "muscleGroup": "Biceps",
+          "secondaryMuscles": "Forearms",
+          "equipmentType": "DUMBBELL",
+          "trainingType": "STRENGTH",
+          "loggingMode": "WEIGHT_REPS",
+          "movementPattern": "Elbow flexion",
+          "instructions": "Use a comfortable range of motion. Keep the movement controlled on the way out and back."
+        },
+        {
+          "name": "Goblet Squat",
+          "muscleGroup": "Quads",
+          "secondaryMuscles": "Glutes, Hamstrings",
+          "equipmentType": "DUMBBELL",
+          "trainingType": "STRENGTH",
+          "loggingMode": "WEIGHT_REPS",
+          "movementPattern": "Squat or lunge",
+          "instructions": "Use a comfortable range of motion. Keep the movement controlled on the way out and back."
+        },
+        {
+          "name": "Dumbbell Romanian Deadlift",
+          "muscleGroup": "Hamstrings",
+          "secondaryMuscles": "Glutes, Lower back",
+          "equipmentType": "DUMBBELL",
+          "trainingType": "STRENGTH",
+          "loggingMode": "WEIGHT_REPS",
+          "movementPattern": "Hip hinge",
+          "instructions": "Use a comfortable range of motion. Keep the movement controlled on the way out and back."
+        },
+        {
+          "name": "Dumbbell Reverse Lunge",
+          "muscleGroup": "Quads",
+          "secondaryMuscles": "Glutes, Hamstrings",
+          "equipmentType": "DUMBBELL",
+          "trainingType": "STRENGTH",
+          "loggingMode": "WEIGHT_REPS",
+          "movementPattern": "Squat or lunge",
+          "instructions": "Use a comfortable range of motion. Keep the movement controlled on the way out and back."
+        },
+        {
+          "name": "Dumbbell Fly",
+          "muscleGroup": "Chest",
+          "secondaryMuscles": "Shoulders",
+          "equipmentType": "DUMBBELL",
+          "trainingType": "STRENGTH",
+          "loggingMode": "WEIGHT_REPS",
+          "movementPattern": "Horizontal adduction",
+          "instructions": "Use a comfortable range of motion. Keep the movement controlled on the way out and back."
+        },
+        {
+          "name": "Dumbbell Overhead Extension",
+          "muscleGroup": "Triceps",
+          "secondaryMuscles": "",
+          "equipmentType": "DUMBBELL",
+          "trainingType": "STRENGTH",
+          "loggingMode": "WEIGHT_REPS",
+          "movementPattern": "Elbow extension",
+          "instructions": "Use a comfortable range of motion. Keep the movement controlled on the way out and back."
+        },
+        {
+          "name": "Farmer Carry",
+          "muscleGroup": "Full Body",
+          "secondaryMuscles": "Forearms, Core",
+          "equipmentType": "DUMBBELL",
+          "trainingType": "STRENGTH",
+          "loggingMode": "WEIGHT_REPS",
+          "movementPattern": "Loaded carry",
+          "instructions": "Stand tall and walk steadily with the weights at your sides."
+        }
+      ]
+    },
+    {
+      "key": "F2-44",
+      "name": "Adjustable Bench",
+      "manufacturer": "",
+      "model": "Adjustable benches",
+      "category": "Free weights",
+      "exercises": [
+        {
+          "name": "Dumbbell Bench Press",
+          "muscleGroup": "Chest",
+          "secondaryMuscles": "Triceps, Shoulders",
+          "equipmentType": "DUMBBELL",
+          "trainingType": "STRENGTH",
+          "loggingMode": "WEIGHT_REPS",
+          "movementPattern": "Horizontal push",
+          "instructions": "Use a comfortable range of motion. Keep the movement controlled on the way out and back."
+        },
+        {
+          "name": "Incline Dumbbell Press",
+          "muscleGroup": "Chest",
+          "secondaryMuscles": "Triceps, Shoulders",
+          "equipmentType": "DUMBBELL",
+          "trainingType": "STRENGTH",
+          "loggingMode": "WEIGHT_REPS",
+          "movementPattern": "Horizontal push",
+          "instructions": "Use a comfortable range of motion. Keep the movement controlled on the way out and back."
+        },
+        {
+          "name": "Incline Dumbbell Fly",
+          "muscleGroup": "Chest",
+          "secondaryMuscles": "Shoulders",
+          "equipmentType": "DUMBBELL",
+          "trainingType": "STRENGTH",
+          "loggingMode": "WEIGHT_REPS",
+          "movementPattern": "Horizontal adduction",
+          "instructions": "Use a comfortable range of motion. Keep the movement controlled on the way out and back."
+        },
+        {
+          "name": "One Arm Dumbbell Row",
+          "muscleGroup": "Back",
+          "secondaryMuscles": "Biceps, Rear deltoids",
+          "equipmentType": "DUMBBELL",
+          "trainingType": "STRENGTH",
+          "loggingMode": "WEIGHT_REPS",
+          "movementPattern": "Horizontal pull",
+          "instructions": "Use a comfortable range of motion. Keep the movement controlled on the way out and back."
+        },
+        {
+          "name": "Seated Dumbbell Shoulder Press",
+          "muscleGroup": "Shoulders",
+          "secondaryMuscles": "Triceps",
+          "equipmentType": "DUMBBELL",
+          "trainingType": "STRENGTH",
+          "loggingMode": "WEIGHT_REPS",
+          "movementPattern": "Vertical push",
+          "instructions": "Use a comfortable range of motion. Keep the movement controlled on the way out and back."
+        },
+        {
+          "name": "Incline Dumbbell Curl",
+          "muscleGroup": "Biceps",
+          "secondaryMuscles": "Forearms",
+          "equipmentType": "DUMBBELL",
+          "trainingType": "STRENGTH",
+          "loggingMode": "WEIGHT_REPS",
+          "movementPattern": "Elbow flexion",
+          "instructions": "Use a comfortable range of motion. Keep the movement controlled on the way out and back."
+        }
+      ]
+    },
+    {
+      "key": "F2-45",
+      "name": "Upright Utility Bench",
+      "manufacturer": "",
+      "model": "Utility bench",
+      "category": "Free weights",
+      "exercises": [
+        {
+          "name": "Seated Dumbbell Shoulder Press",
+          "muscleGroup": "Shoulders",
+          "secondaryMuscles": "Triceps",
+          "equipmentType": "DUMBBELL",
+          "trainingType": "STRENGTH",
+          "loggingMode": "WEIGHT_REPS",
+          "movementPattern": "Vertical push",
+          "instructions": "Use a comfortable range of motion. Keep the movement controlled on the way out and back."
+        },
+        {
+          "name": "Dumbbell Overhead Extension",
+          "muscleGroup": "Triceps",
+          "secondaryMuscles": "",
+          "equipmentType": "DUMBBELL",
+          "trainingType": "STRENGTH",
+          "loggingMode": "WEIGHT_REPS",
+          "movementPattern": "Elbow extension",
+          "instructions": "Use a comfortable range of motion. Keep the movement controlled on the way out and back."
+        }
+      ]
+    },
+    {
+      "key": "F2-46",
+      "name": "Decline / Ab Bench",
+      "manufacturer": "",
+      "model": "Roller-equipped bench",
+      "category": "Bodyweight station",
+      "exercises": [
+        {
+          "name": "Decline Sit-Up",
+          "muscleGroup": "Core",
+          "secondaryMuscles": "Hip flexors",
+          "equipmentType": "BODYWEIGHT",
+          "trainingType": "STRENGTH",
+          "loggingMode": "REPS",
+          "movementPattern": "Trunk flexion",
+          "instructions": "Use a comfortable range of motion. Keep the movement controlled on the way out and back."
+        },
+        {
+          "name": "Decline Crunch",
+          "muscleGroup": "Core",
+          "secondaryMuscles": "Hip flexors",
+          "equipmentType": "BODYWEIGHT",
+          "trainingType": "STRENGTH",
+          "loggingMode": "REPS",
+          "movementPattern": "Trunk flexion",
+          "instructions": "Use a comfortable range of motion. Keep the movement controlled on the way out and back."
+        }
+      ]
+    },
+    {
+      "key": "F2-47",
+      "name": "Star Trac Preacher Curl Bench",
+      "manufacturer": "Star Trac",
+      "model": "",
+      "category": "Free weights",
+      "exercises": [
+        {
+          "name": "Preacher Dumbbell Curl",
+          "muscleGroup": "Biceps",
+          "secondaryMuscles": "Forearms",
+          "equipmentType": "DUMBBELL",
+          "trainingType": "STRENGTH",
+          "loggingMode": "WEIGHT_REPS",
+          "movementPattern": "Elbow flexion",
+          "instructions": "Use a comfortable range of motion. Keep the movement controlled on the way out and back."
+        },
+        {
+          "name": "EZ Bar Preacher Curl",
+          "muscleGroup": "Biceps",
+          "secondaryMuscles": "Forearms",
+          "equipmentType": "BARBELL",
+          "trainingType": "STRENGTH",
+          "loggingMode": "WEIGHT_REPS",
+          "movementPattern": "Elbow flexion",
+          "instructions": "Use a comfortable range of motion. Keep the movement controlled on the way out and back."
+        }
+      ]
+    },
+    {
+      "key": "F2-48",
+      "name": "45° Back Extension Bench",
+      "manufacturer": "",
+      "model": "Roman-chair style",
+      "category": "Bodyweight station",
+      "exercises": [
+        {
+          "name": "Hyperextension",
+          "muscleGroup": "Back",
+          "secondaryMuscles": "Glutes, Hamstrings",
+          "equipmentType": "BODYWEIGHT",
+          "trainingType": "STRENGTH",
+          "loggingMode": "REPS",
+          "movementPattern": "Back extension",
+          "instructions": "Use a comfortable range of motion. Keep the movement controlled on the way out and back."
+        }
+      ]
+    },
+    {
+      "key": "F2-49",
+      "name": "Nautilus Strength station",
+      "manufacturer": "Nautilus",
+      "model": "",
+      "category": "Selectorized strength",
+      "exercises": []
+    },
+    {
+      "key": "F2-50",
+      "name": "Cable tower",
+      "manufacturer": "",
+      "model": "",
+      "category": "Cable strength",
+      "exercises": [
+        {
+          "name": "Cable Curl",
+          "muscleGroup": "Biceps",
+          "secondaryMuscles": "Forearms",
+          "equipmentType": "CABLE",
+          "trainingType": "STRENGTH",
+          "loggingMode": "WEIGHT_REPS",
+          "movementPattern": "Elbow flexion",
+          "instructions": "Use a comfortable range of motion. Keep the movement controlled on the way out and back."
+        }
+      ]
+    },
+    {
+      "key": "F2-51",
+      "name": "EGYM Smart strength station",
+      "manufacturer": "EGYM",
+      "model": "",
+      "category": "Smart strength",
+      "exercises": []
+    }
+  ],
+  "pins": [
+    {
+      "id": "F2-01-01",
+      "typeKey": "F2-01",
+      "copy": 1,
+      "floorX": 952,
+      "floorY": 550,
+      "floorSize": 34,
+      "assetTag": "",
+      "zone": "Genesis cable row",
+      "photos": [
+        "P01",
+        "P02"
+      ],
+      "notes": "Two independently positioned cable arms, dual selector stacks and D handles. Attachments in plaque diagrams may need separate confirmation.",
+      "identity": "Likely",
+      "position": "Estimated",
+      "confirmed": false
+    },
+    {
+      "id": "F2-02-01",
+      "typeKey": "F2-02",
+      "copy": 1,
+      "floorX": 1017,
+      "floorY": 550,
+      "floorSize": 34,
+      "assetTag": "",
+      "zone": "Genesis cable row",
+      "photos": [
+        "P03"
+      ],
+      "notes": "Standing handrails, low cable and ankle cuff. Stack markings include 2.5 and 75 lb.",
+      "identity": "Likely",
+      "position": "Estimated",
+      "confirmed": false
+    },
+    {
+      "id": "F2-03-01",
+      "typeKey": "F2-03",
+      "copy": 1,
+      "floorX": 1082,
+      "floorY": 550,
+      "floorSize": 34,
+      "assetTag": "",
+      "zone": "Genesis cable row",
+      "photos": [
+        "P04"
+      ],
+      "notes": "Dual cable handles, seated station and thigh support.",
+      "identity": "Likely",
+      "position": "Estimated",
+      "confirmed": false
+    },
+    {
+      "id": "F2-04-01",
+      "typeKey": "F2-04",
+      "copy": 1,
+      "floorX": 1147,
+      "floorY": 550,
+      "floorSize": 34,
+      "assetTag": "",
+      "zone": "Genesis cable row",
+      "photos": [
+        "P05",
+        "P06"
+      ],
+      "notes": "Adjustable chest station with two cable handles beside Genesis Biceps.",
+      "identity": "Likely",
+      "position": "Estimated",
+      "confirmed": false
+    },
+    {
+      "id": "F2-05-01",
+      "typeKey": "F2-05",
+      "copy": 1,
+      "floorX": 1147,
+      "floorY": 614,
+      "floorSize": 34,
+      "assetTag": "",
+      "zone": "Genesis cable row",
+      "photos": [
+        "P06",
+        "P07"
+      ],
+      "notes": "Preacher support and independent handles.",
+      "identity": "Likely",
+      "position": "Estimated",
+      "confirmed": false
+    },
+    {
+      "id": "F2-06-01",
+      "typeKey": "F2-06",
+      "copy": 1,
+      "floorX": 1082,
+      "floorY": 614,
+      "floorSize": 34,
+      "assetTag": "",
+      "zone": "Genesis cable row",
+      "photos": [
+        "P08"
+      ],
+      "notes": "Overhead cables and a seat/thigh restraint.",
+      "identity": "Likely",
+      "position": "Estimated",
+      "confirmed": false
+    },
+    {
+      "id": "F2-07-01",
+      "typeKey": "F2-07",
+      "copy": 1,
+      "floorX": 1017,
+      "floorY": 614,
+      "floorSize": 34,
+      "assetTag": "",
+      "zone": "Genesis cable row",
+      "photos": [
+        "P09",
+        "P11"
+      ],
+      "notes": "Dual handles and support for seated or standing extension variants.",
+      "identity": "Likely",
+      "position": "Estimated",
+      "confirmed": false
+    },
+    {
+      "id": "F2-08-01",
+      "typeKey": "F2-08",
+      "copy": 1,
+      "floorX": 952,
+      "floorY": 614,
+      "floorSize": 34,
+      "assetTag": "",
+      "zone": "Genesis cable row",
+      "photos": [
+        "P10",
+        "P11"
+      ],
+      "notes": "Dual handles and upright support. Triceps and other towers appear in the background.",
+      "identity": "Likely",
+      "position": "Estimated",
+      "confirmed": false
+    },
+    {
+      "id": "F2-09-01",
+      "typeKey": "F2-09",
+      "copy": 1,
+      "floorX": 1535,
+      "floorY": 292,
+      "floorSize": 34,
+      "assetTag": "",
+      "zone": "Matrix and Life Fitness strength",
+      "photos": [
+        "P12",
+        "P13",
+        "P16"
+      ],
+      "notes": "Dual-function arm settings and vendor instruction QR. Versa housing distinguishes it from the Ultra station.",
+      "identity": "Likely",
+      "position": "Estimated",
+      "confirmed": false
+    },
+    {
+      "id": "F2-10-01",
+      "typeKey": "F2-10",
+      "copy": 1,
+      "floorX": 1470,
+      "floorY": 385,
+      "floorSize": 34,
+      "assetTag": "",
+      "zone": "Free weights and bodyweight stations",
+      "photos": [
+        "P17",
+        "P18"
+      ],
+      "notes": "Single dual-function station with leg pads. Visible stack markings 10–160 lb.",
+      "identity": "Uncertain",
+      "position": "Estimated",
+      "confirmed": false
+    },
+    {
+      "id": "F2-11-01",
+      "typeKey": "F2-11",
+      "copy": 1,
+      "floorX": 1472,
+      "floorY": 292,
+      "floorSize": 34,
+      "assetTag": "",
+      "zone": "Matrix and Life Fitness strength",
+      "photos": [
+        "P19",
+        "P20"
+      ],
+      "notes": "Standing support pad, foot carriage and vendor console. Near the railing with EGYM across the opening.",
+      "identity": "Likely",
+      "position": "Estimated",
+      "confirmed": false
+    },
+    {
+      "id": "F2-12-01",
+      "typeKey": "F2-12",
+      "copy": 1,
+      "floorX": 1409,
+      "floorY": 292,
+      "floorSize": 34,
+      "assetTag": "",
+      "zone": "Matrix and Life Fitness strength",
+      "photos": [
+        "P21",
+        "P22"
+      ],
+      "notes": "Seated knee extension station with shin roller, near railing and seated curl.",
+      "identity": "Likely",
+      "position": "Estimated",
+      "confirmed": false
+    },
+    {
+      "id": "F2-13-01",
+      "typeKey": "F2-13",
+      "copy": 1,
+      "floorX": 1346,
+      "floorY": 292,
+      "floorSize": 34,
+      "assetTag": "",
+      "zone": "Matrix and Life Fitness strength",
+      "photos": [
+        "P23",
+        "P24"
+      ],
+      "notes": "Seated knee flexion station with thigh and lower-leg pads.",
+      "identity": "Likely",
+      "position": "Estimated",
+      "confirmed": false
+    },
+    {
+      "id": "F2-14-01",
+      "typeKey": "F2-14",
+      "copy": 1,
+      "floorX": 1283,
+      "floorY": 292,
+      "floorSize": 34,
+      "assetTag": "",
+      "zone": "Matrix and Life Fitness strength",
+      "photos": [
+        "P25",
+        "P26"
+      ],
+      "notes": "Seated arm curl station with arm support.",
+      "identity": "Likely",
+      "position": "Estimated",
+      "confirmed": false
+    },
+    {
+      "id": "F2-15-01",
+      "typeKey": "F2-15",
+      "copy": 1,
+      "floorX": 1220,
+      "floorY": 292,
+      "floorSize": 34,
+      "assetTag": "",
+      "zone": "Matrix and Life Fitness strength",
+      "photos": [
+        "P27",
+        "P28"
+      ],
+      "notes": "Seated press with rotating grips. Plaque shows grips set around elbow level.",
+      "identity": "Likely",
+      "position": "Estimated",
+      "confirmed": false
+    },
+    {
+      "id": "F2-16-01",
+      "typeKey": "F2-16",
+      "copy": 1,
+      "floorX": 1157,
+      "floorY": 292,
+      "floorSize": 34,
+      "assetTag": "",
+      "zone": "Matrix and Life Fitness strength",
+      "photos": [
+        "P29",
+        "P30"
+      ],
+      "notes": "Light instruction plaque and restroom/trainer-wall sightline. Separate photographed unit from F2-26.",
+      "identity": "Likely",
+      "position": "Estimated",
+      "confirmed": false
+    },
+    {
+      "id": "F2-17-01",
+      "typeKey": "F2-17",
+      "copy": 1,
+      "floorX": 1094,
+      "floorY": 292,
+      "floorSize": 34,
+      "assetTag": "",
+      "zone": "Matrix and Life Fitness strength",
+      "photos": [
+        "P31",
+        "P32"
+      ],
+      "notes": "Seated torso extension against a back roller, beside the trainer/restroom corridor.",
+      "identity": "Likely",
+      "position": "Estimated",
+      "confirmed": false
+    },
+    {
+      "id": "F2-18-01",
+      "typeKey": "F2-18",
+      "copy": 1,
+      "floorX": 1094,
+      "floorY": 157,
+      "floorSize": 34,
+      "assetTag": "",
+      "zone": "Freemotion treadmill bank",
+      "photos": [
+        "P13",
+        "P28",
+        "P30",
+        "P33",
+        "P34",
+        "P42"
+      ],
+      "notes": "Model text from tread bank. Console shows grade shortcuts from −3% to 30% and speed shortcuts through 12 mph. Floor-bank count is conservative.",
+      "identity": "Likely",
+      "position": "Estimated",
+      "confirmed": false
+    },
+    {
+      "id": "F2-18-02",
+      "typeKey": "F2-18",
+      "copy": 2,
+      "floorX": 1150,
+      "floorY": 157,
+      "floorSize": 34,
+      "assetTag": "",
+      "zone": "Freemotion treadmill bank",
+      "photos": [
+        "P13",
+        "P28",
+        "P30",
+        "P33",
+        "P34",
+        "P42"
+      ],
+      "notes": "Model text from tread bank. Console shows grade shortcuts from −3% to 30% and speed shortcuts through 12 mph. Floor-bank count is conservative.",
+      "identity": "Likely",
+      "position": "Estimated",
+      "confirmed": false
+    },
+    {
+      "id": "F2-18-03",
+      "typeKey": "F2-18",
+      "copy": 3,
+      "floorX": 1206,
+      "floorY": 157,
+      "floorSize": 34,
+      "assetTag": "",
+      "zone": "Freemotion treadmill bank",
+      "photos": [
+        "P13",
+        "P28",
+        "P30",
+        "P33",
+        "P34",
+        "P42"
+      ],
+      "notes": "Model text from tread bank. Console shows grade shortcuts from −3% to 30% and speed shortcuts through 12 mph. Floor-bank count is conservative.",
+      "identity": "Likely",
+      "position": "Estimated",
+      "confirmed": false
+    },
+    {
+      "id": "F2-18-04",
+      "typeKey": "F2-18",
+      "copy": 4,
+      "floorX": 1262,
+      "floorY": 157,
+      "floorSize": 34,
+      "assetTag": "",
+      "zone": "Freemotion treadmill bank",
+      "photos": [
+        "P13",
+        "P28",
+        "P30",
+        "P33",
+        "P34",
+        "P42"
+      ],
+      "notes": "Model text from tread bank. Console shows grade shortcuts from −3% to 30% and speed shortcuts through 12 mph. Floor-bank count is conservative.",
+      "identity": "Likely",
+      "position": "Estimated",
+      "confirmed": false
+    },
+    {
+      "id": "F2-18-05",
+      "typeKey": "F2-18",
+      "copy": 5,
+      "floorX": 1318,
+      "floorY": 157,
+      "floorSize": 34,
+      "assetTag": "",
+      "zone": "Freemotion treadmill bank",
+      "photos": [
+        "P13",
+        "P28",
+        "P30",
+        "P33",
+        "P34",
+        "P42"
+      ],
+      "notes": "Model text from tread bank. Console shows grade shortcuts from −3% to 30% and speed shortcuts through 12 mph. Floor-bank count is conservative.",
+      "identity": "Likely",
+      "position": "Estimated",
+      "confirmed": false
+    },
+    {
+      "id": "F2-19-01",
+      "typeKey": "F2-19",
+      "copy": 1,
+      "floorX": 1374,
+      "floorY": 157,
+      "floorSize": 34,
+      "assetTag": "",
+      "zone": "Freemotion treadmill bank",
+      "photos": [
+        "P13",
+        "P14",
+        "P34",
+        "P43",
+        "P45"
+      ],
+      "notes": "Model text visible on decks. One neighboring Reflex had a temporary out-of-order sign in the photos; asset identity and current status need checking.",
+      "identity": "Likely",
+      "position": "Estimated",
+      "confirmed": false
+    },
+    {
+      "id": "F2-19-02",
+      "typeKey": "F2-19",
+      "copy": 2,
+      "floorX": 1430,
+      "floorY": 157,
+      "floorSize": 34,
+      "assetTag": "",
+      "zone": "Freemotion treadmill bank",
+      "photos": [
+        "P13",
+        "P14",
+        "P34",
+        "P43",
+        "P45"
+      ],
+      "notes": "Model text visible on decks. One neighboring Reflex had a temporary out-of-order sign in the photos; asset identity and current status need checking.",
+      "identity": "Likely",
+      "position": "Estimated",
+      "confirmed": false
+    },
+    {
+      "id": "F2-19-03",
+      "typeKey": "F2-19",
+      "copy": 3,
+      "floorX": 1486,
+      "floorY": 157,
+      "floorSize": 34,
+      "assetTag": "",
+      "zone": "Freemotion treadmill bank",
+      "photos": [
+        "P13",
+        "P14",
+        "P34",
+        "P43",
+        "P45"
+      ],
+      "notes": "Model text visible on decks. One neighboring Reflex had a temporary out-of-order sign in the photos; asset identity and current status need checking.",
+      "identity": "Likely",
+      "position": "Estimated",
+      "confirmed": false
+    },
+    {
+      "id": "F2-19-04",
+      "typeKey": "F2-19",
+      "copy": 4,
+      "floorX": 1542,
+      "floorY": 157,
+      "floorSize": 34,
+      "assetTag": "",
+      "zone": "Freemotion treadmill bank",
+      "photos": [
+        "P13",
+        "P14",
+        "P34",
+        "P43",
+        "P45"
+      ],
+      "notes": "Model text visible on decks. One neighboring Reflex had a temporary out-of-order sign in the photos; asset identity and current status need checking.",
+      "identity": "Likely",
+      "position": "Estimated",
+      "confirmed": false
+    },
+    {
+      "id": "F2-20-01",
+      "typeKey": "F2-20",
+      "copy": 1,
+      "floorX": 1526,
+      "floorY": 385,
+      "floorSize": 34,
+      "assetTag": "NAU16",
+      "zone": "Free weights and bodyweight stations",
+      "photos": [
+        "P14",
+        "P35"
+      ],
+      "notes": "Overhead pull-up bar, dip handles and forearm rests. Similar tower near a water station may be a second unit.",
+      "identity": "Uncertain",
+      "position": "Estimated",
+      "confirmed": false
+    },
+    {
+      "id": "F2-21-01",
+      "typeKey": "F2-21",
+      "copy": 1,
+      "floorX": 1404,
+      "floorY": 91,
+      "floorSize": 34,
+      "assetTag": "",
+      "zone": "Matrix and Life Fitness strength",
+      "photos": [
+        "P14",
+        "P36"
+      ],
+      "notes": "Dedicated abductor with outward pad motion. Separate from the combination unit.",
+      "identity": "Likely",
+      "position": "Estimated",
+      "confirmed": false
+    },
+    {
+      "id": "F2-22-01",
+      "typeKey": "F2-22",
+      "copy": 1,
+      "floorX": 1342,
+      "floorY": 91,
+      "floorSize": 34,
+      "assetTag": "",
+      "zone": "Matrix and Life Fitness strength",
+      "photos": [
+        "P36",
+        "P37"
+      ],
+      "notes": "Prone bench and ankle roller, separate from seated curl. Bottom marking reads 200 lb / 90 kg.",
+      "identity": "Likely",
+      "position": "Estimated",
+      "confirmed": false
+    },
+    {
+      "id": "F2-23-01",
+      "typeKey": "F2-23",
+      "copy": 1,
+      "floorX": 1280,
+      "floorY": 91,
+      "floorSize": 34,
+      "assetTag": "",
+      "zone": "Matrix and Life Fitness strength",
+      "photos": [
+        "P38"
+      ],
+      "notes": "Chest-supported selectorized row with adjustable seat and chest pad.",
+      "identity": "Likely",
+      "position": "Estimated",
+      "confirmed": false
+    },
+    {
+      "id": "F2-24-01",
+      "typeKey": "F2-24",
+      "copy": 1,
+      "floorX": 1218,
+      "floorY": 91,
+      "floorSize": 34,
+      "assetTag": "",
+      "zone": "Matrix and Life Fitness strength",
+      "photos": [
+        "P39"
+      ],
+      "notes": "Seated selectorized press with forward handles.",
+      "identity": "Likely",
+      "position": "Estimated",
+      "confirmed": false
+    },
+    {
+      "id": "F2-25-01",
+      "typeKey": "F2-25",
+      "copy": 1,
+      "floorX": 1156,
+      "floorY": 91,
+      "floorSize": 34,
+      "assetTag": "",
+      "zone": "Matrix and Life Fitness strength",
+      "photos": [
+        "P40"
+      ],
+      "notes": "Seated lateral raise with upper-arm pads. Bottom marking reads 200 lb / 90 kg.",
+      "identity": "Likely",
+      "position": "Estimated",
+      "confirmed": false
+    },
+    {
+      "id": "F2-26-01",
+      "typeKey": "F2-16",
+      "copy": 2,
+      "floorX": 1094,
+      "floorY": 91,
+      "floorSize": 34,
+      "assetTag": "",
+      "zone": "Matrix and Life Fitness strength",
+      "photos": [
+        "P46"
+      ],
+      "notes": "Purple instruction plaque and different stair/window sightline from F2-16.",
+      "identity": "Likely",
+      "position": "Estimated",
+      "confirmed": false
+    },
+    {
+      "id": "F2-27-01",
+      "typeKey": "F2-27",
+      "copy": 1,
+      "floorX": 1404,
+      "floorY": 224,
+      "floorSize": 34,
+      "assetTag": "MTX19",
+      "zone": "Matrix and Life Fitness strength",
+      "photos": [
+        "P41"
+      ],
+      "notes": "Seated press-style calf station with a forefoot platform.",
+      "identity": "Likely",
+      "position": "Estimated",
+      "confirmed": false
+    },
+    {
+      "id": "F2-28-01",
+      "typeKey": "F2-28",
+      "copy": 1,
+      "floorX": 1342,
+      "floorY": 224,
+      "floorSize": 34,
+      "assetTag": "",
+      "zone": "Matrix and Life Fitness strength",
+      "photos": [
+        "P42"
+      ],
+      "notes": "Kneeling rotary station with numbered start settings and upper-body supports.",
+      "identity": "Likely",
+      "position": "Estimated",
+      "confirmed": false
+    },
+    {
+      "id": "F2-29-01",
+      "typeKey": "F2-29",
+      "copy": 1,
+      "floorX": 1280,
+      "floorY": 224,
+      "floorSize": 34,
+      "assetTag": "",
+      "zone": "Matrix and Life Fitness strength",
+      "photos": [
+        "P43"
+      ],
+      "notes": "Dual-function selectorized station with overhead pivot. Distinct housing from Versa. Bottom marking reads 300 lb / 135 kg.",
+      "identity": "Likely",
+      "position": "Estimated",
+      "confirmed": false
+    },
+    {
+      "id": "F2-30-01",
+      "typeKey": "F2-30",
+      "copy": 1,
+      "floorX": 1218,
+      "floorY": 224,
+      "floorSize": 34,
+      "assetTag": "",
+      "zone": "Matrix and Life Fitness strength",
+      "photos": [
+        "P44"
+      ],
+      "notes": "Seated overhead press. Bottom marking reads 200 lb / 90 kg.",
+      "identity": "Likely",
+      "position": "Estimated",
+      "confirmed": false
+    },
+    {
+      "id": "F2-31-01",
+      "typeKey": "F2-31",
+      "copy": 1,
+      "floorX": 1156,
+      "floorY": 224,
+      "floorSize": 34,
+      "assetTag": "",
+      "zone": "Matrix and Life Fitness strength",
+      "photos": [
+        "P45"
+      ],
+      "notes": "Seated lat machine with overhead handles and thigh support.",
+      "identity": "Likely",
+      "position": "Estimated",
+      "confirmed": false
+    },
+    {
+      "id": "F2-32-01",
+      "typeKey": "F2-32",
+      "copy": 1,
+      "floorX": 1094,
+      "floorY": 224,
+      "floorSize": 34,
+      "assetTag": "",
+      "zone": "Matrix and Life Fitness strength",
+      "photos": [
+        "P47"
+      ],
+      "notes": "Dedicated adductor near stairs-facing pillar. Separate from the combination unit.",
+      "identity": "Likely",
+      "position": "Estimated",
+      "confirmed": false
+    },
+    {
+      "id": "F2-33-01",
+      "typeKey": "F2-33",
+      "copy": 1,
+      "floorX": 1541,
+      "floorY": 36,
+      "floorSize": 34,
+      "assetTag": "",
+      "zone": "Parking-deck window cardio row",
+      "photos": [
+        "P36",
+        "P48",
+        "P49",
+        "P50"
+      ],
+      "notes": "Two positively identifiable wide-frame stations. Console provides narrow, medium and wide motion options.",
+      "identity": "Likely",
+      "position": "Estimated",
+      "confirmed": false
+    },
+    {
+      "id": "F2-33-02",
+      "typeKey": "F2-33",
+      "copy": 2,
+      "floorX": 1582,
+      "floorY": 36,
+      "floorSize": 34,
+      "assetTag": "",
+      "zone": "Parking-deck window cardio row",
+      "photos": [
+        "P36",
+        "P48",
+        "P49",
+        "P50"
+      ],
+      "notes": "Two positively identifiable wide-frame stations. Console provides narrow, medium and wide motion options.",
+      "identity": "Likely",
+      "position": "Estimated",
+      "confirmed": false
+    },
+    {
+      "id": "F2-34-01",
+      "typeKey": "F2-34",
+      "copy": 1,
+      "floorX": 1459,
+      "floorY": 36,
+      "floorSize": 34,
+      "assetTag": "",
+      "zone": "Parking-deck window cardio row",
+      "photos": [
+        "P36",
+        "P50"
+      ],
+      "notes": "Multiple narrow-frame cross-trainers immediately beside LateralX. Confirm exact model at the units.",
+      "identity": "Uncertain",
+      "position": "Estimated",
+      "confirmed": false
+    },
+    {
+      "id": "F2-34-02",
+      "typeKey": "F2-34",
+      "copy": 2,
+      "floorX": 1500,
+      "floorY": 36,
+      "floorSize": 34,
+      "assetTag": "",
+      "zone": "Parking-deck window cardio row",
+      "photos": [
+        "P36",
+        "P50"
+      ],
+      "notes": "Multiple narrow-frame cross-trainers immediately beside LateralX. Confirm exact model at the units.",
+      "identity": "Uncertain",
+      "position": "Estimated",
+      "confirmed": false
+    },
+    {
+      "id": "F2-35-01",
+      "typeKey": "F2-35",
+      "copy": 1,
+      "floorX": 1295,
+      "floorY": 36,
+      "floorSize": 34,
+      "assetTag": "",
+      "zone": "Parking-deck window cardio row",
+      "photos": [
+        "P51",
+        "P52"
+      ],
+      "notes": "Four visible consoles in the recumbent row including a partly cropped unit. Backrests, pedals and step-through design.",
+      "identity": "Uncertain",
+      "position": "Estimated",
+      "confirmed": false
+    },
+    {
+      "id": "F2-35-02",
+      "typeKey": "F2-35",
+      "copy": 2,
+      "floorX": 1336,
+      "floorY": 36,
+      "floorSize": 34,
+      "assetTag": "",
+      "zone": "Parking-deck window cardio row",
+      "photos": [
+        "P51",
+        "P52"
+      ],
+      "notes": "Four visible consoles in the recumbent row including a partly cropped unit. Backrests, pedals and step-through design.",
+      "identity": "Uncertain",
+      "position": "Estimated",
+      "confirmed": false
+    },
+    {
+      "id": "F2-35-03",
+      "typeKey": "F2-35",
+      "copy": 3,
+      "floorX": 1377,
+      "floorY": 36,
+      "floorSize": 34,
+      "assetTag": "",
+      "zone": "Parking-deck window cardio row",
+      "photos": [
+        "P51",
+        "P52"
+      ],
+      "notes": "Four visible consoles in the recumbent row including a partly cropped unit. Backrests, pedals and step-through design.",
+      "identity": "Uncertain",
+      "position": "Estimated",
+      "confirmed": false
+    },
+    {
+      "id": "F2-35-04",
+      "typeKey": "F2-35",
+      "copy": 4,
+      "floorX": 1418,
+      "floorY": 36,
+      "floorSize": 34,
+      "assetTag": "",
+      "zone": "Parking-deck window cardio row",
+      "photos": [
+        "P51",
+        "P52"
+      ],
+      "notes": "Four visible consoles in the recumbent row including a partly cropped unit. Backrests, pedals and step-through design.",
+      "identity": "Uncertain",
+      "position": "Estimated",
+      "confirmed": false
+    },
+    {
+      "id": "F2-36-01",
+      "typeKey": "F2-36",
+      "copy": 1,
+      "floorX": 1254,
+      "floorY": 36,
+      "floorSize": 34,
+      "assetTag": "",
+      "zone": "Parking-deck window cardio row",
+      "photos": [
+        "P53"
+      ],
+      "notes": "Upper-body hand cranks and display. Check manufacturer badge and seating configuration in person.",
+      "identity": "Likely",
+      "position": "Estimated",
+      "confirmed": false
+    },
+    {
+      "id": "F2-37-01",
+      "typeKey": "F2-37",
+      "copy": 1,
+      "floorX": 1172,
+      "floorY": 36,
+      "floorSize": 34,
+      "assetTag": "",
+      "zone": "Parking-deck window cardio row",
+      "photos": [
+        "P54",
+        "P55"
+      ],
+      "notes": "Console shows stride adjustment. Two adjacent powered cross-trainers next to Woodway.",
+      "identity": "Uncertain",
+      "position": "Estimated",
+      "confirmed": false
+    },
+    {
+      "id": "F2-37-02",
+      "typeKey": "F2-37",
+      "copy": 2,
+      "floorX": 1213,
+      "floorY": 36,
+      "floorSize": 34,
+      "assetTag": "",
+      "zone": "Parking-deck window cardio row",
+      "photos": [
+        "P54",
+        "P55"
+      ],
+      "notes": "Console shows stride adjustment. Two adjacent powered cross-trainers next to Woodway.",
+      "identity": "Uncertain",
+      "position": "Estimated",
+      "confirmed": false
+    },
+    {
+      "id": "F2-38-01",
+      "typeKey": "F2-38",
+      "copy": 1,
+      "floorX": 1090,
+      "floorY": 36,
+      "floorSize": 34,
+      "assetTag": "",
+      "zone": "Parking-deck window cardio row",
+      "photos": [
+        "P41",
+        "P55",
+        "P56"
+      ],
+      "notes": "Woodway slats, curved self-powered deck, basic console, two side by side beside TRUE ellipticals.",
+      "identity": "Uncertain",
+      "position": "Estimated",
+      "confirmed": false
+    },
+    {
+      "id": "F2-38-02",
+      "typeKey": "F2-38",
+      "copy": 2,
+      "floorX": 1131,
+      "floorY": 36,
+      "floorSize": 34,
+      "assetTag": "",
+      "zone": "Parking-deck window cardio row",
+      "photos": [
+        "P41",
+        "P55",
+        "P56"
+      ],
+      "notes": "Woodway slats, curved self-powered deck, basic console, two side by side beside TRUE ellipticals.",
+      "identity": "Uncertain",
+      "position": "Estimated",
+      "confirmed": false
+    },
+    {
+      "id": "F2-39-01",
+      "typeKey": "F2-39",
+      "copy": 1,
+      "floorX": 1340,
+      "floorY": 600,
+      "floorSize": 34,
+      "assetTag": "",
+      "zone": "EGYM smart strength circuit",
+      "photos": [
+        "P57",
+        "P58"
+      ],
+      "notes": "Screen explicitly reads Leg Extension. Training, Gameday and login entry points visible.",
+      "identity": "Likely",
+      "position": "Estimated",
+      "confirmed": false
+    },
+    {
+      "id": "F2-40-01",
+      "typeKey": "F2-40",
+      "copy": 1,
+      "floorX": 1406,
+      "floorY": 600,
+      "floorSize": 34,
+      "assetTag": "",
+      "zone": "EGYM smart strength circuit",
+      "photos": [
+        "P58"
+      ],
+      "notes": "Screen explicitly reads Leg Curl. Seated position and thigh restraint visible.",
+      "identity": "Likely",
+      "position": "Estimated",
+      "confirmed": false
+    },
+    {
+      "id": "F2-41-01",
+      "typeKey": "F2-41",
+      "copy": 1,
+      "floorX": 1406,
+      "floorY": 674,
+      "floorSize": 34,
+      "assetTag": "",
+      "zone": "EGYM smart strength circuit",
+      "photos": [
+        "P59"
+      ],
+      "notes": "Screen explicitly reads Chest Press. Smart unit separate from Matrix and Genesis alternatives.",
+      "identity": "Likely",
+      "position": "Estimated",
+      "confirmed": false
+    },
+    {
+      "id": "F2-42-01",
+      "typeKey": "F2-42",
+      "copy": 1,
+      "floorX": 1340,
+      "floorY": 674,
+      "floorSize": 34,
+      "assetTag": "",
+      "zone": "EGYM smart strength circuit",
+      "photos": [
+        "P59"
+      ],
+      "notes": "Screen explicitly reads Seated Row. Separate neighboring machine from EGYM Chest Press.",
+      "identity": "Likely",
+      "position": "Estimated",
+      "confirmed": false
+    },
+    {
+      "id": "F2-43-01",
+      "typeKey": "F2-43",
+      "copy": 1,
+      "floorX": 1572,
+      "floorY": 520,
+      "floorSize": 34,
+      "assetTag": "",
+      "zone": "Free weights and bodyweight stations",
+      "photos": [
+        "P06",
+        "P15"
+      ],
+      "notes": "Two independent rack frames at strength mural. Count is racks. Individual dumbbell pairs and weight range require survey.",
+      "identity": "Uncertain",
+      "position": "Estimated",
+      "confirmed": false
+    },
+    {
+      "id": "F2-43-02",
+      "typeKey": "F2-43",
+      "copy": 2,
+      "floorX": 1572,
+      "floorY": 620,
+      "floorSize": 34,
+      "assetTag": "",
+      "zone": "Free weights and bodyweight stations",
+      "photos": [
+        "P06",
+        "P15"
+      ],
+      "notes": "Two independent rack frames at strength mural. Count is racks. Individual dumbbell pairs and weight range require survey.",
+      "identity": "Uncertain",
+      "position": "Estimated",
+      "confirmed": false
+    },
+    {
+      "id": "F2-44-01",
+      "typeKey": "F2-44",
+      "copy": 1,
+      "floorX": 1506,
+      "floorY": 493,
+      "floorSize": 34,
+      "assetTag": "",
+      "zone": "Free weights and bodyweight stations",
+      "photos": [
+        "P15"
+      ],
+      "notes": "Multiple incline/flat benches on the mural floor. Count excludes mirror images and distinct specialty benches.",
+      "identity": "Uncertain",
+      "position": "Estimated",
+      "confirmed": false
+    },
+    {
+      "id": "F2-44-02",
+      "typeKey": "F2-44",
+      "copy": 2,
+      "floorX": 1506,
+      "floorY": 553,
+      "floorSize": 34,
+      "assetTag": "",
+      "zone": "Free weights and bodyweight stations",
+      "photos": [
+        "P15"
+      ],
+      "notes": "Multiple incline/flat benches on the mural floor. Count excludes mirror images and distinct specialty benches.",
+      "identity": "Uncertain",
+      "position": "Estimated",
+      "confirmed": false
+    },
+    {
+      "id": "F2-45-01",
+      "typeKey": "F2-45",
+      "copy": 1,
+      "floorX": 1506,
+      "floorY": 613,
+      "floorSize": 34,
+      "assetTag": "",
+      "zone": "Free weights and bodyweight stations",
+      "photos": [
+        "P15"
+      ],
+      "notes": "Two upright-looking support benches in front of mirrored wall. Confirm labels and model on site.",
+      "identity": "Uncertain",
+      "position": "Estimated",
+      "confirmed": false
+    },
+    {
+      "id": "F2-45-02",
+      "typeKey": "F2-45",
+      "copy": 2,
+      "floorX": 1506,
+      "floorY": 673,
+      "floorSize": 34,
+      "assetTag": "",
+      "zone": "Free weights and bodyweight stations",
+      "photos": [
+        "P15"
+      ],
+      "notes": "Two upright-looking support benches in front of mirrored wall. Confirm labels and model on site.",
+      "identity": "Uncertain",
+      "position": "Estimated",
+      "confirmed": false
+    },
+    {
+      "id": "F2-46-01",
+      "typeKey": "F2-46",
+      "copy": 1,
+      "floorX": 1445,
+      "floorY": 515,
+      "floorSize": 34,
+      "assetTag": "",
+      "zone": "Free weights and bodyweight stations",
+      "photos": [
+        "P15"
+      ],
+      "notes": "Angled pad and ankle rollers in free-weight area. Confirm intended decline configuration.",
+      "identity": "Uncertain",
+      "position": "Estimated",
+      "confirmed": false
+    },
+    {
+      "id": "F2-47-01",
+      "typeKey": "F2-47",
+      "copy": 1,
+      "floorX": 1445,
+      "floorY": 569,
+      "floorSize": 34,
+      "assetTag": "",
+      "zone": "Free weights and bodyweight stations",
+      "photos": [
+        "P15"
+      ],
+      "notes": "Pad and bar rests visible. A compatible bar or dumbbell is a separate resource.",
+      "identity": "Uncertain",
+      "position": "Estimated",
+      "confirmed": false
+    },
+    {
+      "id": "F2-48-01",
+      "typeKey": "F2-48",
+      "copy": 1,
+      "floorX": 1582,
+      "floorY": 385,
+      "floorSize": 34,
+      "assetTag": "",
+      "zone": "Free weights and bodyweight stations",
+      "photos": [
+        "P14",
+        "P46"
+      ],
+      "notes": "Angled hip pad and lower-leg restraint. Repeat views may show the same unit.",
+      "identity": "Uncertain",
+      "position": "Estimated",
+      "confirmed": false
+    },
+    {
+      "id": "F2-B01",
+      "typeKey": "F2-49",
+      "copy": 1,
+      "floorX": 985,
+      "floorY": 709,
+      "floorSize": 34,
+      "assetTag": "",
+      "zone": "Fitness",
+      "photos": [
+        "P11",
+        "P58"
+      ],
+      "notes": "Window-side tower, left. Verify movement and model.",
+      "identity": "Uncertain",
+      "position": "Estimated",
+      "confirmed": false
+    },
+    {
+      "id": "F2-B02",
+      "typeKey": "F2-49",
+      "copy": 2,
+      "floorX": 1060,
+      "floorY": 709,
+      "floorSize": 34,
+      "assetTag": "",
+      "zone": "Fitness",
+      "photos": [
+        "P11",
+        "P58"
+      ],
+      "notes": "Window-side tower, right. Verify movement and model.",
+      "identity": "Uncertain",
+      "position": "Estimated",
+      "confirmed": false
+    },
+    {
+      "id": "F2-B03",
+      "typeKey": "F2-50",
+      "copy": 1,
+      "floorX": 1150,
+      "floorY": 472,
+      "floorSize": 34,
+      "assetTag": "",
+      "zone": "Fitness",
+      "photos": [
+        "P20",
+        "P22",
+        "P34"
+      ],
+      "notes": "Cable hardware across stair opening. Check for overlap with Genesis row.",
+      "identity": "Uncertain",
+      "position": "Estimated",
+      "confirmed": false
+    },
+    {
+      "id": "F2-B04",
+      "typeKey": "F2-51",
+      "copy": 1,
+      "floorX": 1260,
+      "floorY": 636,
+      "floorSize": 34,
+      "assetTag": "",
+      "zone": "Fitness",
+      "photos": [
+        "P58",
+        "P59"
+      ],
+      "notes": "Additional console. Check for overlap with the four named stations.",
+      "identity": "Uncertain",
+      "position": "Estimated",
+      "confirmed": false
+    },
+    {
+      "id": "F2-B05",
+      "typeKey": "F2-44",
+      "copy": 3,
+      "floorX": 1445,
+      "floorY": 716,
+      "floorSize": 34,
+      "assetTag": "",
+      "zone": "Fitness",
+      "photos": [
+        "P15"
+      ],
+      "notes": "Additional bench by mirror. Verify bench style and count.",
+      "identity": "Uncertain",
+      "position": "Estimated",
+      "confirmed": false
+    },
+    {
+      "id": "F2-B06",
+      "typeKey": "F2-34",
+      "copy": 3,
+      "floorX": 1049,
+      "floorY": 54,
+      "floorSize": 34,
+      "assetTag": "",
+      "zone": "Fitness",
+      "photos": [
+        "P50",
+        "P36"
+      ],
+      "notes": "Partly obscured elliptical at the end of the bank. Verify model.",
+      "identity": "Uncertain",
+      "position": "Estimated",
+      "confirmed": false
+    },
+    {
+      "id": "F2-B07",
+      "typeKey": "F2-19",
+      "copy": 5,
+      "floorX": 1598,
+      "floorY": 157,
+      "floorSize": 34,
+      "assetTag": "",
+      "zone": "Fitness",
+      "photos": [
+        "P34",
+        "P14"
+      ],
+      "notes": "Partial treadmill at the near edge. Verify bank count.",
+      "identity": "Uncertain",
+      "position": "Estimated",
+      "confirmed": false
+    },
+    {
+      "id": "F2-B08",
+      "typeKey": "F2-18",
+      "copy": 6,
+      "floorX": 1048,
+      "floorY": 91,
+      "floorSize": 34,
+      "assetTag": "",
+      "zone": "Fitness",
+      "photos": [
+        "P34",
+        "P13"
+      ],
+      "notes": "Distant raised deck. Check whether this is an incline trainer or stepper.",
+      "identity": "Uncertain",
+      "position": "Estimated",
+      "confirmed": false
+    }
+  ],
+  "photos": {
+    "P01": "20261214_110542.jpg",
+    "P02": "20261214_110546.jpg",
+    "P03": "20261214_110559.jpg",
+    "P04": "20261214_110605.jpg",
+    "P05": "20261214_110626.jpg",
+    "P06": "20261214_110629.jpg",
+    "P07": "20261214_110634.jpg",
+    "P08": "20261214_110640.jpg",
+    "P09": "20261214_110646.jpg",
+    "P10": "20261214_110650.jpg",
+    "P11": "20261214_110655.jpg",
+    "P12": "20261214_110734.jpg",
+    "P13": "20261214_110743.jpg",
+    "P14": "20261214_110745.jpg",
+    "P15": "20261214_110751.jpg",
+    "P16": "20261214_110756.jpg",
+    "P17": "20261214_110802.jpg",
+    "P18": "20261214_110806.jpg",
+    "P19": "20261214_110811.jpg",
+    "P20": "20261214_110814.jpg",
+    "P21": "20261214_110820.jpg",
+    "P22": "20261214_110823.jpg",
+    "P23": "20261214_110831.jpg",
+    "P24": "20261214_110835.jpg",
+    "P25": "20261214_110839.jpg",
+    "P26": "20261214_110842.jpg",
+    "P27": "20261214_110847.jpg",
+    "P28": "20261214_110852.jpg",
+    "P29": "20261214_110856.jpg",
+    "P30": "20261214_110900.jpg",
+    "P31": "20261214_110905.jpg",
+    "P32": "20261214_110907.jpg",
+    "P33": "20261214_110916.jpg",
+    "P34": "20261214_112637.jpg",
+    "P35": "20261214_112645.jpg",
+    "P36": "20261214_112658.jpg",
+    "P37": "20261214_112705.jpg",
+    "P38": "20261214_112710.jpg",
+    "P39": "20261214_112714.jpg",
+    "P40": "20261214_112718.jpg",
+    "P41": "20261214_112726.jpg",
+    "P42": "20261214_112734.jpg",
+    "P43": "20261214_112739.jpg",
+    "P44": "20261214_112744.jpg",
+    "P45": "20261214_112748.jpg",
+    "P46": "20261214_112753.jpg",
+    "P47": "20261214_112757.jpg",
+    "P48": "20261214_112803.jpg",
+    "P49": "20261214_112806.jpg",
+    "P50": "20261214_112811.jpg",
+    "P51": "20261214_112820.jpg",
+    "P52": "20261214_112823.jpg",
+    "P53": "20261214_112830.jpg",
+    "P54": "20261214_112835.jpg",
+    "P55": "20261214_112838.jpg",
+    "P56": "20261214_112844.jpg",
+    "P57": "20261214_112918.jpg",
+    "P58": "20261214_112923.jpg",
+    "P59": "20261214_112935.jpg"
+  }
+}

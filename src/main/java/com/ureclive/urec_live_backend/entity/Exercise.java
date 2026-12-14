@@ -142,4 +142,8 @@ public class Exercise {
     public void setEquipment(Set<Equipment> equipment) {
         this.equipment = equipment;
     }
+
+    private String movementPattern;
+    public String getMovementPattern() { return movementPattern; }
+    public void setMovementPattern(String value) { movementPattern = value; }
 }

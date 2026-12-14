@@ -164,4 +164,16 @@ public class Equipment {
     public void setFloorPlan(FloorPlan floorPlan) {
         this.floorPlan = floorPlan;
     }
+
+    private String manufacturer;
+    public String getManufacturer() { return manufacturer; }
+    public void setManufacturer(String value) { manufacturer = value; }
+
+    private String model;
+    public String getModel() { return model; }
+    public void setModel(String value) { model = value; }
+
+    private String category;
+    public String getCategory() { return category; }
+    public void setCategory(String value) { category = value; }
 }

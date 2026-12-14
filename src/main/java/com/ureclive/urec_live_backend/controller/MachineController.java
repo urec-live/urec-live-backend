@@ -8,6 +8,7 @@ import com.ureclive.urec_live_backend.entity.FloorPlan;
 import com.ureclive.urec_live_backend.repository.EquipmentRepository;
 import com.ureclive.urec_live_backend.repository.ExerciseRepository;
 import com.ureclive.urec_live_backend.repository.FloorPlanRepository;
+import com.ureclive.urec_live_backend.service.EquipmentPlacements;
 import com.ureclive.urec_live_backend.service.ActivityLogService;
 import com.ureclive.urec_live_backend.service.CvAvailabilityService;
 
@@ -31,6 +32,7 @@ import java.util.stream.Collectors;
 public class MachineController {
 
     @Autowired private com.ureclive.urec_live_backend.service.GymAccessService gymAccess;
+    @Autowired private EquipmentPlacements placements;
 
     private static final Logger logger = LoggerFactory.getLogger(MachineController.class);
     private final EquipmentRepository equipmentRepository;
@@ -61,12 +63,11 @@ public class MachineController {
     public List<MachineDTO> getAllMachines() {
         logger.info("[GET /api/machines] Fetching all machines");
         Predicate<Long> visible = gymAccess.visibleFilter();
-        List<Equipment> equipment =
+        List<MachineDTO> dtos =
                 equipmentRepository.findAllByDeletedFalse().stream()
                         .filter(e -> visible.test(e.getGymId()))
-                        .toList();
-        List<MachineDTO> dtos =
-                equipment.stream().map(this::toMachineDto).collect(Collectors.toList());
+                        .map(this::toMachineDto)
+                        .collect(Collectors.toList());
         logger.info("[GET /api/machines] Returned {} machines", dtos.size());
         return dtos;
     }
@@ -392,19 +393,19 @@ public class MachineController {
             return List.of(FloorPlanResponse.from(defaultPlan, allEquipment));
         }
 
+        // Each floor's numbered copies of machines (equipment_placements), placed by staff on the Floor Map
+        List<MachineDTO> copies =
+                placements.copies(
+                        plans,
+                        equipmentRepository.findAllByDeletedFalse().stream()
+                                .filter(e -> visible.test(e.getGymId()))
+                                .toList(),
+                        this::toMachineDto);
         return plans.stream()
-                .map(
-                        plan -> {
-                            List<MachineDTO> equipment =
-                                    equipmentRepository
-                                            .findAllByDeletedFalseAndFloorPlanId(plan.getId())
-                                            .stream()
-                                            .filter(e -> visible.test(e.getGymId()))
-                                            .map(this::toMachineDto)
-                                            .collect(Collectors.toList());
-                            return FloorPlanResponse.from(plan, equipment);
-                        })
-                .collect(Collectors.toList());
+                .map(plan -> FloorPlanResponse.from(plan, copies.stream()
+                        .filter(d -> plan.getId().equals(d.getFloorPlanId()))
+                        .toList()))
+                .toList();
     }
 
     // Backward-compatible single floor plan endpoint

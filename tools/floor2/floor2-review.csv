@@ -1,0 +1,74 @@
+Unit,Name,Copy,Category,Manufacturer,Model,Asset,X,Y,Identity,Position,Photos,Notes
+F2-01-01,Freemotion Dual Cable Cross,1,Cable strength,Freemotion,Genesis,,952,550,Likely,Estimated,P01 P02,"Two independently positioned cable arms, dual selector stacks and D handles. Attachments in plaque diagrams may need separate confirmation."
+F2-02-01,Freemotion Total Glute Hamstring,1,Cable strength,Freemotion,Genesis,,1017,550,Likely,Estimated,P03,"Standing handrails, low cable and ankle cuff. Stack markings include 2.5 and 75 lb."
+F2-03-01,Freemotion Row,1,Cable strength,Freemotion,Genesis,,1082,550,Likely,Estimated,P04,"Dual cable handles, seated station and thigh support."
+F2-04-01,Freemotion Multi-Plane Chest,1,Cable strength,Freemotion,Genesis,,1147,550,Likely,Estimated,P05 P06,Adjustable chest station with two cable handles beside Genesis Biceps.
+F2-05-01,Freemotion Biceps,1,Cable strength,Freemotion,Genesis,,1147,614,Likely,Estimated,P06 P07,Preacher support and independent handles.
+F2-06-01,Freemotion Lat,1,Cable strength,Freemotion,Genesis,,1082,614,Likely,Estimated,P08,Overhead cables and a seat/thigh restraint.
+F2-07-01,Freemotion Triceps,1,Cable strength,Freemotion,Genesis,,1017,614,Likely,Estimated,P09 P11,Dual handles and support for seated or standing extension variants.
+F2-08-01,Freemotion Multi-Plane Shoulder,1,Cable strength,Freemotion,Genesis,,952,614,Likely,Estimated,P10 P11,Dual handles and upright support. Triceps and other towers appear in the background.
+F2-09-01,Matrix Versa Pec Fly / Rear Delt,1,Selectorized strength,Matrix,Versa,,1535,292,Likely,Estimated,P12 P13 P16,Dual-function arm settings and vendor instruction QR. Versa housing distinguishes it from the Ultra station.
+F2-10-01,Matrix Hip Adductor / Abductor,1,Selectorized strength,Matrix,,,1470,385,Uncertain,Estimated,P17 P18,Single dual-function station with leg pads. Visible stack markings 10–160 lb.
+F2-11-01,Life Fitness Glute,1,Selectorized strength,Life Fitness,LFconnect-branded station,,1472,292,Likely,Estimated,P19 P20,"Standing support pad, foot carriage and vendor console. Near the railing with EGYM across the opening."
+F2-12-01,Matrix Leg Extension,1,Selectorized strength,Matrix,Ultra,,1409,292,Likely,Estimated,P21 P22,"Seated knee extension station with shin roller, near railing and seated curl."
+F2-13-01,Matrix Seated Leg Curl,1,Selectorized strength,Matrix,Ultra,,1346,292,Likely,Estimated,P23 P24,Seated knee flexion station with thigh and lower-leg pads.
+F2-14-01,Matrix Biceps Curl,1,Selectorized strength,Matrix,Ultra,,1283,292,Likely,Estimated,P25 P26,Seated arm curl station with arm support.
+F2-15-01,Matrix Triceps Press,1,Selectorized strength,Matrix,Ultra,,1220,292,Likely,Estimated,P27 P28,Seated press with rotating grips. Plaque shows grips set around elbow level.
+F2-16-01,Matrix Leg Press,1,Selectorized strength,Matrix,Ultra,,1157,292,Likely,Estimated,P29 P30,Light instruction plaque and restroom/trainer-wall sightline. Separate photographed unit from F2-26.
+F2-17-01,Matrix Back Extension,1,Selectorized strength,Matrix,Ultra,,1094,292,Likely,Estimated,P31 P32,"Seated torso extension against a back roller, beside the trainer/restroom corridor."
+F2-18-01,Freemotion Incline Trainer,1,Cardio,Freemotion,i10.9b,,1094,157,Likely,Estimated,P13 P28 P30 P33 P34 P42,Model text from tread bank. Console shows grade shortcuts from −3% to 30% and speed shortcuts through 12 mph. Floor-bank count is conservative.
+F2-18-02,Freemotion Incline Trainer,2,Cardio,Freemotion,i10.9b,,1150,157,Likely,Estimated,P13 P28 P30 P33 P34 P42,Model text from tread bank. Console shows grade shortcuts from −3% to 30% and speed shortcuts through 12 mph. Floor-bank count is conservative.
+F2-18-03,Freemotion Incline Trainer,3,Cardio,Freemotion,i10.9b,,1206,157,Likely,Estimated,P13 P28 P30 P33 P34 P42,Model text from tread bank. Console shows grade shortcuts from −3% to 30% and speed shortcuts through 12 mph. Floor-bank count is conservative.
+F2-18-04,Freemotion Incline Trainer,4,Cardio,Freemotion,i10.9b,,1262,157,Likely,Estimated,P13 P28 P30 P33 P34 P42,Model text from tread bank. Console shows grade shortcuts from −3% to 30% and speed shortcuts through 12 mph. Floor-bank count is conservative.
+F2-18-05,Freemotion Incline Trainer,5,Cardio,Freemotion,i10.9b,,1318,157,Likely,Estimated,P13 P28 P30 P33 P34 P42,Model text from tread bank. Console shows grade shortcuts from −3% to 30% and speed shortcuts through 12 mph. Floor-bank count is conservative.
+F2-19-01,Freemotion REFLEX Treadmill,1,Cardio,Freemotion,t10.9b,,1374,157,Likely,Estimated,P13 P14 P34 P43 P45,Model text visible on decks. One neighboring Reflex had a temporary out-of-order sign in the photos; asset identity and current status need checking.
+F2-19-02,Freemotion REFLEX Treadmill,2,Cardio,Freemotion,t10.9b,,1430,157,Likely,Estimated,P13 P14 P34 P43 P45,Model text visible on decks. One neighboring Reflex had a temporary out-of-order sign in the photos; asset identity and current status need checking.
+F2-19-03,Freemotion REFLEX Treadmill,3,Cardio,Freemotion,t10.9b,,1486,157,Likely,Estimated,P13 P14 P34 P43 P45,Model text visible on decks. One neighboring Reflex had a temporary out-of-order sign in the photos; asset identity and current status need checking.
+F2-19-04,Freemotion REFLEX Treadmill,4,Cardio,Freemotion,t10.9b,,1542,157,Likely,Estimated,P13 P14 P34 P43 P45,Model text visible on decks. One neighboring Reflex had a temporary out-of-order sign in the photos; asset identity and current status need checking.
+F2-20-01,Nautilus Pull-Up / Dip / Vertical Knee Raise,1,Bodyweight station,Nautilus,,NAU16,1526,385,Uncertain,Estimated,P14 P35,"Overhead pull-up bar, dip handles and forearm rests. Similar tower near a water station may be a second unit."
+F2-21-01,Matrix Hip Abductor,1,Selectorized strength,Matrix,Ultra,,1404,91,Likely,Estimated,P14 P36,Dedicated abductor with outward pad motion. Separate from the combination unit.
+F2-22-01,Matrix Prone Leg Curl,1,Selectorized strength,Matrix,Ultra,,1342,91,Likely,Estimated,P36 P37,"Prone bench and ankle roller, separate from seated curl. Bottom marking reads 200 lb / 90 kg."
+F2-23-01,Matrix Seated Row,1,Selectorized strength,Matrix,Ultra,,1280,91,Likely,Estimated,P38,Chest-supported selectorized row with adjustable seat and chest pad.
+F2-24-01,Matrix Chest Press,1,Selectorized strength,Matrix,Ultra,,1218,91,Likely,Estimated,P39,Seated selectorized press with forward handles.
+F2-25-01,Matrix Lateral Raise,1,Selectorized strength,Matrix,Ultra,,1156,91,Likely,Estimated,P40,Seated lateral raise with upper-arm pads. Bottom marking reads 200 lb / 90 kg.
+F2-26-01,Matrix Leg Press,2,Selectorized strength,Matrix,Ultra,,1094,91,Likely,Estimated,P46,Purple instruction plaque and different stair/window sightline from F2-16.
+F2-27-01,Matrix Calf Extension,1,Selectorized strength,Matrix,Ultra,MTX19,1404,224,Likely,Estimated,P41,Seated press-style calf station with a forefoot platform.
+F2-28-01,Matrix Rotary Torso,1,Selectorized strength,Matrix,Ultra,,1342,224,Likely,Estimated,P42,Kneeling rotary station with numbered start settings and upper-body supports.
+F2-29-01,Matrix Ultra Pec Fly / Rear Delt,1,Selectorized strength,Matrix,Ultra,,1280,224,Likely,Estimated,P43,Dual-function selectorized station with overhead pivot. Distinct housing from Versa. Bottom marking reads 300 lb / 135 kg.
+F2-30-01,Matrix Shoulder Press,1,Selectorized strength,Matrix,Ultra,,1218,224,Likely,Estimated,P44,Seated overhead press. Bottom marking reads 200 lb / 90 kg.
+F2-31-01,Matrix Lat Pulldown,1,Selectorized strength,Matrix,Ultra,,1156,224,Likely,Estimated,P45,Seated lat machine with overhead handles and thigh support.
+F2-32-01,Matrix Hip Adductor,1,Selectorized strength,Matrix,Ultra,,1094,224,Likely,Estimated,P47,Dedicated adductor near stairs-facing pillar. Separate from the combination unit.
+F2-33-01,Octane Fitness LateralX Elliptical,1,Cardio,Octane Fitness,LateralX,,1541,36,Likely,Estimated,P36 P48 P49 P50,"Two positively identifiable wide-frame stations. Console provides narrow, medium and wide motion options."
+F2-33-02,Octane Fitness LateralX Elliptical,2,Cardio,Octane Fitness,LateralX,,1582,36,Likely,Estimated,P36 P48 P49 P50,"Two positively identifiable wide-frame stations. Console provides narrow, medium and wide motion options."
+F2-34-01,Octane Fitness Standard Elliptical,1,Cardio,Octane Fitness,,,1459,36,Uncertain,Estimated,P36 P50,Multiple narrow-frame cross-trainers immediately beside LateralX. Confirm exact model at the units.
+F2-34-02,Octane Fitness Standard Elliptical,2,Cardio,Octane Fitness,,,1500,36,Uncertain,Estimated,P36 P50,Multiple narrow-frame cross-trainers immediately beside LateralX. Confirm exact model at the units.
+F2-35-01,TRUE Fitness Recumbent Bike,1,Cardio,TRUE Fitness,,,1295,36,Uncertain,Estimated,P51 P52,"Four visible consoles in the recumbent row including a partly cropped unit. Backrests, pedals and step-through design."
+F2-35-02,TRUE Fitness Recumbent Bike,2,Cardio,TRUE Fitness,,,1336,36,Uncertain,Estimated,P51 P52,"Four visible consoles in the recumbent row including a partly cropped unit. Backrests, pedals and step-through design."
+F2-35-03,TRUE Fitness Recumbent Bike,3,Cardio,TRUE Fitness,,,1377,36,Uncertain,Estimated,P51 P52,"Four visible consoles in the recumbent row including a partly cropped unit. Backrests, pedals and step-through design."
+F2-35-04,TRUE Fitness Recumbent Bike,4,Cardio,TRUE Fitness,,,1418,36,Uncertain,Estimated,P51 P52,"Four visible consoles in the recumbent row including a partly cropped unit. Backrests, pedals and step-through design."
+F2-36-01,Krankcycle Arm Ergometer,1,Cardio,,Krankcycle,,1254,36,Likely,Estimated,P53,Upper-body hand cranks and display. Check manufacturer badge and seating configuration in person.
+F2-37-01,TRUE Fitness Adjustable-Stride Elliptical,1,Cardio,TRUE Fitness,,,1172,36,Uncertain,Estimated,P54 P55,Console shows stride adjustment. Two adjacent powered cross-trainers next to Woodway.
+F2-37-02,TRUE Fitness Adjustable-Stride Elliptical,2,Cardio,TRUE Fitness,,,1213,36,Uncertain,Estimated,P54 P55,Console shows stride adjustment. Two adjacent powered cross-trainers next to Woodway.
+F2-38-01,Woodway Curved Manual Treadmill,1,Cardio,Woodway,,,1090,36,Uncertain,Estimated,P41 P55 P56,"Woodway slats, curved self-powered deck, basic console, two side by side beside TRUE ellipticals."
+F2-38-02,Woodway Curved Manual Treadmill,2,Cardio,Woodway,,,1131,36,Uncertain,Estimated,P41 P55 P56,"Woodway slats, curved self-powered deck, basic console, two side by side beside TRUE ellipticals."
+F2-39-01,EGYM Leg Extension,1,Smart strength,EGYM,Smart strength,,1340,600,Likely,Estimated,P57 P58,"Screen explicitly reads Leg Extension. Training, Gameday and login entry points visible."
+F2-40-01,EGYM Leg Curl,1,Smart strength,EGYM,Smart strength,,1406,600,Likely,Estimated,P58,Screen explicitly reads Leg Curl. Seated position and thigh restraint visible.
+F2-41-01,EGYM Chest Press,1,Smart strength,EGYM,Smart strength,,1406,674,Likely,Estimated,P59,Screen explicitly reads Chest Press. Smart unit separate from Matrix and Genesis alternatives.
+F2-42-01,EGYM Seated Row,1,Smart strength,EGYM,Smart strength,,1340,674,Likely,Estimated,P59,Screen explicitly reads Seated Row. Separate neighboring machine from EGYM Chest Press.
+F2-43-01,Dumbbell Rack,1,Free weights,,Three-tier racks,,1572,520,Uncertain,Estimated,P06 P15,Two independent rack frames at strength mural. Count is racks. Individual dumbbell pairs and weight range require survey.
+F2-43-02,Dumbbell Rack,2,Free weights,,Three-tier racks,,1572,620,Uncertain,Estimated,P06 P15,Two independent rack frames at strength mural. Count is racks. Individual dumbbell pairs and weight range require survey.
+F2-44-01,Adjustable Bench,1,Free weights,,Adjustable benches,,1506,493,Uncertain,Estimated,P15,Multiple incline/flat benches on the mural floor. Count excludes mirror images and distinct specialty benches.
+F2-44-02,Adjustable Bench,2,Free weights,,Adjustable benches,,1506,553,Uncertain,Estimated,P15,Multiple incline/flat benches on the mural floor. Count excludes mirror images and distinct specialty benches.
+F2-45-01,Upright Utility Bench,1,Free weights,,Utility bench,,1506,613,Uncertain,Estimated,P15,Two upright-looking support benches in front of mirrored wall. Confirm labels and model on site.
+F2-45-02,Upright Utility Bench,2,Free weights,,Utility bench,,1506,673,Uncertain,Estimated,P15,Two upright-looking support benches in front of mirrored wall. Confirm labels and model on site.
+F2-46-01,Decline / Ab Bench,1,Bodyweight station,,Roller-equipped bench,,1445,515,Uncertain,Estimated,P15,Angled pad and ankle rollers in free-weight area. Confirm intended decline configuration.
+F2-47-01,Star Trac Preacher Curl Bench,1,Free weights,Star Trac,,,1445,569,Uncertain,Estimated,P15,Pad and bar rests visible. A compatible bar or dumbbell is a separate resource.
+F2-48-01,45° Back Extension Bench,1,Bodyweight station,,Roman-chair style,,1582,385,Uncertain,Estimated,P14 P46,Angled hip pad and lower-leg restraint. Repeat views may show the same unit.
+F2-B01,Nautilus Strength station,1,Selectorized strength,Nautilus,,,985,709,Uncertain,Estimated,P11 P58,"Window-side tower, left. Verify movement and model."
+F2-B02,Nautilus Strength station,2,Selectorized strength,Nautilus,,,1060,709,Uncertain,Estimated,P11 P58,"Window-side tower, right. Verify movement and model."
+F2-B03,Cable tower,1,Cable strength,,,,1150,472,Uncertain,Estimated,P20 P22 P34,Cable hardware across stair opening. Check for overlap with Genesis row.
+F2-B04,EGYM Smart strength station,1,Smart strength,EGYM,,,1260,636,Uncertain,Estimated,P58 P59,Additional console. Check for overlap with the four named stations.
+F2-B05,Adjustable Bench,3,Free weights,,Adjustable benches,,1445,716,Uncertain,Estimated,P15,Additional bench by mirror. Verify bench style and count.
+F2-B06,Octane Fitness Standard Elliptical,3,Cardio,Octane Fitness,,,1049,54,Uncertain,Estimated,P50 P36,Partly obscured elliptical at the end of the bank. Verify model.
+F2-B07,Freemotion REFLEX Treadmill,5,Cardio,Freemotion,t10.9b,,1598,157,Uncertain,Estimated,P34 P14,Partial treadmill at the near edge. Verify bank count.
+F2-B08,Freemotion Incline Trainer,6,Cardio,Freemotion,i10.9b,,1048,91,Uncertain,Estimated,P34 P13,Distant raised deck. Check whether this is an incline trainer or stepper.
