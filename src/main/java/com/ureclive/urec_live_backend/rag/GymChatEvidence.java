@@ -49,7 +49,15 @@ public class GymChatEvidence {
 
     @Transactional(readOnly = true)
     public List<Evidence> find(String query) {
-        Long gymId = access.user().getConnectedGymId();
+        return find(query, access.user().getConnectedGymId());
+    }
+
+    @Transactional(readOnly = true)
+    public List<Evidence> findPublic(String query) {
+        return find(query, null);
+    }
+
+    private List<Evidence> find(String query, Long gymId) {
         var gym = gymId == null ? Optional.<Gym>empty() : gyms.findById(gymId).filter(Gym::isActive);
 
         String question = query.toLowerCase(Locale.ROOT);

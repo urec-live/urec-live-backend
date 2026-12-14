@@ -61,6 +61,10 @@ public class UrecChatService {
     }
 
     public Answer answer(List<Message> messages) {
+        return answer(messages, false);
+    }
+
+    public Answer answer(List<Message> messages, boolean guest) {
         long started = System.nanoTime(), deadline = started + Duration.ofSeconds(65).toNanos();
         long retrievalDeadline = started + Duration.ofSeconds(38).toNanos();
         String query = query(messages);
@@ -96,7 +100,7 @@ public class UrecChatService {
         }
         List<GymChatEvidence.Evidence> local = List.of();
         try {
-            local = gymEvidence.find(query);
+            local = guest ? gymEvidence.findPublic(query) : gymEvidence.find(query);
         } catch (DataAccessException e) {
             logFailure("fetch", "gym_data", e);
         }

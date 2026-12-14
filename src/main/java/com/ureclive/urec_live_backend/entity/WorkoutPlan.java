@@ -6,7 +6,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 @Entity
-@Table(name = "workout_plans")
+@Table(name = "workout_plans", uniqueConstraints = @UniqueConstraint(columnNames = {"user_id", "guest_import_id"}))
 public class WorkoutPlan {
 
     @Id
@@ -16,6 +16,11 @@ public class WorkoutPlan {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "user_id", nullable = false)
     private User user;
+
+    @Column(name = "guest_import_id", length = 36)
+    private String guestImportId;
+
+    public void setGuestImportId(String id) { guestImportId = id; }
 
     @Column(nullable = false, length = 100)
     private String name;

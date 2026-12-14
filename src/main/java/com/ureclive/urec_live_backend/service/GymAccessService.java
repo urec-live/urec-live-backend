@@ -5,6 +5,7 @@ import com.ureclive.urec_live_backend.repository.*;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.authentication.AnonymousAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
@@ -28,6 +29,13 @@ public class GymAccessService {
         if (a == null) throw new ResponseStatusException(HttpStatus.UNAUTHORIZED);
         return users.findByUsername(a.getName())
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED));
+    }
+
+    public User catalogViewer() {
+        var authentication = SecurityContextHolder.getContext().getAuthentication();
+        if (authentication == null || authentication instanceof AnonymousAuthenticationToken)
+            return null;
+        return user();
     }
 
     public boolean visible(Long gymId) {

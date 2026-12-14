@@ -46,8 +46,13 @@ public class GoogleAuthService {
     @Transactional
     public AuthResponse login(String idToken) {
         GoogleProfile profile = tokenVerifier.verify(idToken);
-        User user = userRepository.findByGoogleSubject(profile.subject())
-                .orElseGet(() -> linkOrCreateUser(profile));
+        var existing = userRepository.findByGoogleSubject(profile.subject());
+        if (existing.isEmpty()) {
+            existing = userRepository.findByEmailIgnoreCase(profile.email())
+                    .map(account -> linkExistingUser(account, profile.subject()));
+        }
+        boolean created = existing.isEmpty();
+        User user = existing.orElseGet(() -> createUser(profile));
 
         if (!user.getEmail().equalsIgnoreCase(profile.email())) {
             throw new GoogleSignInException(GoogleSignInException.Reason.ACCOUNT_CONFLICT,
@@ -63,18 +68,13 @@ public class GoogleAuthService {
                 .authorities(roles.toArray(String[]::new))
                 .build();
 
-        return new AuthResponse(
-                jwtUtil.generateToken(userDetails),
-                jwtUtil.generateRefreshToken(userDetails),
+        AuthResponse response = new AuthResponse(
+                jwtUtil.generateToken(userDetails, user.getId()),
+                jwtUtil.generateRefreshToken(userDetails, user.getId()),
                 user.getUsername(),
                 user.getEmail(),
                 roles);
-    }
-
-    private User linkOrCreateUser(GoogleProfile profile) {
-        return userRepository.findByEmailIgnoreCase(profile.email())
-                .map(existing -> linkExistingUser(existing, profile.subject()))
-                .orElseGet(() -> createUser(profile));
+        return created ? response.markAccountCreated() : response;
     }
 
     private User linkExistingUser(User user, String googleSubject) {

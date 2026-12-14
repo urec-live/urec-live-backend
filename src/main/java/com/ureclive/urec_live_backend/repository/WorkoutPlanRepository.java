@@ -11,6 +11,8 @@ public interface WorkoutPlanRepository extends JpaRepository<WorkoutPlan, Long> 
 
     Optional<WorkoutPlan> findByUserAndActiveTrue(User user);
 
+    Optional<WorkoutPlan> findByUserAndGuestImportId(User user, String guestImportId);
+
     List<WorkoutPlan> findByUser(User user);
 
     List<WorkoutPlan> findByUserAndVisibility(User user, WorkoutPlan.PlanVisibility visibility);
