@@ -112,7 +112,7 @@ abstract class HelpRequestApiTestSupport {
                         userRepository.save(user);
                     }
                 });
-        return jwtUtil.generateToken(userDetailsService.loadUserByUsername(username));
+        return jwtUtil.generateToken(userDetailsService.loadUserByUsername(username), userRepository.findByUsername(username).orElseThrow().getId());
     }
 
     protected static String bearer(String token) {

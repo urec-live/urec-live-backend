@@ -78,8 +78,8 @@ public class AuthService {
             .authorities(roles.stream().map(r -> (org.springframework.security.core.GrantedAuthority) () -> r).collect(Collectors.toList()))
             .build();
 
-        String accessToken = jwtUtil.generateToken(userDetails);
-        String refreshToken = jwtUtil.generateRefreshToken(userDetails);
+        String accessToken = jwtUtil.generateToken(userDetails, user.getId());
+        String refreshToken = jwtUtil.generateRefreshToken(userDetails, user.getId());
 
         return new AuthResponse(accessToken, refreshToken, user.getUsername(), user.getEmail(), roles);
     }
@@ -97,8 +97,8 @@ public class AuthService {
                 .orElseThrow(() -> new RuntimeException("User not found"));
 
             UserDetails userDetails = (UserDetails) authentication.getPrincipal();
-            String accessToken = jwtUtil.generateToken(userDetails);
-            String refreshToken = jwtUtil.generateRefreshToken(userDetails);
+            String accessToken = jwtUtil.generateToken(userDetails, user.getId());
+            String refreshToken = jwtUtil.generateRefreshToken(userDetails, user.getId());
 
             List<String> roles = userDetails.getAuthorities().stream()
                 .map(org.springframework.security.core.GrantedAuthority::getAuthority)
@@ -111,13 +111,7 @@ public class AuthService {
     }
 
     public AuthResponse refreshToken(String refreshToken) {
-        if (!jwtUtil.validateToken(refreshToken)) {
-            throw new RuntimeException("Invalid refresh token");
-        }
-
-        String username = jwtUtil.extractUsername(refreshToken);
-        User user = userRepository.findByUsername(username)
-            .orElseThrow(() -> new RuntimeException("User not found"));
+        User user = jwtUtil.authenticatedAccount(refreshToken);
 
         List<String> roles = user.getRoles().stream()
             .map(role -> role.getName())
@@ -129,8 +123,8 @@ public class AuthService {
             .authorities(roles.stream().map(r -> (org.springframework.security.core.GrantedAuthority) () -> r).collect(Collectors.toList()))
             .build();
 
-        String newAccessToken = jwtUtil.generateToken(userDetails);
-        String newRefreshToken = jwtUtil.generateRefreshToken(userDetails);
+        String newAccessToken = jwtUtil.generateToken(userDetails, user.getId());
+        String newRefreshToken = jwtUtil.generateRefreshToken(userDetails, user.getId());
 
         return new AuthResponse(newAccessToken, newRefreshToken, user.getUsername(), user.getEmail(), roles);
     }

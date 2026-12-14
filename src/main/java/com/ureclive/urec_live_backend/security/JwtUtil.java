@@ -11,7 +11,8 @@ import org.springframework.stereotype.Component;
 import javax.crypto.SecretKey;
 import java.nio.charset.StandardCharsets;
 import java.util.Date;
-import java.util.HashMap;
+import com.ureclive.urec_live_backend.entity.User;
+import com.ureclive.urec_live_backend.repository.UserRepository;
 import java.util.Map;
 import java.util.function.Function;
 
@@ -27,14 +28,18 @@ public class JwtUtil {
     @Value("${jwt.refreshExpiration}")
     private long refreshTokenExpirationMs;
 
-    public String generateToken(UserDetails userDetails) {
-        Map<String, Object> claims = new HashMap<>();
-        return createToken(claims, userDetails.getUsername(), jwtExpirationMs);
+    private final UserRepository users;
+
+    public JwtUtil(UserRepository users) {
+        this.users = users;
     }
 
-    public String generateRefreshToken(UserDetails userDetails) {
-        Map<String, Object> claims = new HashMap<>();
-        return createToken(claims, userDetails.getUsername(), refreshTokenExpirationMs);
+    public String generateToken(UserDetails userDetails, long accountId) {
+        return createToken(Map.of("account_id", accountId), userDetails.getUsername(), jwtExpirationMs);
+    }
+
+    public String generateRefreshToken(UserDetails userDetails, long accountId) {
+        return createToken(Map.of("account_id", accountId), userDetails.getUsername(), refreshTokenExpirationMs);
     }
 
     private String createToken(Map<String, Object> claims, String subject, long expirationTime) {
@@ -74,28 +79,23 @@ public class JwtUtil {
             .getPayload();
     }
 
-    private Boolean isTokenExpired(String token) {
-        try {
-            return extractExpiration(token).before(new Date());
-        } catch (Exception e) {
-            return true;
+    public User authenticatedAccount(String token) {
+        Claims claims = extractAllClaims(token);
+        User user = users.findByUsername(claims.getSubject()).orElseThrow();
+        Number accountId = claims.get("account_id", Number.class);
+        if (accountId != null ? accountId.longValue() != user.getId()
+                : user.getCreatedAt() == null || claims.getIssuedAt() == null
+                || claims.getIssuedAt().toInstant().isBefore(user.getCreatedAt())) {
+            throw new IllegalArgumentException("Token belongs to a different account");
         }
-    }
-
-    public Boolean validateToken(String token, UserDetails userDetails) {
-        final String username = extractUsername(token);
-        return (username.equals(userDetails.getUsername()) && !isTokenExpired(token));
+        return user;
     }
 
     public Boolean validateToken(String token) {
         try {
-            SecretKey key = Keys.hmacShaKeyFor(jwtSecret.getBytes(StandardCharsets.UTF_8));
-            Jwts.parser()
-                .verifyWith(key)
-                .build()
-                .parseSignedClaims(token);
-            return !isTokenExpired(token);
-        } catch (Exception e) {
+            authenticatedAccount(token);
+            return true;
+        } catch (RuntimeException e) {
             return false;
         }
     }

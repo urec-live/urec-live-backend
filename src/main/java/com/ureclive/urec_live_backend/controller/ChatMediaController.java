@@ -27,11 +27,13 @@ public class ChatMediaController {
 
     private final ChatMediaService media;
     private final ChatMediaRepository mediaRepo;
+    private final com.ureclive.urec_live_backend.service.ChatModeration moderation;
 
     @Autowired
-    public ChatMediaController(ChatMediaService media, ChatMediaRepository mediaRepo) {
+    public ChatMediaController(ChatMediaService media, ChatMediaRepository mediaRepo, com.ureclive.urec_live_backend.service.ChatModeration moderation) {
         this.media = media;
         this.mediaRepo = mediaRepo;
+        this.moderation = moderation;
     }
 
     /**
@@ -41,6 +43,9 @@ public class ChatMediaController {
     @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ResponseEntity<ChatMediaUploadResponse> upload(
             @RequestParam(value = "file", required = false) MultipartFile file, Authentication auth) {
+        if (!moderation.mediaEnabled()) {
+            throw new org.springframework.web.server.ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, "Chat media is unavailable.");
+        }
         ChatMedia saved = media.upload(auth.getName(), file);
         return ResponseEntity.status(HttpStatus.CREATED).body(ChatMediaUploadResponse.from(saved));
     }
