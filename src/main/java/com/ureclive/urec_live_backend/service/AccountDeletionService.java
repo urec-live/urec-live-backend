@@ -43,6 +43,9 @@ public class AccountDeletionService {
         jdbc.update("delete from day_plans where plan_id in (select id from workout_plans where user_id = ?)", accountId);
         jdbc.update("delete from workout_plans where user_id = ?", accountId);
         jdbc.update("delete from exercise_notes where user_id = ?", accountId);
+        // Explicit, because ddl-auto=update may have created these tables without the migration's ON DELETE CASCADE.
+        jdbc.update("delete from member_weigh_ins where user_id = ?", accountId);
+        jdbc.update("delete from member_measurements where user_id = ?", accountId);
         jdbc.update("delete from user_badges where user_id = ?", accountId);
         jdbc.update("delete from user_league_scores where user_id = ?", accountId);
         jdbc.update("delete from workout_nudge_devices where user_id = ?", accountId);

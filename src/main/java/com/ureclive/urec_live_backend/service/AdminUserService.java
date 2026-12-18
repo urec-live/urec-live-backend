@@ -31,6 +31,9 @@ public class AdminUserService {
     @Autowired
     private ActivityLogService activityLogService;
 
+    @Autowired
+    private AccountDeletionService accountDeletionService;
+
     /** Return all users as response DTOs */
     public List<UserResponse> getAllUsers() {
         return userRepository.findAll().stream()
@@ -94,11 +97,8 @@ public class AdminUserService {
     }
 
     /**
-     * Permanently deletes the user from the database.
-     * After deletion:
-     *  - The user disappears from the admin panel (getAll returns them no longer)
-     *  - The user cannot log in (CustomUserDetailsService throws UsernameNotFoundException)
-     *  - The DB record is fully removed
+     * Permanently deletes the user and all their data, the same way as deleting from the app
+     * (used for deletion requests sent by email). Their open sessions are signed out.
      */
     @Transactional
     public void deleteUser(Long userId) {
@@ -106,7 +106,7 @@ public class AdminUserService {
             .orElseThrow(() -> new RuntimeException("User not found"));
 
         String username = user.getUsername();
-        userRepository.delete(user);
+        accountDeletionService.delete(username, userId);
         activityLogService.log("ADMIN_DELETE_USER", username, "User permanently deleted", null);
     }
 
