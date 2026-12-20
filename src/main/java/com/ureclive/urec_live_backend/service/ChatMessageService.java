@@ -75,6 +75,7 @@ public class ChatMessageService {
     private final ChatMediaService media;
     private final TransactionTemplate transactions;
     private final ChatModeration moderation;
+    private final CommunityRulesService rules;
 
     @Autowired
     public ChatMessageService(
@@ -87,7 +88,8 @@ public class ChatMessageService {
             KlipyClient klipy,
             ActivityLogService activityLogService,
             ChatMediaService media,
-            TransactionTemplate transactions, ChatModeration moderation) {
+            TransactionTemplate transactions, ChatModeration moderation,
+            CommunityRulesService rules) {
         this.communityRepo = communityRepo;
         this.dmRepo = dmRepo;
         this.reactionRepo = reactionRepo;
@@ -99,19 +101,28 @@ public class ChatMessageService {
         this.media = media;
         this.transactions = transactions;
         this.moderation = moderation;
+        this.rules = rules;
     }
 
     // ── Sending ────────────────────────────────────────────────────────────
 
-    /** Saves and broadcasts a community message. A retry with a clientId already saved re-broadcasts that message. */
+    /**
+     * Saves and broadcasts a community message. A retry with a clientId already saved re-broadcasts
+     * that message. Refused (COMMUNITY_RULES_REQUIRED) until the sender agrees to the current rules.
+     */
     public ChatMessageResponse sendCommunity(String sender, SendChatMessageRequest request) {
+        rules.requireAccepted(sender);
         CommunityMessage message = new CommunityMessage();
         message.setSenderUsername(sender);
         return saveOnce(message, request, communityRepo::save, communityRepo::findFirstBySenderUsernameAndClientId);
     }
 
-    /** Saves a DM and sends it to both people's queues. The recipient must exist and can't be the sender. */
+    /**
+     * Saves a DM and sends it to both people's queues. The recipient must exist and can't be the
+     * sender, and the sender must have agreed to the current community rules.
+     */
     public ChatMessageResponse sendDirect(String sender, SendChatMessageRequest request) {
+        rules.requireAccepted(sender);
         String recipient = request.getRecipient() == null ? "" : request.getRecipient().trim();
         if (recipient.equals(sender)) {
             throw new ChatSendException("INVALID_RECIPIENT", "You can't message yourself");

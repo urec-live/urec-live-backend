@@ -91,6 +91,9 @@ abstract class ApiIntegrationTestSupport {
                                         passwordEncoder.encode("password"));
                         user.addRole(role);
                         user.setConnectedGymId(gyms.findByName("UREC").orElseThrow().getId());
+                        // As if they ticked the sign-up box; a test about the rules gate clears it
+                        user.setCommunityRulesVersion(
+                                com.ureclive.urec_live_backend.service.CommunityRulesService.CURRENT_VERSION);
                         userRepository.save(user);
                     }
                 });

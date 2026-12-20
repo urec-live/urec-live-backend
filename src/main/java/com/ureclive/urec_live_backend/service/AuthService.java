@@ -46,6 +46,10 @@ public class AuthService {
     private ActivityLogService activityLogService;
 
     public AuthResponse register(RegisterRequest registerRequest) {
+        if (!CommunityRulesService.isCurrent(registerRequest.getAcceptedCommunityRulesVersion())) {
+            throw new RuntimeException("Agree to the community rules to create an account.");
+        }
+
         if (userRepository.existsByUsername(registerRequest.getUsername())) {
             throw new RuntimeException("Username is already taken!");
         }
@@ -64,6 +68,7 @@ public class AuthService {
         Role userRole = roleRepository.findByName("USER")
             .orElseGet(() -> roleRepository.save(new Role("USER")));
         user.addRole(userRole);
+        user.setCommunityRulesVersion(registerRequest.getAcceptedCommunityRulesVersion());
 
         userRepository.save(user);
         activityLogService.log("REGISTRATION", user.getUsername(), "New user registered", null);
@@ -81,7 +86,9 @@ public class AuthService {
         String accessToken = jwtUtil.generateToken(userDetails, user.getId());
         String refreshToken = jwtUtil.generateRefreshToken(userDetails, user.getId());
 
-        return new AuthResponse(accessToken, refreshToken, user.getUsername(), user.getEmail(), roles).markAccountCreated();
+        return new AuthResponse(accessToken, refreshToken, user.getUsername(), user.getEmail(), roles)
+            .withCommunityRulesVersion(user.getCommunityRulesVersion())
+            .markAccountCreated();
     }
 
     public AuthResponse login(LoginRequest loginRequest) {
@@ -104,7 +111,8 @@ public class AuthService {
                 .map(org.springframework.security.core.GrantedAuthority::getAuthority)
                 .collect(Collectors.toList());
 
-            return new AuthResponse(accessToken, refreshToken, user.getUsername(), user.getEmail(), roles);
+            return new AuthResponse(accessToken, refreshToken, user.getUsername(), user.getEmail(), roles)
+                .withCommunityRulesVersion(user.getCommunityRulesVersion());
         } catch (AuthenticationException e) {
             throw new BadCredentialsException("Invalid username or password");
         }
@@ -126,6 +134,7 @@ public class AuthService {
         String newAccessToken = jwtUtil.generateToken(userDetails, user.getId());
         String newRefreshToken = jwtUtil.generateRefreshToken(userDetails, user.getId());
 
-        return new AuthResponse(newAccessToken, newRefreshToken, user.getUsername(), user.getEmail(), roles);
+        return new AuthResponse(newAccessToken, newRefreshToken, user.getUsername(), user.getEmail(), roles)
+            .withCommunityRulesVersion(user.getCommunityRulesVersion());
     }
 }

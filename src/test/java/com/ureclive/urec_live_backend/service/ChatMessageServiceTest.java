@@ -51,6 +51,7 @@ class ChatMessageServiceTest {
     @Mock private ActivityLogService activityLogService;
 
     @Mock private ChatModeration moderation;
+    @Mock private CommunityRulesService rules;
     @InjectMocks private ChatMessageService service;
 
     @org.junit.jupiter.api.BeforeEach

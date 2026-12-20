@@ -36,4 +36,15 @@ public class RegisterRequest {
     public void setPassword(String password) {
         this.password = password;
     }
+
+    /** The community rules version ticked on the sign-up form; must be the current one. */
+    private Integer acceptedCommunityRulesVersion;
+
+    public Integer getAcceptedCommunityRulesVersion() {
+        return acceptedCommunityRulesVersion;
+    }
+
+    public void setAcceptedCommunityRulesVersion(Integer acceptedCommunityRulesVersion) {
+        this.acceptedCommunityRulesVersion = acceptedCommunityRulesVersion;
+    }
 }

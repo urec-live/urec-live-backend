@@ -9,7 +9,12 @@ public class ChatSendException extends ResponseStatusException {
     private final String code;
 
     public ChatSendException(String code, String message) {
-        super(HttpStatus.BAD_REQUEST, message);
+        this(code, HttpStatus.BAD_REQUEST, message);
+    }
+
+    /** For a refusal that a REST call (a photo upload) answers with another status than 400. */
+    public ChatSendException(String code, HttpStatus status, String message) {
+        super(status, message);
         this.code = code;
     }
 

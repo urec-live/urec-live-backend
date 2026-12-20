@@ -58,6 +58,7 @@ class ChatPhotoSendTest {
     @Mock private TransactionTemplate transactions;
 
     @Mock private ChatModeration moderation;
+    @Mock private CommunityRulesService rules;
     @InjectMocks private ChatMessageService service;
 
     @org.junit.jupiter.api.BeforeEach

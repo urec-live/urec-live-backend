@@ -9,6 +9,17 @@ public class AuthResponse {
     private String email;
     private List<String> roles;
     private boolean accountCreated;
+    /** The community rules version the member agreed to, or null: the app shows the rules sheet in chat until it's current. */
+    private Integer communityRulesVersion;
+
+    public Integer getCommunityRulesVersion() {
+        return communityRulesVersion;
+    }
+
+    public AuthResponse withCommunityRulesVersion(Integer version) {
+        communityRulesVersion = version;
+        return this;
+    }
 
     public boolean isAccountCreated() {
         return accountCreated;

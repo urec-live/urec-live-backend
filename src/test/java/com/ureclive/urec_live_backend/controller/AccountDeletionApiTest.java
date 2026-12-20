@@ -26,7 +26,7 @@ class AccountDeletionApiTest extends ApiIntegrationTestSupport {
     void deletesOnlyTheConfirmedAccountAndRejectsItsOldTokensAfterReregistration() throws Exception {
         String username = "delete-api-member";
         String credentials = """
-                {"username":"delete-api-member","email":"delete-api@example.com","password":"delete-test-password"}
+                {"username":"delete-api-member","email":"delete-api@example.com","password":"delete-test-password","acceptedCommunityRulesVersion":1}
                 """;
         var registered = mvc.perform(post("/api/auth/register").contentType(MediaType.APPLICATION_JSON)
                 .content(credentials)).andExpect(status().isCreated()).andReturn();

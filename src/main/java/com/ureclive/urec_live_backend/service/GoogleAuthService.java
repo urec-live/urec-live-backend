@@ -73,7 +73,7 @@ public class GoogleAuthService {
                 jwtUtil.generateRefreshToken(userDetails, user.getId()),
                 user.getUsername(),
                 user.getEmail(),
-                roles);
+                roles).withCommunityRulesVersion(user.getCommunityRulesVersion());
         return created ? response.markAccountCreated() : response;
     }
 

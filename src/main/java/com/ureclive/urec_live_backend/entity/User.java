@@ -93,6 +93,18 @@ public class User {
         this.password = password;
     }
 
+    /** The community rules version this member agreed to; null until they do (CommunityRulesService). */
+    @Column(name = "community_rules_version")
+    private Integer communityRulesVersion;
+
+    public Integer getCommunityRulesVersion() {
+        return communityRulesVersion;
+    }
+
+    public void setCommunityRulesVersion(Integer communityRulesVersion) {
+        this.communityRulesVersion = communityRulesVersion;
+    }
+
     @Column(length = 100)
     private String activeMattConversation;
 
