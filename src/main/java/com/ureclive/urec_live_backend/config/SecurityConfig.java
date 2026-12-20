@@ -87,6 +87,8 @@ public class SecurityConfig {
                                                 AntPathRequestMatcher.antMatcher(HttpMethod.GET, "/api/guest/ai/usage"),
                                                 AntPathRequestMatcher.antMatcher(HttpMethod.POST, "/api/guest/ai/chat"),
                                                 AntPathRequestMatcher.antMatcher(HttpMethod.POST, "/api/guest/ai/matt"),
+                                                // Members (JWT) or guests (X-Guest-Token): the controller checks which
+                                                AntPathRequestMatcher.antMatcher(HttpMethod.POST, "/api/ai/reports"),
                                                 AntPathRequestMatcher.antMatcher(HttpMethod.GET, "/api/exercises"),
                                                 AntPathRequestMatcher.antMatcher(HttpMethod.GET, "/api/exercises/{id:[0-9]+}"))
                                         .permitAll()

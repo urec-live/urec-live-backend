@@ -59,6 +59,7 @@ Core tables include `users`, `roles`, `user_roles`, `equipment`, `exercise`, `eq
 - **CommunityMessage / DirectMessage** — persisted community and one-to-one chat messages; shared columns in `ChatMessageBase` (`kind` TEXT/GIF/STICKER/IMAGE, embedded `MessageMedia` (KLIPY URLs, or `media_upload_id` for a photo), `clientId`, `deletedAt`, `removedByStaff`). Enums on these tables use `EnumStringConverter` subclasses instead of `@Enumerated`, so adding a value never trips a check constraint that ddl-auto=update can't widen; a name the running build doesn't know (from a newer deploy) reads as the converter's null default instead of failing the query. `(sender_username, client_id)` is unique
 - **MessageReaction** — one emoji per member per message (channel + message id, no FK, since messages live in two tables)
 - **ChatMessageReport** — a member's report of a message (reason, note, OPEN/DISMISSED/ACTIONED), `@Version`
+- **AiContentReport** (`ai_content_reports`) — a member's or guest's report of an AI answer (`source` ASSISTANT/MATT, reason, note ≤ 500, prompt ≤ 2000, the reported `content` ≤ 4000, since AI answers aren't stored; `reporter_username` null and `guest_hash` set for a guest), OPEN/DISMISSED/ACTIONED, `@Version`. Deleted with the reporter's account
 - **ChatMedia** — an uploaded chat photo (uploader, `storageKey` in `MediaStorage`, size, `attached`). A send claims it with one conditional update (`markAttached`) in the transaction that saves the message, so it goes on at most one message. Kept after the message is deleted, for moderation
 
 ---
@@ -136,6 +137,7 @@ Members only ever see their own requests (someone else's id → 404), and the me
 - `GET /api/media/{gifs|stickers}/{trending|search}?q=&page=` — KLIPY proxy for the app's picker (`KlipyClient`); 503 until `KLIPY_API_KEY` is set, 429 when KLIPY rate-limits.
 - STOMP sends use `/app/chat.community.send` and `/app/chat.dm.send` with `SendChatMessageRequest` (`clientId`, `kind`, `content` ≤ 500, `media`; recipient for DMs). GIF/sticker URLs must be https on `klipy.media-hosts`. IMAGE sends carry `media.mediaId` (the sender's own, unsent upload; `INVALID_MEDIA` / `MEDIA_IN_USE`) and an optional caption in `content`. The `clientId` lookup runs before validation, so a retried photo send re-broadcasts instead of failing on the attached photo. A retry with a saved `clientId` re-broadcasts instead of saving twice (the unique constraint catches two retries racing). Rejections go to the sender's `/user/queue/errors` as `{clientId, code, message}`, including frames whose JSON doesn't fit the request (`INVALID_MESSAGE`, via `@MessageExceptionHandler`; `clientId` is null when the JSON has none).
 - Every change (send, reaction, delete, staff removal) re-broadcasts the whole `ChatMessageResponse` on `/topic/chat.community` or both people's `/user/queue/messages`; clients replace by id. Hidden messages keep their place with empty content, no media and no reactions.
+- `POST /api/ai/reports` (`{source, reason, note?, prompt?, content}`) — report an AI tab or Matt answer. Members send their JWT, guests their `X-Guest-Token` (the path is open in `SecurityConfig`; neither is a 401). Blank or oversized fields 400; 20 per member or guest per hour (429). Testing guide: `docs/AI_REPORTS_TESTING.md`.
 
 The app's community chat and DMs (`app/chat/`) use these. The app also calls `POST /api/chat` for an AI chatbot, but this backend has no matching endpoint.
 
@@ -176,6 +178,9 @@ The app's community chat and DMs (`app/chat/`) use these. The app also calls `PO
 | GET | `/api/admin/chat-reports/summary` | Counts: openMessages, openReports |
 | PUT | `/api/admin/chat-reports/{community\|dm}/{messageId}/dismiss` | Close the open reports, keep the message; 409 if none open, or if another admin resolved them at the same moment |
 | PUT | `/api/admin/chat-reports/{community\|dm}/{messageId}/remove` | "Removed by staff" for members (broadcast live), reports ACTIONED; 404 if never reported; 409 if already removed, or if another admin resolved the reports at the same moment |
+| GET | `/api/admin/ai-reports?status=OPEN\|RESOLVED\|ALL` | Reported AI answers; open oldest first, resolved most recent first |
+| GET | `/api/admin/ai-reports/summary` | `{open}` |
+| POST | `/api/admin/ai-reports/{id}/resolve` | Optional `{outcome: ACTIONED\|DISMISSED}` (default ACTIONED); 404 unknown, 409 already resolved |
 
 `/api/admin/floor-plans` supports floor-plan CRUD, the equipment catalog (`/unassigned-equipment`, every machine) and saving a floor's copies. `PUT /api/admin/equipment/{id}/position` still sets the old per-machine position columns, which the maps no longer read.
 
@@ -190,7 +195,7 @@ The floor maps place numbered **copies** of machines (`EquipmentPlacements`, tab
 
 Admin-made status changes (the out-of-order endpoint, `PUT /api/admin/equipment/{id}`, and the automatic return to service) go through `MachineStatusService`, which broadcasts to `/topic/machines` (after the same `CvAvailabilityService` pass as the machine endpoints) and logs `EQUIPMENT_OUT_OF_ORDER` / `EQUIPMENT_BACK_IN_SERVICE`.
 
-Role names are stored verbatim (the admin UI assigns `ADMIN`), so `hasRole('ADMIN')` only matches `ROLE_ADMIN`. `AdminUserController`, `AdminEquipmentIssueController`, `AdminHelpRequestController` and `AdminChatReportController` accept both via `hasAuthority('ADMIN') or hasAuthority('ROLE_ADMIN')`. Clients poll the help request endpoints (every 5 s) rather than use the WebSocket.
+Role names are stored verbatim (the admin UI assigns `ADMIN`), so `hasRole('ADMIN')` only matches `ROLE_ADMIN`. `AdminUserController`, `AdminEquipmentIssueController`, `AdminHelpRequestController`, `AdminChatReportController` and `AdminAiReportController` accept both via `hasAuthority('ADMIN') or hasAuthority('ROLE_ADMIN')`. Clients poll the help request endpoints (every 5 s) rather than use the WebSocket.
 
 ### WebSocket
 

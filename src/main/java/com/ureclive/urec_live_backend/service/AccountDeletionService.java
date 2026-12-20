@@ -53,6 +53,8 @@ public class AccountDeletionService {
         jdbc.update("delete from equipment_issue_reports where reporter_id = ?", accountId);
         jdbc.update("delete from help_requests where member_id = ?", accountId);
         jdbc.update("update help_requests set staff_member_id = null where staff_member_id = ?", accountId);
+        jdbc.update("delete from ai_content_reports where reporter_username = ?", username);
+        jdbc.update("update ai_content_reports set resolved_by = null where resolved_by = ?", username);
         jdbc.update("delete from activity_log where username = ?", username);
         entities.remove(user);
         events.publishEvent(new AccountDeleted(accountId));

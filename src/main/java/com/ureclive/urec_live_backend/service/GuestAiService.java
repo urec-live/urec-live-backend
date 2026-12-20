@@ -60,6 +60,17 @@ public class GuestAiService {
         return new Credential(token, new Usage(CHAT_LIMIT, MATT_SECONDS));
     }
 
+    /**
+     * The stored hash of a valid guest credential, for a guest's report of an AI answer
+     * (AiContentReportService). 401 if the token is malformed or unknown; 503 while previews are off.
+     */
+    public String requireGuest(String token) {
+        String credential = requireCredential(token);
+        Boolean known = tx.execute(ignored -> entities.find(GuestAiPreview.class, credential) != null);
+        if (!Boolean.TRUE.equals(known)) throw invalidToken();
+        return credential;
+    }
+
     public Usage usage(String token) {
         String credential = requireCredential(token);
         return tx.execute(ignored -> usage(get(credential)));
