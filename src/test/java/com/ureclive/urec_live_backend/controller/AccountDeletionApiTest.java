@@ -40,7 +40,8 @@ class AccountDeletionApiTest extends ApiIntegrationTestSupport {
             "chat_message_reactions where username = :name",
             "chat_message_reports where reporter_username = :name",
             "chat_blocks where blocker_username = :name or blocked_username = :name",
-            "chat_media where uploader_username = :name");
+            "chat_media where uploader_username = :name",
+            "activity_log where username = :name");
     @Autowired private JdbcTemplate jdbc;
     @Autowired private NamedParameterJdbcTemplate named;
     @Autowired private ChatMediaRepository media;
@@ -78,13 +79,19 @@ class AccountDeletionApiTest extends ApiIntegrationTestSupport {
         jdbc.update("insert into chat_blocks (blocker_username, blocked_username) values (?, ?), (?, ?)", a, b, b, a);
         assertThat(rows(idA, a)).allSatisfy((table, count) -> assertThat(count).as(table).isPositive());
 
+        String staff = prefix + "-staff";
         var request = byAdmin
-                ? delete("/api/admin/users/" + idA).header("Authorization", bearer(tokenFor(prefix + "-staff", "ADMIN")))
+                ? delete("/api/admin/users/" + idA).header("Authorization", bearer(tokenFor(staff, "ADMIN")))
                 : delete(ENDPOINT).header("Authorization", bearer(tokenA)).contentType(MediaType.APPLICATION_JSON).content(CONFIRM);
         mvc.perform(request).andExpect(status().isNoContent());
 
         assertThat(rows(idA, a)).allSatisfy((table, count) -> assertThat(count).as(table).isZero());
         assertThat(rows(idB, b)).isEqualTo(rowsOfB);
+        if (byAdmin) {
+            // The staff delete is still logged, under the staff member's name.
+            assertThat(jdbc.queryForObject("select count(*) from activity_log where event_type = 'ADMIN_DELETE_USER' and username = ?",
+                    Integer.class, staff)).isEqualTo(1);
+        }
         cleanup.purge();
         assertThat(storage.read("chat-media/" + a + ".jpg")).isEmpty();
         assertThat(storage.read("chat-media/" + b + "-to-a.jpg")).isEmpty();
@@ -94,7 +101,7 @@ class AccountDeletionApiTest extends ApiIntegrationTestSupport {
                 .andExpect(status().isUnauthorized());
     }
 
-    /** Workouts, a plan, measurements, a badge, a help request, an issue report, a photo and a chat message with a reaction; returns the message's id. */
+    /** Workouts, a plan, measurements, a badge, a help request, an issue report, an activity entry, a photo and a chat message with a reaction; returns the message's id. */
     private long seedOwnData(long id, String name, long machine) {
         long session = insert("insert into workout_sessions (user_id, muscle_group, started_at) values (?, 'Chest', current_timestamp)", id);
         jdbc.update("insert into workout_sets (session_id, set_number, reps, weight_lbs) values (?, 1, 10, 135)", session);
@@ -106,6 +113,7 @@ class AccountDeletionApiTest extends ApiIntegrationTestSupport {
         jdbc.update("insert into user_badges (user_id, badge_type, awarded_at) values (?, 'FIRST_WORKOUT', current_timestamp)", id);
         jdbc.update("insert into help_requests (member_id, equipment_id, status, created_at, updated_at) values (?, ?, 'REQUEST_RECEIVED', current_timestamp, current_timestamp)", id, machine);
         jdbc.update("insert into equipment_issue_reports (equipment_id, reporter_id, severity, description, status, reported_at, updated_at) values (?, ?, 'DAMAGED', 'Cable is frayed', 'REPORTED', current_timestamp, current_timestamp)", machine, id);
+        jdbc.update("insert into activity_log (event_type, username, description, timestamp) values ('CHECK_IN', ?, 'Checked in', current_timestamp)", name);
         long message = insert("insert into community_messages (sender_username, content, sent_at) values (?, 'hello', current_timestamp)", name);
         jdbc.update("insert into chat_message_reactions (channel, message_id, username, emoji, created_at) values ('COMMUNITY', ?, ?, '👍', current_timestamp)", message, name);
         media.saveAndFlush(new ChatMedia(name, "chat-media/" + name + ".jpg", "image/jpeg", 1, 1, 1));

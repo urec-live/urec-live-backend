@@ -99,15 +99,17 @@ public class AdminUserService {
     /**
      * Permanently deletes the user and all their data, the same way as deleting from the app
      * (used for deletion requests sent by email). Their open sessions are signed out.
+     * The activity log records which staff member did it, not who was deleted: their
+     * username would be a personal identifier kept after deletion.
      */
     @Transactional
-    public void deleteUser(Long userId) {
+    public void deleteUser(Long userId, String staffUsername) {
         User user = userRepository.findById(userId)
             .orElseThrow(() -> new RuntimeException("User not found"));
 
         String username = user.getUsername();
         accountDeletionService.delete(username, userId);
-        activityLogService.log("ADMIN_DELETE_USER", username, "User permanently deleted", null);
+        activityLogService.log("ADMIN_DELETE_USER", staffUsername, "Permanently deleted a member account", null);
     }
 
     private UserResponse toResponse(User user) {
