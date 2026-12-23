@@ -58,6 +58,18 @@ public class User {
     @Column(unique = true)
     private String googleSubject;
 
+    @Column(unique = true)
+    private String appleSubject;
+
+    @com.fasterxml.jackson.annotation.JsonIgnore
+    @Column(length = 4096)
+    private String appleRefreshToken;
+
+    public String getAppleSubject() { return appleSubject; }
+    public void setAppleSubject(String value) { appleSubject = value; }
+    public String getAppleRefreshToken() { return appleRefreshToken; }
+    public void setAppleRefreshToken(String value) { appleRefreshToken = value; }
+
     @ManyToMany(
             fetch = jakarta.persistence.FetchType.EAGER,
             cascade = {CascadeType.PERSIST, CascadeType.MERGE})

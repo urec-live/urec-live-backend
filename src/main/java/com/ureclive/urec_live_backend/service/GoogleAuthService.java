@@ -54,6 +54,10 @@ public class GoogleAuthService {
         boolean created = existing.isEmpty();
         User user = existing.orElseGet(() -> createUser(profile));
 
+        if (!Boolean.TRUE.equals(user.getEnabled())) {
+            throw new GoogleSignInException(GoogleSignInException.Reason.REJECTED, "This account is disabled.");
+        }
+
         if (!user.getEmail().equalsIgnoreCase(profile.email())) {
             throw new GoogleSignInException(GoogleSignInException.Reason.ACCOUNT_CONFLICT,
                     "This Google account does not match the linked UREC Live account.");
