@@ -1,13 +1,11 @@
 package com.ureclive.urec_live_backend.rag;
 
-import com.ureclive.urec_live_backend.dto.MachineDTO;
 import com.ureclive.urec_live_backend.entity.Equipment;
 import com.ureclive.urec_live_backend.entity.Exercise;
 import com.ureclive.urec_live_backend.entity.Gym;
 import com.ureclive.urec_live_backend.repository.EquipmentRepository;
 import com.ureclive.urec_live_backend.repository.ExerciseRepository;
 import com.ureclive.urec_live_backend.repository.GymRepository;
-import com.ureclive.urec_live_backend.service.CvAvailabilityService;
 import com.ureclive.urec_live_backend.service.GymAccessService;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -19,7 +17,7 @@ import java.util.stream.Collectors;
 
 @Service
 public class GymChatEvidence {
-    record Evidence(String title, String checkedAt, String text) {}
+    public record Evidence(String title, String checkedAt, String text) {}
     private record Ranked<T>(T value, int score) {}
 
     private static final Pattern TRAINING = Pattern.compile(
@@ -36,28 +34,27 @@ public class GymChatEvidence {
     private final GymRepository gyms;
     private final EquipmentRepository equipment;
     private final ExerciseRepository exercises;
-    private final CvAvailabilityService availability;
 
     public GymChatEvidence(GymAccessService access, GymRepository gyms, EquipmentRepository equipment,
-                           ExerciseRepository exercises, CvAvailabilityService availability) {
+                           ExerciseRepository exercises) {
         this.access = access;
         this.gyms = gyms;
         this.equipment = equipment;
         this.exercises = exercises;
-        this.availability = availability;
     }
 
     @Transactional(readOnly = true)
     public List<Evidence> find(String query) {
-        return find(query, access.user().getConnectedGymId());
+        var user = access.user();
+        return find(query, user.getConnectedGymId(), user.getId());
     }
 
     @Transactional(readOnly = true)
     public List<Evidence> findPublic(String query) {
-        return find(query, null);
+        return find(query, null, null);
     }
 
-    private List<Evidence> find(String query, Long gymId) {
+    private List<Evidence> find(String query, Long gymId, Long ownerId) {
         var gym = gymId == null ? Optional.<Gym>empty() : gyms.findById(gymId).filter(Gym::isActive);
 
         String question = query.toLowerCase(Locale.ROOT);
@@ -68,7 +65,9 @@ public class GymChatEvidence {
         if (terms.contains("pull")) terms.addAll(Set.of("back", "bicep"));
         if (terms.contains("push")) terms.addAll(Set.of("chest", "tricep", "shoulder"));
 
-        var catalog = exercises.findAllByOwnerIdIsNullAndArchivedFalseOrderByNameAsc().stream()
+        var visibleExercises = new ArrayList<>(exercises.findAllByOwnerIdIsNullAndArchivedFalseOrderByNameAsc());
+        if (ownerId != null) visibleExercises.addAll(exercises.findByArchivedFalseAndOwnerId(ownerId));
+        var catalog = visibleExercises.stream()
                 .map(exercise -> new Ranked<>(exercise, exerciseScore(exercise, terms)))
                 .toList();
         var machines = gym.stream().flatMap(value -> equipment.findAllByDeletedFalseAndGymId(value.getId()).stream())
@@ -85,7 +84,7 @@ public class GymChatEvidence {
             var ranked = select(catalog, 18);
             if (!ranked.isEmpty()) {
                 result.add(new Evidence("Exercise catalog", checkedAt,
-                        "Selected public catalog entries; this is a sample, not an exhaustive list.\n"
+                        "Selected visible catalog entries; this is a sample, not an exhaustive list.\n"
                         + ranked.stream().map(GymChatEvidence::exerciseLine).collect(Collectors.joining("\n"))));
             }
         }
@@ -134,7 +133,7 @@ public class GymChatEvidence {
     }
 
     private static String exerciseLine(Exercise exercise) {
-        return "- %s | %s | %s | %s | %s".formatted(exercise.getName(), exercise.getMuscleGroup(),
+        return "- id=%s | %s | %s | %s | %s | %s".formatted(exercise.getId(), exercise.getName(), exercise.getMuscleGroup(),
                 exercise.getEquipmentType(), exercise.getTrainingType(),
                 excerpt(exercise.getInstructions()));
     }
@@ -145,14 +144,9 @@ public class GymChatEvidence {
     }
 
     private String machineLine(Equipment machine) {
-        var dto = new MachineDTO();
-        dto.setId(machine.getId());
-        dto.setCode(machine.getCode());
-        dto.setName(machine.getName());
-        dto.setStatus(machine.getStatus());
         String linked = machine.getExercises().stream().filter(GymChatEvidence::publicExercise)
                 .map(Exercise::getName).sorted().limit(12).collect(Collectors.joining(", "));
-        return "- %s | %s%s%s".formatted(machine.getName(), availability.applySecondaryStatus(dto).getStatus(),
+        return "- id=%s | %s | %s%s%s".formatted(machine.getId(), machine.getName(), "inventory only; no live availability",
                 machine.getFloorLabel() == null ? "" : " | " + machine.getFloorLabel(),
                 linked.isEmpty() ? "" : " | linked exercises: " + linked);
     }
