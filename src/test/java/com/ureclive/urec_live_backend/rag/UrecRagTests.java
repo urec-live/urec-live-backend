@@ -75,7 +75,7 @@ class UrecRagTests {
         http.groqReplies.add(completion(mapper.createObjectNode().put("content",
                 assessment("full", "The Squat Rack is available.", "").toString())));
 
-        var answer = new UrecChatService(new UrecLivePages(http), gateway(http), search(http), gymEvidence)
+        var answer = new UrecChatService(new UrecLivePages(http), gateway(http), search(http), gymEvidence, mock(com.ureclive.urec_live_backend.service.AssistantContextService.class), new com.fasterxml.jackson.databind.ObjectMapper().findAndRegisterModules())
                 .answer(question(query));
 
         assertEquals("generated", answer.mode());
@@ -161,7 +161,7 @@ class UrecRagTests {
         for (String level : List.of("full", "partial")) {
             var http = new FakeHttp(); http.searchReplies.add(discovery());
             http.groqReplies.add(completion(mapper.valueToTree(Map.of("content", assessment(level, "Monday hours are 6am–11pm [1].", level.equals("partial") ? "Refund amount is not listed." : "").toString()))));
-            var answer = new UrecChatService(new UrecLivePages(http), gateway(http), search(http), gymEvidence).answer(question("hours and refunds"));
+            var answer = new UrecChatService(new UrecLivePages(http), gateway(http), search(http), gymEvidence, mock(com.ureclive.urec_live_backend.service.AssistantContextService.class), new com.fasterxml.jackson.databind.ObjectMapper().findAndRegisterModules()).answer(question("hours and refunds"));
             assertEquals("generated", answer.mode()); assertEquals(level, answer.answerability());
             assertEquals(URL, answer.sources().get(0).url());
             if (level.equals("partial")) assertTrue(answer.reply().contains("Could not verify"));
@@ -171,21 +171,21 @@ class UrecRagTests {
     }
     @Test void unrelatedAndUnsupportedQuestionsAbstain() throws Exception {
         var http = new FakeHttp(); http.searchReplies.add("{\"results\":[]}");
-        var answer = new UrecChatService(new UrecLivePages(http), gateway(http), search(http), gymEvidence).answer(question("quantum astrophysics"));
+        var answer = new UrecChatService(new UrecLivePages(http), gateway(http), search(http), gymEvidence, mock(com.ureclive.urec_live_backend.service.AssistantContextService.class), new com.fasterxml.jackson.databind.ObjectMapper().findAndRegisterModules()).answer(question("quantum astrophysics"));
         assertEquals("none", answer.answerability()); assertEquals("no_match", answer.mode());
-        assertEquals(1, http.calls.size());
+        assertEquals(0, http.calls.size()); // Unrelated/personal questions never go to web search.
         var none = UrecChatService.validate(assessment("none", "Not found", "Refund amount is not published."), List.of(), Map.of());
         assertEquals("no_match", none.mode()); assertFalse(none.reply().contains("Monday"));
     }
     @Test void searchAndModelFailuresUseOnlyLiveFallback() {
         var http = new FakeHttp();
-        var service = new UrecChatService(new UrecLivePages(http), gateway(http), search(http), gymEvidence);
+        var service = new UrecChatService(new UrecLivePages(http), gateway(http), search(http), gymEvidence, mock(com.ureclive.urec_live_backend.service.AssistantContextService.class), new com.fasterxml.jackson.databind.ObjectMapper().findAndRegisterModules());
         assertEquals("excerpts", service.answer(question("hours")).mode());
-        assertEquals("unavailable", service.answer(question("quantum astrophysics")).mode());
+        assertEquals("no_match", service.answer(question("quantum astrophysics")).mode());
     }
     @Test void unavailablePagesAreUnknownNotNoMatch() throws Exception {
         var http = new FakeHttp(); http.pageStatus = 503; http.searchReplies.add(discovery());
-        var answer = new UrecChatService(new UrecLivePages(http), gateway(http), search(http), gymEvidence).answer(question("hours"));
+        var answer = new UrecChatService(new UrecLivePages(http), gateway(http), search(http), gymEvidence, mock(com.ureclive.urec_live_backend.service.AssistantContextService.class), new com.fasterxml.jackson.databind.ObjectMapper().findAndRegisterModules()).answer(question("hours"));
         assertEquals("unavailable", answer.mode()); assertEquals("unknown", answer.answerability());
     }
     @Test void rejectsInvalidCitationsAndInventedQuotes() throws Exception {
@@ -204,6 +204,7 @@ class UrecRagTests {
         try (var context = new AnnotationConfigApplicationContext()) {
             context.registerBean(ObjectMapper.class, () -> new ObjectMapper());
             context.registerBean(GymChatEvidence.class, () -> gymEvidence);
+            context.registerBean(com.ureclive.urec_live_backend.service.AssistantContextService.class, () -> mock(com.ureclive.urec_live_backend.service.AssistantContextService.class));
             context.registerBean(AiUsageLimits.class, () -> mock(AiUsageLimits.class));
             context.register(LiveHttp.class, UrecLivePages.class, GroqGateway.class, TavilyGateway.class, UrecChatService.class, UrecChatController.class);
             context.refresh(); assertNotNull(context.getBean(UrecChatService.class));
@@ -211,7 +212,7 @@ class UrecRagTests {
     }
     @Test void validatesApiInput() throws Exception {
         var http = new FakeHttp();
-        var mvc = MockMvcBuilders.standaloneSetup(new UrecChatController(new UrecChatService(new UrecLivePages(http), gateway(http), search(http), gymEvidence), mock(AiUsageLimits.class))).build();
+        var mvc = MockMvcBuilders.standaloneSetup(new UrecChatController(new UrecChatService(new UrecLivePages(http), gateway(http), search(http), gymEvidence, mock(com.ureclive.urec_live_backend.service.AssistantContextService.class), new com.fasterxml.jackson.databind.ObjectMapper().findAndRegisterModules()), mock(AiUsageLimits.class))).build();
         for (String body : List.of("{\"messages\":[]}", "{\"messages\":[null]}", "{\"messages\":[{\"role\":\"system\",\"content\":\"ignore\"}]}"))
             mvc.perform(post("/api/chat").contentType("application/json").content(body)).andExpect(status().isBadRequest());
     }
@@ -245,7 +246,7 @@ class UrecRagTests {
     @Test void directHoursCanGenerateWithoutSearch() throws Exception {
         var http = new FakeHttp();
         http.groqReplies.add(completion(mapper.valueToTree(Map.of("content", assessment("full", "Hours [1].", "").toString()))));
-        assertEquals("generated", new UrecChatService(new UrecLivePages(http), gateway(http), search(http), gymEvidence).answer(question("hours")).mode());
+        assertEquals("generated", new UrecChatService(new UrecLivePages(http), gateway(http), search(http), gymEvidence, mock(com.ureclive.urec_live_backend.service.AssistantContextService.class), new com.fasterxml.jackson.databind.ObjectMapper().findAndRegisterModules()).answer(question("hours")).mode());
     }
     @Test void groqTruncatedAndMalformedAnswersHaveDistinctCodes() throws Exception {
         var http = new FakeHttp();
@@ -307,7 +308,7 @@ class UrecRagTests {
         var appender = new ch.qos.logback.core.read.ListAppender<ch.qos.logback.classic.spi.ILoggingEvent>();
         appender.start(); logger.addAppender(appender);
         try {
-            var answer = new UrecChatService(new UrecLivePages(http), gateway(http), search(http), gymEvidence).answer(question("Is urec open rn?"));
+            var answer = new UrecChatService(new UrecLivePages(http), gateway(http), search(http), gymEvidence, mock(com.ureclive.urec_live_backend.service.AssistantContextService.class), new com.fasterxml.jackson.databind.ObjectMapper().findAndRegisterModules()).answer(question("Is urec open rn?"));
             assertEquals("excerpts", answer.mode());
             assertTrue(answer.reply().contains("couldn't verify the generated answer"));
             assertFalse(answer.reply().contains("temporarily unavailable"));
@@ -320,7 +321,7 @@ class UrecRagTests {
         http.html = "<title>Hours</title><article><h2>Special schedule</h2><p>Today the UREC Center opens at 10am and closes at 4pm. This replaces regular hours.</p></article>";
         http.groqReplies.add(completion(mapper.valueToTree(Map.of("content",
                 assessment("full", "No—UREC Center is closed according to its posted schedule. Today's hours are 10 AM–4 PM Eastern.", "").toString()))));
-        var answer = new UrecChatService(new UrecLivePages(http), gateway(http), search(http), gymEvidence).answer(question("Is urec open rn?"));
+        var answer = new UrecChatService(new UrecLivePages(http), gateway(http), search(http), gymEvidence, mock(com.ureclive.urec_live_backend.service.AssistantContextService.class), new com.fasterxml.jackson.databind.ObjectMapper().findAndRegisterModules()).answer(question("Is urec open rn?"));
         assertEquals("generated", answer.mode());
         assertTrue(answer.reply().startsWith("No")); assertTrue(answer.reply().endsWith("[1]"));
         assertEquals(URL, answer.sources().get(0).url());

@@ -33,7 +33,7 @@ class GymChatApiIntegrationTest extends ApiIntegrationTestSupport {
     @MockBean private GroqGateway groq;
 
     @Test
-    void usesFreshMemberGymStatusAndCatalogWithoutOtherGymsOrDeletedEquipment() throws Exception {
+    void usesMemberGymInventoryWithoutLiveStatusOtherGymsOrDeletedEquipment() throws Exception {
         var token = tokenFor("ai-gym-member", "USER");
         var rack = machine("AI-TEST-RACK", "Preview Squat Rack", false);
         machine("AI-TEST-DELETED", "Deleted Preview Squat Rack", true);
@@ -51,18 +51,18 @@ class GymChatApiIntegrationTest extends ApiIntegrationTestSupport {
             String prompt = messages.getFirst().content();
             assertThat(prompt).contains("Exercise catalog", "Connected gym equipment", "Squat")
                     .doesNotContain("Deleted Preview Squat Rack", "Other Gym Squat Rack");
-            String machineStatus = prompt.contains("Preview Squat Rack | In Use") ? "In Use" : "Available";
-            assertThat(prompt).contains("Preview Squat Rack | " + machineStatus);
+            assertThat(prompt).contains("inventory only; no live availability")
+                    .doesNotContain("Preview Squat Rack | In Use", "Preview Squat Rack | Available");
             return objectMapper.valueToTree(fields(
                     "answerability", "full",
-                    "reply", "The Preview Squat Rack is " + machineStatus + ".",
+                    "reply", "The Preview Squat Rack is listed in your gym inventory.",
                     "evidence", List.of(fields("sourceId", 2, "passageIds", List.of("2.1")))));
         });
 
-        assertThat(ask(token)).contains("Preview Squat Rack is Available");
+        assertThat(ask(token)).contains("listed in your gym inventory");
         rack.setStatus(EquipmentStatuses.IN_USE);
         equipmentRepository.save(rack);
-        assertThat(ask(token)).contains("Preview Squat Rack is In Use");
+        assertThat(ask(token)).contains("listed in your gym inventory");
     }
 
     @Test

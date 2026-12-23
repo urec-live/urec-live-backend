@@ -10,6 +10,8 @@ import java.util.Optional;
 
 @Repository
 public interface ExerciseRepository extends JpaRepository<Exercise, Long> {
+    List<Exercise> findByArchivedFalseAndOwnerId(Long ownerId);
+
     List<Exercise> findAllByOwnerIdIsNullAndArchivedFalseOrderByNameAsc();
 
     Optional<Exercise> findFirstByNameIgnoreCaseAndOwnerIdIsNull(String name);
