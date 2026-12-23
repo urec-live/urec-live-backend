@@ -1,0 +1,145 @@
+{
+  "id": "lat-pulldown",
+  "name": "Lat Pulldown",
+  "aliases": [
+    "Cable Lat Pulldown",
+    "Lat Pull-Down"
+  ],
+  "trainingType": "STRENGTH",
+  "loggingMode": "WEIGHT_REPS",
+  "muscleGroups": [
+    "Back"
+  ],
+  "muscles": {
+    "primary": [
+      "lat",
+      "teres"
+    ],
+    "secondary": [
+      "bi",
+      "brach",
+      "brad",
+      "trapL"
+    ],
+    "stabilizers": [
+      "wf"
+    ]
+  },
+  "equipment": [
+    {
+      "equipmentKey": "F2-06",
+      "evidence": [
+        "existing_library_compatible_setup",
+        "inventory"
+      ],
+      "inventoryTitles": [
+        "Lat Pulldown"
+      ],
+      "requires": [
+        "matching handle or bar"
+      ]
+    }
+  ],
+  "movementPattern": "Vertical pull",
+  "formCues": {
+    "setup": [
+      "For the straight-bar version, grip the bar just outside shoulder width with your palms over the bar and your thumbs wrapped around it.",
+      "Sit directly under the bar with your thighs secured under the pads.",
+      "Lift your chest and reach overhead until your arms are fully extended."
+    ],
+    "startingPosition": [
+      "Start upright with your arms fully extended and the bar above your upper chest.",
+      "Let your shoulder blades glide up and forward so your shoulders can rise naturally."
+    ],
+    "concentric": [
+      "Start by drawing your shoulder blades down and back, away from your ears.",
+      "Think about pulling the bar apart through the pinky side of your grip.",
+      "Lean back slightly and drive your elbows down and in, squeezing through your armpits.",
+      "Bring the bar toward the top of your chest, around the notch between your collarbones."
+    ],
+    "bottom": [
+      "Keep your chest up and your torso slightly tilted back.",
+      "Keep your elbows close to your sides and slightly forward.",
+      "Finish with your shoulder blades down and gently drawn together."
+    ],
+    "eccentric": [
+      "Resist the bar slowly on the way up and keep tension in your lats.",
+      "Keep your chest lifted as your elbows straighten, with your forearms roughly vertical.",
+      "Let your shoulder blades rise and spread as you return to upright and reach fully overhead.",
+      "Let the bar travel up and slightly forward until it is above your upper chest again."
+    ],
+    "avoid": [
+      "Pulling behind your head or driving your elbows behind your body.",
+      "Flaring your elbows or starting the pull by curling the bar with your biceps and forearms.",
+      "Staying rigidly upright through the pull or swinging into an exaggerated lean.",
+      "Rolling your shoulders forward at the bottom or pulling the bar below your upper chest."
+    ]
+  },
+  "tempo": {
+    "startingPosition": 1,
+    "concentric": 2,
+    "bottom": 3,
+    "eccentric": 4
+  },
+  "muscleDefinitions": {
+    "lat": {
+      "description": "These large muscles along the sides of the back pull the upper arms down and back during pull-ups and rows.",
+      "useCase": "Pulling your upper arms down during a lat pulldown.",
+      "group": "Back",
+      "muscle": "Latissimus dorsi",
+      "regionsOrHeads": []
+    },
+    "teres": {
+      "description": "This muscle near the lower edge of the shoulder blade helps pull the upper arm down and back and rotate it inward.",
+      "useCase": "Helping drive your elbows down toward your ribs during a pull-up.",
+      "group": "Back",
+      "muscle": "Teres major",
+      "regionsOrHeads": []
+    },
+    "bi": {
+      "description": "The biceps bend the elbow and turn the palm upward, as when you rotate a dumbbell during a curl.",
+      "useCase": "Curling a dumbbell and turning your palm toward your shoulder.",
+      "group": "Biceps",
+      "muscle": "Biceps brachii",
+      "regionsOrHeads": [
+        "long head",
+        "short head"
+      ]
+    },
+    "brach": {
+      "description": "This muscle lies beneath the biceps and bends the elbow regardless of which way the palm faces.",
+      "useCase": "Bending your elbow to lift a grocery bag with your palm facing your leg.",
+      "group": "Elbow flexors",
+      "muscle": "Brachialis",
+      "regionsOrHeads": []
+    },
+    "brad": {
+      "description": "This muscle on the thumb side of the forearm bends the elbow and works with the palm facing inward during hammer curls.",
+      "useCase": "Lifting a dumbbell with a thumbs-up grip during a hammer curl.",
+      "group": "Forearms",
+      "muscle": "Brachioradialis",
+      "regionsOrHeads": []
+    },
+    "trapL": {
+      "description": "The lower fibers help draw the shoulder blades down and rotate them upward as the arms reach overhead.",
+      "useCase": "Helping guide your shoulder blades as you lift your arms into a Y while lying face down.",
+      "group": "Back",
+      "muscle": "Trapezius",
+      "regionsOrHeads": [
+        "lower fibers"
+      ]
+    },
+    "wf": {
+      "description": "These muscles on the palm side of the forearm bend the wrist or fingers. The finger flexors help you grip a handle.",
+      "useCase": "Keeping your fingers closed around dumbbells during a farmer\u2019s carry.",
+      "group": "Forearms",
+      "muscle": "Wrist and finger flexors",
+      "regionsOrHeads": [
+        "flexor carpi radialis",
+        "flexor carpi ulnaris",
+        "flexor digitorum superficialis",
+        "flexor digitorum profundus"
+      ]
+    }
+  }
+}
