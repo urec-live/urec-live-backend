@@ -86,13 +86,21 @@ class FloorPlacementIntegrationTest extends ApiIntegrationTestSupport {
         var member = tokenFor("placement-member", "ROLE_USER");
         var f = floor("Placement level");
         var bike = machine("PLACEMENT-1", "Placement bike", false);
+        var unmapped = machine("PLACEMENT-UNMAPPED", "Unmapped equipment", false);
 
         save(admin, f, List.of(copy(bike, 1, 120, 80), copy(bike, 2, 200, 90)), 200);
         assertEquals(List.of(bike.getId() + "#1@120", bike.getId() + "#2@200"), saved(f));
         assertNull(equipmentRepository.findById(bike.getId()).orElseThrow().getFloorPlan(), "the machine row is the type");
 
         // The app's map: one marker per copy, neutral, pointing back at the machine
-        JsonNode copies = plan(read(member, get("/api/machines/floor-plans")), f.getId()).get("equipment");
+        JsonNode floorPlans = read(member, get("/api/machines/floor-plans"));
+        JsonNode unmappedItems = plan(floorPlans, 0L).get("equipment");
+        JsonNode unmappedItem = byField(unmappedItems, "code", "PLACEMENT-UNMAPPED");
+        assertEquals(unmapped.getId(), unmappedItem.get("id").asLong());
+        assertTrue(unmappedItem.get("floorX").isNull());
+        assertTrue(unmappedItem.get("floorY").isNull());
+        assertNull(byField(unmappedItems, "code", "PLACEMENT-1"));
+        JsonNode copies = plan(floorPlans, f.getId()).get("equipment");
         assertEquals(List.of("Placement bike #1", "Placement bike #2"), names(copies));
         JsonNode second = byField(copies, "name", "Placement bike #2");
         assertEquals(-(bike.getId() * 1000 + 2), second.get("id").asLong());
