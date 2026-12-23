@@ -15,13 +15,15 @@ import org.springframework.web.server.ResponseStatusException;
 public class AccountDeletionService {
     private final EntityManager entities;
     private final JdbcTemplate jdbc;
+    private final AppleTokenService appleTokens;
 
     private final ApplicationEventPublisher events;
 
-    public AccountDeletionService(EntityManager entities, JdbcTemplate jdbc, ApplicationEventPublisher events) {
+    public AccountDeletionService(EntityManager entities, JdbcTemplate jdbc, ApplicationEventPublisher events, AppleTokenService appleTokens) {
         this.entities = entities;
         this.jdbc = jdbc;
         this.events = events;
+        this.appleTokens = appleTokens;
     }
 
     @Transactional
@@ -30,6 +32,8 @@ public class AccountDeletionService {
         if (user == null || !user.getUsername().equals(username)) {
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED);
         }
+        // Revoke Apple authorization before deleting its only stored refresh token.
+        appleTokens.revoke(user.getAppleRefreshToken());
         // These records use scalar ownership columns and are outside the User entity graph.
         removeChat(username);
         jdbc.update("delete from chat_blocks where blocker_username = ? or blocked_username = ?", username, username);

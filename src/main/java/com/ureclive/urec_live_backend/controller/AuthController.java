@@ -1,6 +1,10 @@
 package com.ureclive.urec_live_backend.controller;
 
 import com.ureclive.urec_live_backend.dto.AuthResponse;
+import com.ureclive.urec_live_backend.dto.AppleAuthRequest;
+import com.ureclive.urec_live_backend.service.AppleAuthService;
+import com.ureclive.urec_live_backend.security.AppleSignInChallenges;
+import com.ureclive.urec_live_backend.security.AppleSignInException;
 import com.ureclive.urec_live_backend.dto.LoginRequest;
 import com.ureclive.urec_live_backend.dto.GoogleAuthRequest;
 import com.ureclive.urec_live_backend.dto.RefreshTokenRequest;
@@ -23,6 +27,26 @@ import java.util.Map;
 @RequestMapping("/api/auth")
 @CrossOrigin(origins = "*")
 public class AuthController {
+
+    @Autowired
+    private AppleAuthService appleAuthService;
+
+    @Autowired
+    private AppleSignInChallenges appleChallenges;
+
+    @PostMapping("/apple/challenge")
+    public Map<String, String> appleChallenge() {
+        return Map.of("nonce", appleChallenges.issue());
+    }
+
+    @PostMapping("/apple")
+    public ResponseEntity<?> appleLogin(@Valid @RequestBody AppleAuthRequest request) {
+        try {
+            return ResponseEntity.ok(appleAuthService.login(request));
+        } catch (AppleSignInException exception) {
+            return ResponseEntity.status(exception.getStatusCode()).body(Map.of("error", exception.getReason()));
+        }
+    }
 
     @Autowired
     private AuthService authService;
