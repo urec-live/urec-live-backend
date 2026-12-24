@@ -19,6 +19,10 @@ The member app targets native iOS and Android only. Do not design, implement, or
 
 ## Reproducible setup
 
+Docker PostgreSQL is the default for local development, database work, and native manual testing. In the backend repository run `bash scripts/run-local-dev.sh`; this builds the current backend and starts the persistent PostgreSQL service from `compose.dev.yaml`. Use `http://localhost:11080` for iOS Simulator and `http://10.0.2.2:11080` for Android Emulator. Keep `.env.dev` local. Do not silently fall back to H2 or a cloud database when Docker is unavailable. H2 is reserved for isolated automated tests or an explicitly requested disposable preview. Do not remove the PostgreSQL volume (`down -v`) during routine restarts.
+
+Import authored catalog metadata into this local database with `python3 scripts/import-local-catalog.py /path/to/urec-exercise-catalog.json` from the backend repo. The command targets only the Compose development database, preserves existing exercise IDs, and rolls back on duplicate canonical names or catalog ID collisions; ambiguous alias matches create a separate canonical exercise. The member app's bundled `assets/catalog/urec-exercise-catalog.json` is a suitable source. New catalog exercises are created with equipment type `OTHER` until explicitly classified; existing exercise fields are preserved.
+
 - Backend: use JDK 21 for BOTH Maven and the running application. Check `java -version` and `mvn -version`; a compiler release setting does not select the runtime. Maven is currently not pinned by a wrapper.
 - Frontends: use `npm ci` with the committed `package-lock.json` for normal setup. Use `npm install` only for an intentional dependency change and review its lockfile diff. Run local CLI commands through npm scripts or `npx`, not a global Angular/Expo installation.
 - Node/npm versions are not yet standardized across the two frontends. Select and validate versions for each repository together before adding version files; do not assume one version suits both.
@@ -68,9 +72,9 @@ Each developer runs their own backend with their own development database and en
 
 | Client | Backend running on the same host |
 | --- | --- |
-| iOS Simulator on macOS | `http://localhost:8080` |
-| Standard Android Studio Emulator on Windows | `http://10.0.2.2:8080` |
-| Browser on either host | `http://localhost:8080` |
+| iOS Simulator on macOS | `http://localhost:11080` |
+| Standard Android Studio Emulator on Windows | `http://10.0.2.2:11080` |
+| Browser on either host | `http://localhost:11080` |
 
 The mobile resolver uses an explicit origin first, then Expo host discovery, then the platform fallback shown above. Expo host discovery can therefore override the fallback; inspect `services/networkConfig.ts` when diagnosing connectivity. An explicit `EXPO_PUBLIC_BACKEND_ORIGIN` overrides them, so check local environment files when requests hit the wrong host. Use the origin without `/api` or `/ws`. Physical devices and a backend on the other developer's laptop require a reachable LAN/development URL instead; `localhost` always refers to the client's own environment. Keep such overrides local and verify both HTTP and WebSocket connectivity.
 
@@ -88,7 +92,7 @@ Run checks from the corresponding repository and include exact commands and outc
 
 | Repository | Checks | Start locally |
 | --- | --- | --- |
-| backend | `mvn clean verify` on JDK 21 | `mvn spring-boot:run` after loading local environment |
+| backend | `mvn clean verify` on JDK 21 | `bash scripts/run-local-dev.sh` |
 | app | `npm run lint`, `npx tsc --noEmit`, and affected native flows | macOS: `npm run ios`; Windows: `npm run android` |
 | admin | `npm run build` plus relevant existing tests | `npm start` |
 
@@ -130,8 +134,8 @@ At the end of an implementation task, restart each affected local service from t
 
 1. Clone the required repository and read its root guidance. Install Git and the runtime/toolchain listed above; inspect local version files and package metadata before selecting frontend Node/npm versions.
 2. Install locked dependencies. Configure local environment and any provider keys from checked-in templates/configuration documentation; never copy secrets into Git, logs, or responses. Native maps, Google sign-in, and media providers require their own configured credentials; mark unconfigured integrations pending.
-3. For backend, use your own development database and load environment variables before `mvn spring-boot:run`. For a disposable H2 preview on macOS/Linux, the tracked `bash scripts/run-local-standalone.sh` uses test dependencies/profile without loading `.env`; set `JAVA_HOME` to JDK 21. Its database is in memory and preview accounts/history disappear on restart. Do not assume personal preview scripts or existing accounts are part of a fresh clone. Windows can use the development database setup above; Bash scripts require a suitable Bash environment.
-4. Start the backend when exercising API flows. Configure the app origin locally in `.env.local` (`EXPO_PUBLIC_BACKEND_ORIGIN=http://localhost:8080` for iOS Simulator, `http://10.0.2.2:8080` for the standard Android Emulator); restart Metro after environment changes. Use a reachable LAN origin for physical devices. Never put secrets in `EXPO_PUBLIC_*` variables.
+3. For backend, start Docker Desktop and run `bash scripts/run-local-dev.sh` with your local `.env.dev`; this uses persistent Docker PostgreSQL. Only when explicitly requested, for a disposable H2 preview on macOS/Linux, the tracked `bash scripts/run-local-standalone.sh` uses test dependencies/profile without loading `.env`; set `JAVA_HOME` to JDK 21. Its database is in memory and preview accounts/history disappear on restart. Do not assume personal preview scripts or existing accounts are part of a fresh clone. Windows can use the development database setup above; Bash scripts require a suitable Bash environment.
+4. Start the backend when exercising API flows. Configure the app origin locally in `.env.local` (`EXPO_PUBLIC_BACKEND_ORIGIN=http://localhost:11080` for iOS Simulator, `http://10.0.2.2:11080` for the standard Android Emulator); restart Metro after environment changes. Use a reachable LAN origin for physical devices. Never put secrets in `EXPO_PUBLIC_*` variables.
 5. Admin reads `src/environments/environment.ts` in development and `environment.prod.ts` in production, selected by `angular.json`. Inspect both API and WebSocket origins; do not assume a cloud provider from old notes. Local admin needs a local development account with an accepted admin role; register/provision accounts against your development database and verify actual role checks rather than assuming seeded credentials.
 6. Run the relevant checks, confirm the local endpoint/page and affected flow, and record compatible companion revisions. A clean build is not proof of authentication, provider configuration, WebSocket connectivity, deployment, or real-gym effectiveness. If `PROJECT_COMPLETION_STATUS.md` exists in a separate workspace it is optional context, not a clone prerequisite or deployment evidence.
 
