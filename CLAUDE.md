@@ -99,6 +99,13 @@ Core tables include `users`, `roles`, `user_roles`, `equipment`, `exercise`, `eq
 
 `/api/plans` supports create, current-user listing, update, delete, today's plan, public-plan discovery, copying, and visibility changes. See `WorkoutPlanController` for the exact request contract.
 
+The app calls plans **splits**. A member keeps up to 10 (`WorkoutPlanService.MAX_SPLITS`) on its Workout Splits page, and one of them is current (`active`), which is what their week shows.
+- `GET /api/plans/splits?since=<epoch ms>` → `{limit, splits, switches}`: the splits oldest first, and each change of the current split since `since` (default 8 days, at most 31) as `{fromPlanId, toPlanId, at}`. The app shows days before a switch with the split that was current then. An empty `fromPlanId` means there was no split before; an empty `toPlanId` means the current split was deleted.
+- `POST /api/plans` makes the new split current, and the old current one stays in the list, switched off. With `?makeCurrent=false` (Finalize on the Workout Splits page) the current split stays, unless there is none. `POST /api/plans/{id}/activate` switches to one of the member's splits.
+- An 11th split (new, copied, or a guest import) is a 409 `{code: "SPLIT_LIMIT", limit, message}`; the guest import's other 409 (an active plan already exists) has no code. A new or copied split whose name another split has gets the first free number ("Push Pull Legs 2"); a rename through PUT keeps the name as typed.
+- Another member's plan, or one already deleted, is a 404 for PUT, DELETE and activate. Deleting the current split leaves the member with none (`GET /me` → 204) until they pick one.
+- Plans from before the page (the ones older apps switched off with every new plan) have `listed = false`: they aren't shown, counted or switchable, unless they're current. Switches live in `plan_switches` (plain ids, no relations, so a deleted split's switches stay). Shared databases need `migrations/20261224_workout_splits.sql`. Tests: `WorkoutSplitsIntegrationTest`.
+
 ### Equipment Issue Endpoints (Authenticated)
 
 Deliberately outside `/api/machines/**`, which is `permitAll`.

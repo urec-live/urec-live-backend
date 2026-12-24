@@ -5,10 +5,12 @@ import com.ureclive.urec_live_backend.dto.WorkoutPlanRequest;
 import com.ureclive.urec_live_backend.dto.WorkoutPlanResponse;
 import com.ureclive.urec_live_backend.entity.DayPlan;
 import com.ureclive.urec_live_backend.entity.DayPlanItem;
+import com.ureclive.urec_live_backend.entity.PlanSwitch;
 import com.ureclive.urec_live_backend.entity.User;
 import com.ureclive.urec_live_backend.entity.WorkoutPlan;
 import com.ureclive.urec_live_backend.entity.WorkoutPlan.PlanVisibility;
 import com.ureclive.urec_live_backend.entity.WorkoutSession;
+import com.ureclive.urec_live_backend.repository.PlanSwitchRepository;
 import com.ureclive.urec_live_backend.repository.UserRepository;
 import com.ureclive.urec_live_backend.repository.WorkoutPlanRepository;
 import com.ureclive.urec_live_backend.repository.WorkoutSessionRepository;
@@ -21,31 +23,64 @@ import java.util.UUID;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.DayOfWeek;
+import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.stream.Collectors;
 
+/**
+ * Weekly plans, which the app calls splits. A member keeps up to {@link #MAX_SPLITS} of them on the
+ * Workout Splits page; one is current (active), and that's the one their week shows.
+ */
 @Service
 public class WorkoutPlanService {
+
+    /** The most splits a member can keep. Every way of adding one counts: new, copied or imported. */
+    public static final int MAX_SPLITS = 10;
+    /** How far back the app can ask for switches. It only needs the current week. */
+    static final Duration MAX_SWITCH_HISTORY = Duration.ofDays(31);
+    /** The plan name's column length. */
+    private static final int MAX_NAME_LENGTH = 100;
+
+    /**
+     * An 11th split. The controller answers 409 with the code "SPLIT_LIMIT", so the app can tell it
+     * apart from the guest import's other 409 ("an active workout plan already exists").
+     */
+    public static class SplitLimitException extends RuntimeException {
+        public SplitLimitException() {
+            super("You have " + MAX_SPLITS + " splits. Delete one to add another.");
+        }
+    }
+
+    /** One change of the current split: plan ids (either can be empty, see PlanSwitch) and when. */
+    public record SplitSwitch(Long fromPlanId, Long toPlanId, Instant at) {}
+
+    /** What the Workout Splits page shows: the limit, the splits (oldest first) and recent switches. */
+    public record SplitList(int limit, List<WorkoutPlanResponse> splits, List<SplitSwitch> switches) {}
 
     private final WorkoutPlanRepository planRepository;
     private final WorkoutSessionRepository sessionRepository;
     private final UserRepository userRepository;
     private final ExerciseCatalogService catalog;
+    private final PlanSwitchRepository planSwitches;
 
     @Autowired
     public WorkoutPlanService(WorkoutPlanRepository planRepository,
                               WorkoutSessionRepository sessionRepository,
-                              UserRepository userRepository, ExerciseCatalogService catalog) {
+                              UserRepository userRepository, ExerciseCatalogService catalog,
+                              PlanSwitchRepository planSwitches) {
         this.planRepository = planRepository;
         this.sessionRepository = sessionRepository;
         this.userRepository = userRepository;
         this.catalog = catalog;
+        this.planSwitches = planSwitches;
     }
 
     @Transactional
@@ -63,21 +98,41 @@ public class WorkoutPlanService {
         plan.setVisibility(PlanVisibility.PRIVATE);
     }
 
+    /** Saves a new split and makes it current: what POST /api/plans does without makeCurrent=false. */
     @Transactional
     public WorkoutPlanResponse createPlan(WorkoutPlanRequest request, String username) {
+        return createPlan(request, username, true);
+    }
+
+    /**
+     * Saves a new split. With {@code makeCurrent} it also becomes the current split, and the old
+     * current one stays in the list, switched off (older apps expect this). Without it (Finalize on
+     * the Workout Splits page) the current split stays, unless there's none: then the new one becomes
+     * current anyway. A name another split already has gets a number ("Push Pull Legs 2"), and an
+     * 11th split is refused.
+     */
+    @Transactional
+    public WorkoutPlanResponse createPlan(WorkoutPlanRequest request, String username, boolean makeCurrent) {
+        // Locked, so two phones adding splits at once can't both get under the limit
         User user = userRepository.lockByUsername(username)
                 .orElseThrow(() -> new RuntimeException("User not found: " + username));
+        List<WorkoutPlan> splits = planRepository.findSplits(user);
+        checkRoom(splits);
+        WorkoutPlan current = planRepository.findByUserAndActiveTrue(user).orElse(null);
+        boolean becomesCurrent = makeCurrent || current == null;
 
-        // Deactivate any existing active plan
-        planRepository.findByUserAndActiveTrue(user).ifPresent(existing -> {
-            existing.setActive(false);
-            planRepository.save(existing);
-        });
+        // The old current split is switched off but stays in the list
+        if (becomesCurrent && current != null) {
+            current.setActive(false);
+            current.setListed(true);
+            planRepository.save(current);
+        }
 
         WorkoutPlan plan = new WorkoutPlan();
         plan.setUser(user);
-        plan.setName(request.getName());
-        plan.setActive(true);
+        plan.setName(uniqueName(splits, request.getName()));
+        plan.setActive(becomesCurrent);
+        plan.setListed(true);
 
         if (request.getDays() != null) {
             for (WorkoutPlanRequest.DayPlanDto dayDto : request.getDays()) {
@@ -117,6 +172,54 @@ public class WorkoutPlanService {
         }
 
         WorkoutPlan saved = planRepository.save(plan);
+        if (becomesCurrent) recordSwitch(user, current == null ? null : current.getId(), saved.getId());
+        return WorkoutPlanResponse.from(saved);
+    }
+
+    /**
+     * The Workout Splits page: the member's splits, oldest first, and the switches since
+     * {@code since} (the app asks from the start of its week, and at most 31 days back), so the
+     * week can show earlier days with the split that was current then.
+     */
+    @Transactional(readOnly = true)
+    public SplitList getSplits(String username, Instant since) {
+        User user = userRepository.findByUsername(username)
+                .orElseThrow(() -> new RuntimeException("User not found: " + username));
+        Instant now = Instant.now();
+        Instant earliest = now.minus(MAX_SWITCH_HISTORY);
+        Instant from = since == null ? now.minus(Duration.ofDays(8)) : since.isBefore(earliest) ? earliest : since;
+        List<SplitSwitch> switches = planSwitches
+                .findByUserIdAndSwitchedAtGreaterThanEqualOrderBySwitchedAtAscIdAsc(user.getId(), from).stream()
+                .map(change -> new SplitSwitch(change.getFromPlanId(), change.getToPlanId(), change.getSwitchedAt()))
+                .toList();
+        List<WorkoutPlanResponse> splits = planRepository.findSplits(user).stream()
+                .map(WorkoutPlanResponse::from)
+                .toList();
+        return new SplitList(MAX_SPLITS, splits, switches);
+    }
+
+    /**
+     * Makes one of the member's splits the current one (tapping it on the Workout Splits page). The
+     * old current split is switched off and stays in the list. Workouts already started keep their
+     * own exercises; the app shows days before the switch with the old split.
+     */
+    @Transactional
+    public WorkoutPlanResponse activatePlan(Long planId, String username) {
+        User user = userRepository.lockByUsername(username)
+                .orElseThrow(() -> new RuntimeException("User not found: " + username));
+        WorkoutPlan plan = ownPlan(planId, user);
+        if (Boolean.TRUE.equals(plan.getActive())) return WorkoutPlanResponse.from(plan);
+        // Plans from before the Workout Splits page stay hidden, so they can't be switched to either
+        if (!Boolean.TRUE.equals(plan.getListed())) throw planNotFound();
+        WorkoutPlan current = planRepository.findByUserAndActiveTrue(user).orElse(null);
+        if (current != null) {
+            current.setActive(false);
+            current.setListed(true);
+            planRepository.save(current);
+        }
+        plan.setActive(true);
+        WorkoutPlan saved = planRepository.save(plan);
+        recordSwitch(user, current == null ? null : current.getId(), saved.getId());
         return WorkoutPlanResponse.from(saved);
     }
 
@@ -135,13 +238,10 @@ public class WorkoutPlanService {
         User user = userRepository.findByUsername(username)
                 .orElseThrow(() -> new RuntimeException("User not found: " + username));
 
-        WorkoutPlan plan = planRepository.findById(planId)
-                .orElseThrow(() -> new RuntimeException("Plan not found: " + planId));
+        // 404 when it's gone, for example deleted on another phone
+        WorkoutPlan plan = ownPlan(planId, user);
 
-        if (!plan.getUser().getId().equals(user.getId())) {
-            throw new RuntimeException("Not authorized to update this plan");
-        }
-
+        // A rename keeps the name as typed; only new splits get a number when the name is taken
         plan.setName(request.getName());
 
         // Clear and flush first so orphan deletes execute before new inserts,
@@ -190,19 +290,20 @@ public class WorkoutPlanService {
         return WorkoutPlanResponse.from(saved);
     }
 
+    /**
+     * Deletes one of the member's plans with its days and exercises. Deleting the current split
+     * leaves none until the member picks one, and that's recorded as a switch to nothing. Workouts
+     * already started or logged keep their own copies. A plan that's already gone (deleted on another
+     * phone) is a 404, which the app counts as done.
+     */
     @Transactional
     public void deletePlan(Long planId, String username) {
-        User user = userRepository.findByUsername(username)
+        User user = userRepository.lockByUsername(username)
                 .orElseThrow(() -> new RuntimeException("User not found: " + username));
-
-        WorkoutPlan plan = planRepository.findById(planId)
-                .orElseThrow(() -> new RuntimeException("Plan not found: " + planId));
-
-        if (!plan.getUser().getId().equals(user.getId())) {
-            throw new RuntimeException("Not authorized to delete this plan");
-        }
-
+        WorkoutPlan plan = ownPlan(planId, user);
+        boolean wasCurrent = Boolean.TRUE.equals(plan.getActive());
         planRepository.delete(plan);
+        if (wasCurrent) recordSwitch(user, planId, null);
     }
 
     public List<WorkoutPlanResponse> getPublicPlans(String ownerUsername) {
@@ -212,9 +313,10 @@ public class WorkoutPlanService {
                 .stream().map(WorkoutPlanResponse::from).toList();
     }
 
+    /** Copies a public plan (or one of the member's own) into their splits, switched off. */
     @Transactional
     public WorkoutPlanResponse copyPlan(Long planId, String username) {
-        User user = userRepository.findByUsername(username)
+        User user = userRepository.lockByUsername(username)
                 .orElseThrow(() -> new RuntimeException("User not found: " + username));
         WorkoutPlan source = planRepository.findById(planId)
                 .orElseThrow(() -> new RuntimeException("Plan not found: " + planId));
@@ -222,11 +324,14 @@ public class WorkoutPlanService {
                 && !source.getUser().getId().equals(user.getId())) {
             throw new RuntimeException("Plan is not public");
         }
+        List<WorkoutPlan> splits = planRepository.findSplits(user);
+        checkRoom(splits);
 
         WorkoutPlan copy = new WorkoutPlan();
         copy.setUser(user);
-        copy.setName(source.getName() + " (copy)");
+        copy.setName(uniqueName(splits, withSuffix(source.getName(), " (copy)")));
         copy.setActive(false);
+        copy.setListed(true);
         copy.setVisibility(PlanVisibility.PRIVATE);
 
         for (DayPlan srcDay : source.getDayPlans()) {
@@ -339,5 +444,55 @@ public class WorkoutPlanService {
 
         response.setItems(items);
         return response;
+    }
+
+    /** One of this member's plans, or a 404: someone else's plan answers the same as a missing one. */
+    private WorkoutPlan ownPlan(Long planId, User user) {
+        return planRepository.findById(planId)
+                .filter(plan -> plan.getUser().getId().equals(user.getId()))
+                .orElseThrow(WorkoutPlanService::planNotFound);
+    }
+
+    private static ResponseStatusException planNotFound() {
+        return new ResponseStatusException(HttpStatus.NOT_FOUND, "Plan not found");
+    }
+
+    /** Refuses an 11th split. Call it with the member locked, so the count can't change meanwhile. */
+    private static void checkRoom(List<WorkoutPlan> splits) {
+        if (splits.size() >= MAX_SPLITS) throw new SplitLimitException();
+    }
+
+    /**
+     * The name as typed, or with the first free number after it when another split has it already
+     * (ignoring case and spaces at the ends): "Push Pull Legs 2", then " 3". The name is shortened
+     * when the number wouldn't fit in 100 characters.
+     */
+    static String uniqueName(List<WorkoutPlan> splits, String requested) {
+        String name = withSuffix(requested, "");
+        Set<String> taken = splits.stream()
+                .map(plan -> nameKey(plan.getName()))
+                .collect(Collectors.toSet());
+        if (!taken.contains(nameKey(name))) return name;
+        for (int number = 2; ; number++) {
+            String candidate = withSuffix(name, " " + number);
+            if (!taken.contains(nameKey(candidate))) return candidate;
+        }
+    }
+
+    /** The name (trimmed) and the suffix, with the name shortened so both fit in 100 characters. */
+    private static String withSuffix(String name, String suffix) {
+        String stem = name == null ? "" : name.trim();
+        int room = MAX_NAME_LENGTH - suffix.length();
+        if (stem.length() > room) stem = stem.substring(0, room).trim();
+        return stem + suffix;
+    }
+
+    private static String nameKey(String name) {
+        return name == null ? "" : name.trim().toLowerCase(Locale.ROOT);
+    }
+
+    /** Remembers that the current split changed, so the app can show earlier days with the old one. */
+    private void recordSwitch(User user, Long fromPlanId, Long toPlanId) {
+        planSwitches.save(new PlanSwitch(user.getId(), fromPlanId, toPlanId, Instant.now()));
     }
 }

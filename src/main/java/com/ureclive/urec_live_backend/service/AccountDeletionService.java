@@ -35,6 +35,7 @@ public class AccountDeletionService {
         jdbc.update("delete from chat_blocks where blocker_username = ? or blocked_username = ?", username, username);
         jdbc.update("delete from workout_sets where session_id in (select id from workout_sessions where user_id = ?)", accountId);
         jdbc.update("delete from workout_sessions where user_id = ?", accountId);
+        jdbc.update("delete from workout_day_sessions where user_id = ?", accountId);
         jdbc.update("""
                 delete from day_plan_items where day_plan_id in (
                     select d.id from day_plans d join workout_plans p on d.plan_id = p.id where p.user_id = ?
@@ -42,6 +43,7 @@ public class AccountDeletionService {
                 """, accountId);
         jdbc.update("delete from day_plans where plan_id in (select id from workout_plans where user_id = ?)", accountId);
         jdbc.update("delete from workout_plans where user_id = ?", accountId);
+        jdbc.update("delete from plan_switches where user_id = ?", accountId);
         jdbc.update("delete from exercise_notes where user_id = ?", accountId);
         jdbc.update("delete from user_badges where user_id = ?", accountId);
         jdbc.update("delete from user_league_scores where user_id = ?", accountId);

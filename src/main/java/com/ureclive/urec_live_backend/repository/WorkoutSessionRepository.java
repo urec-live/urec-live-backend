@@ -22,6 +22,10 @@ public interface WorkoutSessionRepository extends JpaRepository<WorkoutSession, 
     java.util.Optional<WorkoutSession> findByUserAndClientSessionId(
             User user, String clientSessionId);
 
+    // A day's workout saves one History row per exercise, as "{day session id}-{exercise}".
+    // Resetting the day finds them by that prefix (StartingWith escapes % and _ in it).
+    List<WorkoutSession> findByUserAndClientSessionIdStartingWith(User user, String prefix);
+
     Page<WorkoutSession> findByUserOrderByStartedAtDesc(User user, Pageable pageable);
 
     List<WorkoutSession> findByUserAndStartedAtBetween(User user, Instant from, Instant to);
