@@ -72,3 +72,15 @@ Manual (`./runall.sh --map-demo`, admin signed in as `mapadmin` / `MapDemo2026!`
 12. App (`mapmember`), Equipment tab: one blue-grey marker per saved copy where you placed it, the copies by name ("#n") in the list, and no machine you didn't copy. Tap a copy, then **View equipment**: the page of the machine it copies. A workout's machine list shows the map button for a machine with copies, and the map opens on the floor of its first copy.
 13. Restart the backend: the saved copies are still there.
 14. Click a copy. Under **Search equipment**: its name, − 100% +. Click + twice: 150%, and the marker grows around its spot. Hold Ctrl (⌘ on a Mac) and drag from near a copy's edge outward: it grows with the pointer; drag towards its centre: it shrinks, down to 50% (− is then greyed out). No right-click menu opens, also with Ctrl on a Mac. Press Ctrl+Z: the size goes back. Press Ctrl+D: the duplicate is the same size. Grow a copy next to the floor's edge: it moves in rather than past it. Save and reload: the sizes are kept, and the app's map still draws every copy at one size.
+
+## Level 4's running track and Level 5's restroom (migration 20261225)
+
+Automated: `mvn test -Dtest=VenueFloorsTest`. Every floor in `venue/urec-floors.json` passes the validator, and the migration leaves an existing database with the same drawing as a new one.
+
+Manual, on an existing database with the surveyed machines:
+
+1. Run `migrations/20261225_level_4_track_level_5_restroom.sql` in one go. It ends with six rows (area, corners, east): `l4-fitness` 25 2328, `l4-stairs-3` 4 2546, `l4-track-3` 52 2394, `l4-void-2` 4 2310, `l4-void-3` 4 2464, `l5-restroom` 4 1997. If it says that somebody edited an area, it changed nothing.
+2. Run it again: the same six rows, and nothing changes.
+3. Admin, **Floor Map**, Level 4 (reload the page first): the track is a ring with round corners between the two open-to-below boxes, and no machine stands on it. The machines are where they were.
+4. Level 5: the dumbbell rack at the south end of the mirror wall stands beside the Restroom, not in it.
+5. Member app, Equipment tab, area filter **Level 4 · Fitness**: it lists the machines inside the ring, also the ones close to the track.
