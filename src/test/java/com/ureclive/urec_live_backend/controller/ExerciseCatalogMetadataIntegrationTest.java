@@ -61,7 +61,8 @@ class ExerciseCatalogMetadataIntegrationTest extends ApiIntegrationTestSupport {
         users.save(user);
         getAs(token, "/api/exercises/" + e.getId())
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.catalog").isEmpty())
+                .andExpect(jsonPath("$.catalog.formCues.concentric[0]").isString())
+                .andExpect(jsonPath("$.catalog.equipment").isEmpty())
                 .andExpect(jsonPath("$.name").value("Scoped metadata pulldown"));
         e.setOwnerId(user.getId());
         exercises.save(e);
@@ -92,5 +93,29 @@ class ExerciseCatalogMetadataIntegrationTest extends ApiIntegrationTestSupport {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.catalog.formCues.setup").isEmpty())
                 .andExpect(jsonPath("$.catalog.tempo").isEmpty());
+    }
+
+    @Test
+    void equipmentLinksRequireUrecConnectionButDefinitionsDoNot() throws Exception {
+        var e = fixture("Equipment visibility metadata");
+        mvc.perform(get("/api/exercises/" + e.getId()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.catalog.tempo.concentric").value(2))
+                .andExpect(jsonPath("$.catalog.equipment").isEmpty());
+        String token = tokenFor("metadata-connection", "ROLE_USER");
+        getAs(token, "/api/exercises/" + e.getId())
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.catalog.equipment[0].equipmentKey").isString());
+        var user = users.findByUsername("metadata-connection").orElseThrow();
+        user.setConnectedGymId(null);
+        users.save(user);
+        getAs(token, "/api/exercises/" + e.getId())
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.catalog.equipment").isEmpty())
+                .andExpect(jsonPath("$.catalog.tempo.concentric").value(2));
+        mvc.perform(get("/api/exercises").header("Authorization", bearer(token))
+                        .param("search", "Equipment visibility metadata"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content[0].catalog.equipment").isEmpty());
     }
 }

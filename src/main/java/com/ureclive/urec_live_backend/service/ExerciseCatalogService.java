@@ -96,6 +96,7 @@ public class ExerciseCatalogService {
         Long viewerId = user == null ? null : user.getId();
         Long gymId = user == null ? null : user.getConnectedGymId();
         var catalog = metadataFor(user);
+        boolean includeEquipment = equipmentVisible(user);
         var all =
                 exercises.findAll().stream()
                         .filter(
@@ -143,6 +144,7 @@ public class ExerciseCatalogService {
                                                 e.getOwnerId() == null
                                                         ? catalog.get(e.getId())
                                                         : null))
+                        .map(e -> forViewer(e, includeEquipment))
                         .filter(e -> matchesSearch(e, search))
                         .sorted(
                                 Comparator.comparing(
@@ -163,21 +165,29 @@ public class ExerciseCatalogService {
                 e.getOwnerId() == null && gymId != null
                         ? metadata.findByGymIdAndExerciseId(gymId, id).orElse(null)
                         : null;
-        return ExerciseDto.from(e, row);
+        return forViewer(ExerciseDto.from(e, row), equipmentVisible(access.catalogViewer()));
     }
 
-    // Connected members see their gym's definitions. Guests and disconnected members use
-    // the public UREC catalog; a different connected gym never falls back to UREC metadata.
+    // Exercise definitions are shared; physical equipment belongs to the connected gym.
     private Long catalogGymId(User viewer) {
-        Long gymId = viewer == null ? null : viewer.getConnectedGymId();
-        if (gymId == null) {
-            gymId =
-                    gyms.findByName(publicGymName)
-                            .filter(Gym::isActive)
-                            .map(Gym::getId)
-                            .orElse(null);
+        return gyms.findByName(publicGymName).filter(Gym::isActive).map(Gym::getId).orElse(null);
+    }
+
+    private boolean equipmentVisible(User viewer) {
+        return viewer != null && viewer.getConnectedGymId() != null
+                && Objects.equals(viewer.getConnectedGymId(), catalogGymId(viewer));
+    }
+
+    private ExerciseDto forViewer(ExerciseDto dto, boolean includeEquipment) {
+        if (dto.catalog() == null) return dto;
+        if (includeEquipment) return dto;
+        var details = dto.catalog().deepCopy();
+        if (details instanceof com.fasterxml.jackson.databind.node.ObjectNode object) {
+            object.putArray("equipment");
         }
-        return gymId;
+        return new ExerciseDto(dto.id(), dto.name(), dto.muscleGroup(), dto.secondaryMuscles(),
+                dto.equipmentType(), dto.trainingType(), dto.loggingMode(), dto.instructions(),
+                dto.gifUrl(), dto.custom(), details);
     }
 
     private Map<Long, GymExerciseCatalog> metadataFor(User viewer) {

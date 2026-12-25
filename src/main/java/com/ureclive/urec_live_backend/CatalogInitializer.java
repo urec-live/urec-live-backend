@@ -20,13 +20,16 @@ public class CatalogInitializer implements ApplicationRunner {
     private final EquipmentRepository machines;
     private final FloorPlanRepository floors;
     private final ExerciseRepository exercises;
+    private final GymExerciseCatalogRepository metadata;
 
     public CatalogInitializer(
-            GymRepository g, EquipmentRepository m, FloorPlanRepository f, ExerciseRepository e) {
+            GymRepository g, EquipmentRepository m, FloorPlanRepository f, ExerciseRepository e,
+            GymExerciseCatalogRepository metadata) {
         gyms = g;
         machines = m;
         floors = f;
         exercises = e;
+        this.metadata = metadata;
     }
 
     @Override
@@ -56,6 +59,8 @@ public class CatalogInitializer implements ApplicationRunner {
                                 floors.save(f);
                             }
                         });
+        // The imported equipment-based catalog replaces the legacy TSV exercise seed.
+        if (!metadata.findAllByGymId(gym.getId()).isEmpty()) return;
         try (var reader =
                 new BufferedReader(
                         new InputStreamReader(
