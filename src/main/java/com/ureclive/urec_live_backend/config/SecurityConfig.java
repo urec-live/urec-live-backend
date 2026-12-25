@@ -92,6 +92,13 @@ public class SecurityConfig {
                                                 AntPathRequestMatcher.antMatcher(HttpMethod.GET, "/api/exercises"),
                                                 AntPathRequestMatcher.antMatcher(HttpMethod.GET, "/api/exercises/{id:[0-9]+}"))
                                         .permitAll()
+                                        // Pictures of machines: image loaders don't send the
+                                        // sign-in header, and they show nothing about members
+                                        .requestMatchers(
+                                                AntPathRequestMatcher.antMatcher(
+                                                        HttpMethod.GET,
+                                                        "/api/machines/{id:[0-9]+}/photo"))
+                                        .permitAll()
                                         .requestMatchers(
                                                 AntPathRequestMatcher.antMatcher(
                                                         "/api/machines/**"))

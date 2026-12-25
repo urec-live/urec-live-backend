@@ -61,7 +61,6 @@ public class LocalDiskMediaStorage implements MediaStorage {
         }
     }
 
-    /** The stored bytes, or empty if the file is gone. */
     @Override
     public void delete(String key) {
         try {
@@ -71,6 +70,7 @@ public class LocalDiskMediaStorage implements MediaStorage {
         }
     }
 
+    @Override
     public Optional<byte[]> read(String key) {
         try {
             return Optional.of(Files.readAllBytes(resolve(key)));

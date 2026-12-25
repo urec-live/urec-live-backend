@@ -1,6 +1,7 @@
 package com.ureclive.urec_live_backend.dto;
 
 import com.ureclive.urec_live_backend.entity.Equipment;
+import com.ureclive.urec_live_backend.service.ChatMediaService;
 
 import java.util.List;
 import java.util.stream.Collectors;
@@ -23,7 +24,8 @@ public class AdminEquipmentResponse {
         dto.code = equipment.getCode();
         dto.name = equipment.getName();
         dto.status = equipment.getStatus();
-        dto.imageUrl = equipment.getImageUrl();
+        // The dashboard runs on another origin, so a picture this backend serves needs its full address
+        dto.imageUrl = ChatMediaService.absoluteForCurrentRequest(equipment.getImageUrl());
         dto.deleted = equipment.isDeleted();
         dto.exercises = equipment.getExercises().stream()
                 .map(ex -> ex.getName())

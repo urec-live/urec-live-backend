@@ -79,25 +79,7 @@ public class ChatMediaService {
      * the record a send can then attach. Nothing is stored when a check fails.
      */
     public ChatMedia upload(String uploader, MultipartFile file) {
-        if (file == null || file.isEmpty()) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Pick a photo to send");
-        }
-        if (file.getSize() > MAX_UPLOAD_BYTES) {
-            throw new ResponseStatusException(HttpStatus.PAYLOAD_TOO_LARGE, "Photos can be at most 5 MB");
-        }
-        byte[] bytes;
-        try {
-            bytes = file.getBytes();
-        } catch (IOException e) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Couldn't read the upload", e);
-        }
-        // The declared size can be missing or wrong, so check what actually arrived as well
-        if (bytes.length > MAX_UPLOAD_BYTES) {
-            throw new ResponseStatusException(HttpStatus.PAYLOAD_TOO_LARGE, "Photos can be at most 5 MB");
-        }
-        if (!ChatImageProcessor.looksLikeJpeg(bytes)) {
-            throw new ResponseStatusException(HttpStatus.UNSUPPORTED_MEDIA_TYPE, "Photos must be JPEG");
-        }
+        byte[] bytes = readJpeg(file, "Pick a photo to send");
         long pending = repo.countByUploaderUsernameAndAttachedFalseAndCreatedAtAfter(
                 uploader, clock.instant().minus(PENDING_WINDOW));
         if (pending >= maxPendingUploads) {
@@ -120,6 +102,33 @@ public class ChatMediaService {
             throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, "Couldn't save the photo. Try again.", e);
         }
         return repo.save(new ChatMedia(uploader, key, CONTENT_TYPE, image.jpeg().length, image.width(), image.height()));
+    }
+
+    /**
+     * An upload's bytes, once it passes the checks chat photos and machine pictures share: present
+     * (400 with {@code whenMissing}), at most 5 MB (413) and a JPEG (415).
+     */
+    static byte[] readJpeg(MultipartFile file, String whenMissing) {
+        if (file == null || file.isEmpty()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, whenMissing);
+        }
+        if (file.getSize() > MAX_UPLOAD_BYTES) {
+            throw new ResponseStatusException(HttpStatus.PAYLOAD_TOO_LARGE, "Photos can be at most 5 MB");
+        }
+        byte[] bytes;
+        try {
+            bytes = file.getBytes();
+        } catch (IOException e) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Couldn't read the upload", e);
+        }
+        // The declared size can be missing or wrong, so check what actually arrived as well
+        if (bytes.length > MAX_UPLOAD_BYTES) {
+            throw new ResponseStatusException(HttpStatus.PAYLOAD_TOO_LARGE, "Photos can be at most 5 MB");
+        }
+        if (!ChatImageProcessor.looksLikeJpeg(bytes)) {
+            throw new ResponseStatusException(HttpStatus.UNSUPPORTED_MEDIA_TYPE, "Photos must be JPEG");
+        }
+        return bytes;
     }
 
     // ── Sending ────────────────────────────────────────────────────────────

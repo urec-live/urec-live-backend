@@ -7,6 +7,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.CrossOrigin;
@@ -20,6 +21,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.multipart.MultipartFile;
 
 import com.ureclive.urec_live_backend.dto.AdminEquipmentResponse;
 import com.ureclive.urec_live_backend.dto.CreateEquipmentRequest;
@@ -40,6 +42,7 @@ public class AdminEquipmentController {
 
     @Autowired private com.ureclive.urec_live_backend.service.UrecAdminScope facility;
     @Autowired private com.ureclive.urec_live_backend.service.FloorLayoutValidator layoutValidator;
+    @Autowired private com.ureclive.urec_live_backend.service.EquipmentPhotoService photos;
     private static final Logger logger = LoggerFactory.getLogger(AdminEquipmentController.class);
 
     private final AdminEquipmentService adminEquipmentService;
@@ -95,6 +98,24 @@ public class AdminEquipmentController {
     public AdminEquipmentResponse generateQr(@PathVariable Long id) {
         logger.info("[POST /api/admin/equipment/{}/qr] Generating QR code", id);
         return adminEquipmentService.generateQrCode(id);
+    }
+
+    /**
+     * POST /api/admin/equipment/{id}/photo (multipart "file") — the machine's picture, a JPEG of at most
+     * 5 MB, replacing any before it. 413 too big, 415 not a JPEG, 400 unreadable.
+     */
+    @PostMapping(value = "/{id}/photo", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public AdminEquipmentResponse uploadPhoto(
+            @PathVariable Long id, @RequestParam(value = "file", required = false) MultipartFile file) {
+        logger.info("[POST /api/admin/equipment/{}/photo] Uploading picture", id);
+        return photos.upload(id, file);
+    }
+
+    /** DELETE /api/admin/equipment/{id}/photo — back to the app's drawing */
+    @DeleteMapping("/{id}/photo")
+    public AdminEquipmentResponse removePhoto(@PathVariable Long id) {
+        logger.info("[DELETE /api/admin/equipment/{}/photo] Removing picture", id);
+        return photos.remove(id);
     }
 
     /** PUT /api/admin/equipment/{id}/position — set floor map coordinates */

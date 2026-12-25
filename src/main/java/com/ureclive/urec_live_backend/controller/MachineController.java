@@ -8,6 +8,7 @@ import com.ureclive.urec_live_backend.entity.FloorPlan;
 import com.ureclive.urec_live_backend.repository.EquipmentRepository;
 import com.ureclive.urec_live_backend.repository.ExerciseRepository;
 import com.ureclive.urec_live_backend.repository.FloorPlanRepository;
+import com.ureclive.urec_live_backend.service.EquipmentPhotoService;
 import com.ureclive.urec_live_backend.service.EquipmentPlacements;
 import com.ureclive.urec_live_backend.service.ActivityLogService;
 import com.ureclive.urec_live_backend.service.CvAvailabilityService;
@@ -15,11 +16,17 @@ import com.ureclive.urec_live_backend.service.CvAvailabilityService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.CacheControl;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.lang.NonNull;
 import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.server.ResponseStatusException;
 
+import java.time.Duration;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -33,6 +40,7 @@ public class MachineController {
 
     @Autowired private com.ureclive.urec_live_backend.service.GymAccessService gymAccess;
     @Autowired private EquipmentPlacements placements;
+    @Autowired private EquipmentPhotoService photos;
 
     private static final Logger logger = LoggerFactory.getLogger(MachineController.class);
     private final EquipmentRepository equipmentRepository;
@@ -197,6 +205,21 @@ public class MachineController {
                 dto.getName(),
                 dto.getStatus());
         return dto;
+    }
+
+    /**
+     * GET /api/machines/{id}/photo?v=… — the picture staff gave the machine. Open to everyone, since
+     * image loaders don't send the sign-in header; the version makes it safe to cache for good.
+     */
+    @GetMapping("/{id:[0-9]+}/photo")
+    public ResponseEntity<byte[]> getPhoto(@PathVariable Long id) {
+        byte[] jpeg = photos.read(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+        return ResponseEntity.ok()
+                .contentType(MediaType.IMAGE_JPEG)
+                .cacheControl(CacheControl.maxAge(Duration.ofDays(365)).cachePublic().immutable())
+                .header("X-Content-Type-Options", "nosniff")
+                .body(jpeg);
     }
 
     // ✅ Update machine status (accept JSON body)

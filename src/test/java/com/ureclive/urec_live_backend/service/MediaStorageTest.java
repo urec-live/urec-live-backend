@@ -6,8 +6,12 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.mockito.ArgumentCaptor;
 import org.springframework.test.util.ReflectionTestUtils;
+import software.amazon.awssdk.core.ResponseBytes;
 import software.amazon.awssdk.core.sync.RequestBody;
 import software.amazon.awssdk.services.s3.S3Client;
+import software.amazon.awssdk.services.s3.model.GetObjectRequest;
+import software.amazon.awssdk.services.s3.model.GetObjectResponse;
+import software.amazon.awssdk.services.s3.model.NoSuchKeyException;
 import software.amazon.awssdk.services.s3.model.PutObjectRequest;
 import software.amazon.awssdk.services.s3.presigner.S3Presigner;
 
@@ -132,6 +136,21 @@ class MediaStorageTest {
         assertEquals("image/jpeg", request.getValue().contentType());
         assertEquals(S3MediaStorage.CACHE_CONTROL, request.getValue().cacheControl());
         assertArrayEquals(bytes, body.getValue().contentStreamProvider().newStream().readAllBytes());
+    }
+
+    @Test
+    void s3ReadsTheObjectBackAndAMissingOneIsEmpty() {
+        S3Client client = mock(S3Client.class);
+        S3MediaStorage storage = new S3MediaStorage(client, mock(S3Presigner.class), "urec-chat");
+        byte[] bytes = {1, 2, 3};
+        GetObjectRequest there = GetObjectRequest.builder().bucket("urec-chat").key("equipment-photos/a.jpg").build();
+        GetObjectRequest gone = GetObjectRequest.builder().bucket("urec-chat").key("equipment-photos/b.jpg").build();
+        when(client.getObjectAsBytes(there))
+                .thenReturn(ResponseBytes.fromByteArray(GetObjectResponse.builder().build(), bytes));
+        when(client.getObjectAsBytes(gone)).thenThrow(NoSuchKeyException.builder().build());
+
+        assertArrayEquals(bytes, storage.read("equipment-photos/a.jpg").orElseThrow());
+        assertTrue(storage.read("equipment-photos/b.jpg").isEmpty());
     }
 
     @Test

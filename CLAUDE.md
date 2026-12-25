@@ -80,6 +80,7 @@ Core tables include `users`, `roles`, `user_roles`, `equipment`, `exercise`, `eq
 | GET | `/api/machines/code/{code}/exercises` | Exercises by machine code |
 | PUT | `/api/machines/{id}/status` | Update machine status (broadcasts WS). Out of Order rules: requesting it → 403; checking in to one → 409; other changes return 200 but it stays Out of Order |
 | PUT | `/api/machines/code/{code}/status` | Update status by QR code (broadcasts WS); same Out of Order rules |
+| GET | `/api/machines/{id}/photo` | The machine's picture (JPEG, cached long-term). No sign-in, since image loaders don't send the header; 404 when it has none. `imageUrl` on machine responses is this path with a `?v=` that changes on every upload |
 | GET | `/api/machines/muscle-groups` | All unique muscle groups |
 | GET | `/api/machines/exercises/muscle/{group}` | Exercises by muscle group |
 | GET | `/api/machines/exercise/{name}` | Machines for an exercise |
@@ -148,6 +149,8 @@ The app's community chat and DMs (`app/chat/`) use these. The app also calls `PO
 | PUT | `/api/admin/equipment/{id}` | Update equipment |
 | DELETE | `/api/admin/equipment/{id}` | Soft delete equipment |
 | POST | `/api/admin/equipment/{id}/qr` | Generate/assign QR code |
+| POST | `/api/admin/equipment/{id}/photo` | The machine's picture: multipart `file`, a JPEG of at most 5 MB, replacing any earlier one (`EquipmentPhotoService`) |
+| DELETE | `/api/admin/equipment/{id}/photo` | Remove the picture and its file |
 | GET | `/api/admin/exercises` | List all exercises |
 | POST | `/api/admin/exercises` | Create exercise |
 | PUT | `/api/admin/exercises/{id}` | Update exercise |
@@ -291,6 +294,7 @@ src/main/java/com/ureclive/urec_live_backend/
 - API smoke tests against a running server: `scripts/smoke-test-equipment-issues.sh` (see `EQUIPMENT_ISSUES_TESTING.md`) and `scripts/smoke-test-help-requests.sh` (see `HELP_REQUESTS_TESTING.md`)
 - Chat: `mvn test -Dtest='ChatMessagingApiIntegrationTest,KlipyClientTest,ChatEntitiesTest'`. The integration test calls the STOMP handlers on the controller and captures what reaches `brokerChannel` (plus one send through the real `clientInboundChannel`); `KlipyClientTest` runs against a local JDK `HttpServer` standing in for KLIPY. Testing guide: `CHAT_MEDIA_TESTING.md`
 - Chat photos: `mvn test -Dtest='ChatPhotosApiIntegrationTest,ChatImageProcessorTest,ChatMediaServiceTest,ChatPhotoSendTest,MediaStorageTest'`. The test profile uses local storage in a temp folder; `ChatPhotoFixtures` builds JPEGs with EXIF orientation and GPS blocks. Testing guide: `CHAT_PHOTOS_TESTING.md`
+- Pictures of machines: `mvn test -Dtest='EquipmentPhotoApiIntegrationTest,MediaStorageTest'`. Testing guide: `docs/EQUIPMENT_PHOTOS_TESTING.md`
 - `controller/MachineApiIntegrationTest` covers the machine endpoints as a member of the seeded UREC gym, including the SQL statement count per request (Hibernate statistics, switched on inside the test). Testing guide: `MINOR_FIXES_TESTING.md`
 
 ---
@@ -312,7 +316,7 @@ Connects through the configured PostgreSQL environment values. `DataInitializer`
 
 `src/main/resources/application.properties` expects database and JWT values from the environment, binds to `0.0.0.0:8080` by default, and configures 24-hour access tokens plus seven-day refresh tokens. Check `.env.example` for variable names; never document or print values.
 
-Chat photos: `MEDIA_STORAGE` (`local`, the default, keeps them in `MEDIA_LOCAL_DIR`, default `~/.urec-live/chat-media`; `s3` uses a private Cloudflare R2 bucket and needs `MEDIA_S3_ENDPOINT`, `MEDIA_S3_BUCKET`, `MEDIA_S3_ACCESS_KEY` and `MEDIA_S3_SECRET_KEY`, or startup fails naming the missing ones), `MEDIA_URL_TTL_MINUTES` (default 120) and `MEDIA_MAX_PENDING_UPLOADS` (default 20). Production should use `s3` unless `MEDIA_LOCAL_DIR` is on a disk that survives redeploys (most container hosts wipe it on every deploy). The S3 client uses the SDK's `url-connection-client`, because its default Apache 5 client needs a newer httpclient5 than Spring Boot 3.3 manages.
+Chat photos and pictures of machines (under `equipment-photos/` in the same place): `MEDIA_STORAGE` (`local`, the default, keeps them in `MEDIA_LOCAL_DIR`, default `~/.urec-live/chat-media`; `s3` uses a private Cloudflare R2 bucket and needs `MEDIA_S3_ENDPOINT`, `MEDIA_S3_BUCKET`, `MEDIA_S3_ACCESS_KEY` and `MEDIA_S3_SECRET_KEY`, or startup fails naming the missing ones), `MEDIA_URL_TTL_MINUTES` (default 120) and `MEDIA_MAX_PENDING_UPLOADS` (default 20). Production should use `s3` unless `MEDIA_LOCAL_DIR` is on a disk that survives redeploys (most container hosts wipe it on every deploy). The S3 client uses the SDK's `url-connection-client`, because its default Apache 5 client needs a newer httpclient5 than Spring Boot 3.3 manages.
 
 Chat GIFs and stickers: `KLIPY_API_KEY` (empty turns the picker off with a 503), `KLIPY_RATING` (default `pg-13`), `KLIPY_MEDIA_HOSTS` (hosts, subdomains included, that sends may use; default `klipy.com`) and `KLIPY_BASE_URL`. If KLIPY serves media from another host, `KlipyClient` logs a warning naming it.
 
