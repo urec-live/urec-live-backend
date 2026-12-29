@@ -78,6 +78,8 @@ public class SecurityConfig {
                                                 AntPathRequestMatcher.antMatcher("/api/auth/login"),
                                                 AntPathRequestMatcher.antMatcher(
                                                         "/api/auth/google"),
+                                                AntPathRequestMatcher.antMatcher("/api/auth/apple"),
+                                                AntPathRequestMatcher.antMatcher("/api/auth/apple/challenge"),
                                                 AntPathRequestMatcher.antMatcher(
                                                         "/api/auth/refresh"),
                                                 AntPathRequestMatcher.antMatcher("/api/auth/test"))

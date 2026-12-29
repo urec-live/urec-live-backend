@@ -15,7 +15,8 @@ import java.util.List;
 public class UrecChatController {
     public record Message(@NotNull @Pattern(regexp = "user|assistant") String role,
                           @NotBlank @Size(max = 8000) String content) {}
-    public record Request(@NotEmpty @Size(max = 20) List<@NotNull @Valid Message> messages) {}
+    public record Request(@NotEmpty @Size(max = 20) List<@NotNull @Valid Message> messages,
+            com.fasterxml.jackson.databind.JsonNode currentWorkout) {}
     private final UrecChatService service;
 
     private final AiUsageLimits limits;
@@ -35,7 +36,9 @@ public class UrecChatController {
         if (!request.messages().get(request.messages().size() - 1).role().equals("user")) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Last message must be from the user");
         }
-        return service.answer(request.messages().stream()
-                .map(m -> new UrecChatService.Message(m.role(), m.content())).toList(), guest);
+        if (request.currentWorkout() != null && request.currentWorkout().toString().length() > 16000)
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Current workout is too large");
+        var messages = request.messages().stream().map(m -> new UrecChatService.Message(m.role(), m.content())).toList();
+        return guest ? service.answer(messages, true) : service.answer(messages, false, request.currentWorkout());
     }
 }

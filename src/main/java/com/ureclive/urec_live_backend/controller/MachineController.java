@@ -375,37 +375,33 @@ public class MachineController {
                         .filter(f -> visible.test(f.getGymId()))
                         .toList();
 
-        if (plans.isEmpty()) {
-            // Return a default virtual floor plan with all equipment
-            FloorPlan defaultPlan = new FloorPlan();
-            defaultPlan.setId(0L);
-            defaultPlan.setName("Gym Floor");
-            defaultPlan.setWidth(800);
-            defaultPlan.setHeight(600);
-            defaultPlan.setFloorNumber(1);
-            defaultPlan.setActive(true);
+        List<Equipment> inventory = equipmentRepository.findAllByDeletedFalse().stream()
+                .filter(e -> visible.test(e.getGymId()))
+                .toList();
+        List<MachineDTO> copies = placements.copies(plans, inventory, this::toMachineDto);
+        var placedTypes = copies.stream().map(MachineDTO::getTypeId).collect(Collectors.toSet());
+        List<MachineDTO> unmapped = inventory.stream()
+                .filter(e -> !placedTypes.contains(e.getId()))
+                .map(this::toMachineDto)
+                .toList();
 
-            List<MachineDTO> allEquipment =
-                    equipmentRepository.findAllByDeletedFalse().stream()
-                            .filter(e -> visible.test(e.getGymId()))
-                            .map(this::toMachineDto)
-                            .collect(Collectors.toList());
-            return List.of(FloorPlanResponse.from(defaultPlan, allEquipment));
-        }
-
-        // Each floor's numbered copies of machines (equipment_placements), placed by staff on the Floor Map
-        List<MachineDTO> copies =
-                placements.copies(
-                        plans,
-                        equipmentRepository.findAllByDeletedFalse().stream()
-                                .filter(e -> visible.test(e.getGymId()))
-                                .toList(),
-                        this::toMachineDto);
-        return plans.stream()
+        List<FloorPlanResponse> results = plans.stream()
                 .map(plan -> FloorPlanResponse.from(plan, copies.stream()
                         .filter(d -> plan.getId().equals(d.getFloorPlanId()))
                         .toList()))
-                .toList();
+                .collect(Collectors.toCollection(java.util.ArrayList::new));
+
+        if (plans.isEmpty() || !unmapped.isEmpty()) {
+            FloorPlan inventoryPlan = new FloorPlan();
+            inventoryPlan.setId(0L);
+            inventoryPlan.setName(plans.isEmpty() ? "Gym Floor" : "Unmapped Equipment");
+            inventoryPlan.setWidth(800);
+            inventoryPlan.setHeight(600);
+            inventoryPlan.setFloorNumber(1);
+            inventoryPlan.setActive(true);
+            results.add(FloorPlanResponse.from(inventoryPlan, unmapped));
+        }
+        return results;
     }
 
     // Backward-compatible single floor plan endpoint

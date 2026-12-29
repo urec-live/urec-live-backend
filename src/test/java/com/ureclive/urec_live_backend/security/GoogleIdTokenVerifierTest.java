@@ -18,7 +18,7 @@ class GoogleIdTokenVerifierTest {
                 "https://accounts.google.com", List.of("urec-client"), "google-123", "Member@Example.com", true);
 
         GoogleIdTokenVerifier.GoogleProfile profile =
-                new GoogleIdTokenVerifier("urec-client", decoder).verify("valid-token");
+                new GoogleIdTokenVerifier("existing-web-client, urec-client", decoder).verify("valid-token");
 
         assertEquals("google-123", profile.subject());
         assertEquals("member@example.com", profile.email());

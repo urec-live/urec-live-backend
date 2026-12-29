@@ -72,3 +72,6 @@ temp/
 *.swo
 *~
 src/main/resources/application.properties
+
+# Provider private keys must never be committed
+*.p8
