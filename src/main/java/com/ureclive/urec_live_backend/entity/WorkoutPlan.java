@@ -25,8 +25,17 @@ public class WorkoutPlan {
     @Column(nullable = false, length = 100)
     private String name;
 
+    /** The member's current split: what their week shows. At most one plan per member is active. */
     @Column(nullable = false)
     private Boolean active = true;
+
+    /**
+     * Shown on the Workout Splits page, and counted toward its limit. Plans from before that page
+     * (the ones an older Finalize switched off) stay hidden unless they're current, so the page lists
+     * plans that are listed or active. The default fills existing rows when the column is added.
+     */
+    @Column(nullable = false, columnDefinition = "boolean default false")
+    private Boolean listed = false;
 
     @OneToMany(mappedBy = "plan", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.EAGER)
     @OrderBy("dayOfWeek ASC")
@@ -65,6 +74,9 @@ public class WorkoutPlan {
 
     public Boolean getActive() { return active; }
     public void setActive(Boolean active) { this.active = active; }
+
+    public Boolean getListed() { return listed; }
+    public void setListed(Boolean listed) { this.listed = listed; }
 
     public List<DayPlan> getDayPlans() { return dayPlans; }
     public void setDayPlans(List<DayPlan> dayPlans) { this.dayPlans = dayPlans; }

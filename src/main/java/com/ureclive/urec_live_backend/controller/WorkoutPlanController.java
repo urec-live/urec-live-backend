@@ -11,6 +11,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
+import java.time.Instant;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -28,12 +29,34 @@ public class WorkoutPlanController {
         this.planService = planService;
     }
 
+    /**
+     * Saves a new split. It becomes the current one unless {@code makeCurrent=false} (Finalize on
+     * the Workout Splits page), and even then when the member has none. 409 SPLIT_LIMIT at 10.
+     */
     @PostMapping
     public ResponseEntity<WorkoutPlanResponse> createPlan(
             @Valid @RequestBody WorkoutPlanRequest request,
+            @RequestParam(defaultValue = "true") boolean makeCurrent,
             Authentication auth) {
-        WorkoutPlanResponse response = planService.createPlan(request, auth.getName());
+        WorkoutPlanResponse response = planService.createPlan(request, auth.getName(), makeCurrent);
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
+    }
+
+    /**
+     * The Workout Splits page: {@code {limit, splits, switches}}. {@code since} (epoch milliseconds,
+     * the start of the app's week) limits the switches, at most 31 days back; without it, 8 days.
+     */
+    @GetMapping("/splits")
+    public ResponseEntity<WorkoutPlanService.SplitList> getSplits(
+            @RequestParam(required = false) Long since, Authentication auth) {
+        Instant from = since == null ? null : Instant.ofEpochMilli(since);
+        return ResponseEntity.ok(planService.getSplits(auth.getName(), from));
+    }
+
+    /** Makes one of the member's splits the current one. 404 when it's gone or not theirs. */
+    @PostMapping("/{id}/activate")
+    public ResponseEntity<WorkoutPlanResponse> activatePlan(@PathVariable Long id, Authentication auth) {
+        return ResponseEntity.ok(planService.activatePlan(id, auth.getName()));
     }
 
     public record PlanImport(@Valid @jakarta.validation.constraints.NotNull WorkoutPlanRequest plan,
@@ -104,5 +127,17 @@ public class WorkoutPlanController {
         String visibility = body.get("visibility");
         if (visibility == null) return ResponseEntity.badRequest().build();
         return ResponseEntity.ok(planService.updateVisibility(id, visibility, auth.getName()));
+    }
+
+    /**
+     * An 11th split (new, copied or imported). The code tells the app it's the limit, not the guest
+     * import's "an active workout plan already exists", which is also a 409.
+     */
+    @ExceptionHandler(WorkoutPlanService.SplitLimitException.class)
+    ResponseEntity<Map<String, Object>> splitLimit(WorkoutPlanService.SplitLimitException error) {
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(Map.of(
+                "code", "SPLIT_LIMIT",
+                "limit", WorkoutPlanService.MAX_SPLITS,
+                "message", error.getMessage()));
     }
 }
