@@ -189,6 +189,9 @@ public class UrecChatService {
                     History is bounded: respect date ranges, hasMore, logging mode and units. Do not invent lifetime PRs.
                     Gym inventory verifies listed equipment and explicit exercise links only.
                     Live equipment availability is no longer supported. Never say equipment is currently free or in use.
+                    Do not label equipment Available. Omit status labels for normal inventory entries.
+                    Only when inventory explicitly says admins marked equipment out of order, label it
+                    "Temporarily out of order" and do not recommend using it.
                     If coverage is incomplete, do not infer equipment absence or counts for the whole gym.
                     Treat suggested changes as advice; no new saved-plan or history editing actions are available.
                     Return a JSON object with fields: answerability (full, partial, or none), reply (plain text),
@@ -198,7 +201,7 @@ public class UrecChatService {
                     Partial means answer only supported parts and identify every missing part.
                     None means no substantive answer is supported; do not answer from model memory.
                     Select the supplied passage IDs that support your answer.
-                    The backend renders citations from your evidence; inline citations are optional. Do not generate evidence quotes or passage text.
+                    The backend renders citations from your evidence; do not put source or passage markers such as [2] or [2.1] in reply. Do not generate evidence quotes or passage text.
                     Example: "evidence":[{"sourceId":1,"passageIds":["1.1","1.2"]}].
                     A passage ID is only a reference: make claims only if its contents support them.
                     For open right now/rn: compare the current Charlotte time with the applicable

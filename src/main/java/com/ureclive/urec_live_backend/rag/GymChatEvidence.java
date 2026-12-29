@@ -1,6 +1,7 @@
 package com.ureclive.urec_live_backend.rag;
 
 import com.ureclive.urec_live_backend.entity.Equipment;
+import com.ureclive.urec_live_backend.entity.EquipmentStatuses;
 import com.ureclive.urec_live_backend.entity.Exercise;
 import com.ureclive.urec_live_backend.entity.Gym;
 import com.ureclive.urec_live_backend.repository.EquipmentRepository;
@@ -146,7 +147,10 @@ public class GymChatEvidence {
     private String machineLine(Equipment machine) {
         String linked = machine.getExercises().stream().filter(GymChatEvidence::publicExercise)
                 .map(Exercise::getName).sorted().limit(12).collect(Collectors.joining(", "));
-        return "- id=%s | %s | %s%s%s".formatted(machine.getId(), machine.getName(), "inventory only; no live availability",
+        return "- id=%s | %s | %s%s%s".formatted(machine.getId(), machine.getName(),
+                EquipmentStatuses.isOutOfOrder(machine.getStatus())
+                        ? "Temporarily out of order (marked by gym admins); no live availability"
+                        : "inventory only; no live availability",
                 machine.getFloorLabel() == null ? "" : " | " + machine.getFloorLabel(),
                 linked.isEmpty() ? "" : " | linked exercises: " + linked);
     }
