@@ -16,6 +16,10 @@ For the full stack, clone the backend, member app, and admin repos as sibling di
 ```sh
 docker compose --env-file .env.dev -f compose.dev.yaml up -d --build
 ```
+```sh
+wsl docker compose --env-file .env.dev -f compose.dev.yaml up -d --build
+wsl docker compose --env-file .env.dev -f compose.dev.yaml ps
+```
 
 The API is available at `http://localhost:11080`. Check startup at `http://localhost:11080/api/auth/test`. The `urec-live-dev` project initializes its own Postgres database and keeps it in the `urec-live-dev_postgres-data` volume. For native Expo testing, set `EXPO_PUBLIC_BACKEND_ORIGIN` to `http://localhost:11080` on the iOS simulator or `http://10.0.2.2:11080` on the Android emulator.
 
