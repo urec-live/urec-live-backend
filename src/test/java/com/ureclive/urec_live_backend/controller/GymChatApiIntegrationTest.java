@@ -51,7 +51,8 @@ class GymChatApiIntegrationTest extends ApiIntegrationTestSupport {
             String prompt = messages.getFirst().content();
             assertThat(prompt).contains("Exercise catalog", "Connected gym equipment", "Squat")
                     .doesNotContain("Deleted Preview Squat Rack", "Other Gym Squat Rack");
-            assertThat(prompt).contains("inventory only; no live availability")
+            assertThat(prompt).contains(EquipmentStatuses.isOutOfOrder(equipmentRepository.findById(rack.getId()).orElseThrow().getStatus())
+                            ? "Temporarily out of order (marked by gym admins)" : "inventory only; no live availability")
                     .doesNotContain("Preview Squat Rack | In Use", "Preview Squat Rack | Available");
             return objectMapper.valueToTree(fields(
                     "answerability", "full",
@@ -61,6 +62,9 @@ class GymChatApiIntegrationTest extends ApiIntegrationTestSupport {
 
         assertThat(ask(token)).contains("listed in your gym inventory");
         rack.setStatus(EquipmentStatuses.IN_USE);
+        equipmentRepository.save(rack);
+        assertThat(ask(token)).contains("listed in your gym inventory");
+        rack.setStatus(EquipmentStatuses.OUT_OF_ORDER);
         equipmentRepository.save(rack);
         assertThat(ask(token)).contains("listed in your gym inventory");
     }
