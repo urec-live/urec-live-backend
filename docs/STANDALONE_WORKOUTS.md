@@ -6,7 +6,7 @@ The member app defaults to independent training after sign-in. Profile → Setti
 
 - `GET /api/gyms`: active directory (`id`, `name`).
 - `GET /api/users/me/gym`: selected active gym, or an empty 200 response when disconnected. `PUT` accepts `{ "gymId": 1 }`; `DELETE` disconnects. Changes require connectivity; open staff help blocks changes server-side. The app additionally blocks changes during a locally active exercise.
-- `GET /api/exercises`: paginated `search`, `muscleGroup`, `equipmentType`, `trainingType`, `atMyGym`, `page`, `size` (1–200). Catalog returns global and current-user custom exercises. `GET /{id}`, `POST`, `PUT /{id}`, `DELETE /{id}` support custom exercises; delete archives. Logging mode cannot be changed on an existing custom exercise.
+- `GET /api/exercises`: paginated `search`, `muscleGroup`, `equipmentType`, `trainingType`, `atMyGym`, `page`, `size` (1–200). Catalog returns global and current-user custom exercises. `trainingType` is `STRENGTH`, `CARDIO`, `MOBILITY` or `STRETCHING`. `atMyGym` keeps exercises linked to a machine at the selected gym, plus every `MOBILITY` and `STRETCHING` exercise, since those need no equipment. `GET /{id}`, `POST`, `PUT /{id}`, `DELETE /{id}` support custom exercises; delete archives. Logging mode cannot be changed on an existing custom exercise.
 - `POST /api/sessions`: additive `exerciseId`, `clientSessionId`, `ownerUsername`; `machineCode` remains optional and legacy name-based requests remain accepted. Each set supports weight/reps, reps-only, seconds, or meters/seconds as prescribed by the exercise. Stable exercise IDs are returned in history. Weight PRs and volume exclude non-weight modes.
 - New session IDs are unique per user. A user row lock serializes duplicate requests; a database unique constraint also protects retry IDs. Queue ownership is checked against the authenticated principal.
 - Completed machine sessions can sync after disconnecting if the user previously selected that gym. This historical association does not grant current machine actions or facility browsing. Machine/exercise mappings are validated.
@@ -15,7 +15,7 @@ The member app defaults to independent training after sign-in. Profile → Setti
 
 ## Catalog
 
-`src/main/resources/catalog/exercises.tsv` contains 212 authored exercise records, including logging modes and movement instructions. Legacy aliases preserve existing IDs and equipment mappings instead of creating duplicate variants. The seed is repeatable and fills missing catalog metadata without overwriting authored instructions. Original media URLs are retained for compatibility; the new catalog works without loading external media. No Hevy content or third-party exercise feed was copied. The catalog is an expandable starter library, not a claim to contain every possible exercise or to have undergone clinical review.
+`src/main/resources/catalog/exercises.tsv` contains 225 authored exercise records, including logging modes and movement instructions. Legacy aliases preserve existing IDs and equipment mappings instead of creating duplicate variants. The seed is repeatable and fills missing catalog metadata without overwriting authored instructions. Original media URLs are retained for compatibility; the new catalog works without loading external media. No Hevy content or third-party exercise feed was copied. The catalog is an expandable starter library, not a claim to contain every possible exercise or to have undergone clinical review.
 
 ## Migration and rollout
 

@@ -13,6 +13,10 @@ import java.util.*;
 
 @org.springframework.stereotype.Service
 public class ExerciseCatalogService {
+    static final Set<String> TRAINING_TYPES = Set.of("STRENGTH", "CARDIO", "MOBILITY", "STRETCHING");
+    // Done without gym equipment, so the "At my gym" filter keeps them at any gym
+    static final Set<String> EQUIPMENT_FREE_TRAINING_TYPES = Set.of("MOBILITY", "STRETCHING");
+
     private final ExerciseRepository exercises;
     private final GymAccessService access;
 
@@ -107,7 +111,8 @@ public class ExerciseCatalogService {
                                 e ->
                                         !atMyGym
                                                 || (gymId != null
-                                                        && e.getEquipment().stream()
+                                                        && (isEquipmentFree(e)
+                                                        || e.getEquipment().stream()
                                                                 .anyMatch(
                                                                         m ->
                                                                                 !m.isDeleted()
@@ -115,7 +120,7 @@ public class ExerciseCatalogService {
                                                                                                 .equals(
                                                                                                         m
                                                                                                                 .getGymId(),
-                                                                                                        gymId))))
+                                                                                                        gymId)))))
                         .sorted(
                                 Comparator.comparing(
                                         Exercise::getName, String.CASE_INSENSITIVE_ORDER))
@@ -126,6 +131,11 @@ public class ExerciseCatalogService {
                 all.subList(from, Math.min(from + size, all.size())),
                 PageRequest.of(page, size),
                 all.size());
+    }
+
+    private static boolean isEquipmentFree(Exercise e) {
+        return e.getTrainingType() != null
+                && EQUIPMENT_FREE_TRAINING_TYPES.contains(e.getTrainingType().toUpperCase(Locale.ROOT));
     }
 
     public ExerciseDto get(Long id) {
@@ -162,8 +172,7 @@ public class ExerciseCatalogService {
                 || i.equipmentType() == null
                 || i.equipmentType().isBlank()
                 || i.equipmentType().length() > 50
-                || !Set.of("STRENGTH", "CARDIO", "MOBILITY")
-                        .contains(i.trainingType() == null ? "" : i.trainingType())
+                || !TRAINING_TYPES.contains(i.trainingType() == null ? "" : i.trainingType())
                 || !Set.of("WEIGHT_REPS", "REPS", "DURATION", "DISTANCE_DURATION")
                         .contains(i.loggingMode() == null ? "" : i.loggingMode())
                 || (i.instructions() != null && i.instructions().length() > 2000))

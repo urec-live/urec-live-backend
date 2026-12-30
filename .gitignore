@@ -41,6 +41,7 @@ out/
 
 ### Environment Variables ###
 .env
+.env.neon
 /.env.dev
 .env.local
 .env.development.local
