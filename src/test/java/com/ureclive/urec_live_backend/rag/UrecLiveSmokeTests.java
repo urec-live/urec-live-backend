@@ -17,7 +17,7 @@ class UrecLiveSmokeTests {
         var groq = new GroqGateway(http, new ObjectMapper(), "https://api.groq.com/openai/v1", key,
                 System.getenv().getOrDefault("UREC_RAG_MODEL", "openai/gpt-oss-120b"));
         var search = new TavilyGateway(http, new ObjectMapper(), "", "https://api.tavily.com/search");
-        var answer = new UrecChatService(new UrecLivePages(http), groq, search, org.mockito.Mockito.mock(GymChatEvidence.class)).answer(
+        var answer = new UrecChatService(new UrecLivePages(http), groq, search, org.mockito.Mockito.mock(GymChatEvidence.class), org.mockito.Mockito.mock(com.ureclive.urec_live_backend.service.AssistantContextService.class), new com.fasterxml.jackson.databind.ObjectMapper().findAndRegisterModules()).answer(
                 List.of(new UrecChatService.Message("user", "Is urec open rn?")));
         assertEquals("generated", answer.mode());
         assertEquals(1, answer.sources().size());
@@ -42,7 +42,7 @@ class UrecLiveSmokeTests {
                 System.getenv().getOrDefault("UREC_RAG_MODEL", "openai/gpt-oss-120b"));
         var discovery = search.discover("UREC membership eligibility", System.nanoTime() + Duration.ofSeconds(20).toNanos());
         assertTrue(discovery.searched()); assertFalse(discovery.urls().isEmpty());
-        var answer = new UrecChatService(new UrecLivePages(http), groq, search, org.mockito.Mockito.mock(GymChatEvidence.class)).answer(
+        var answer = new UrecChatService(new UrecLivePages(http), groq, search, org.mockito.Mockito.mock(GymChatEvidence.class), org.mockito.Mockito.mock(com.ureclive.urec_live_backend.service.AssistantContextService.class), new com.fasterxml.jackson.databind.ObjectMapper().findAndRegisterModules()).answer(
                 List.of(new UrecChatService.Message("user", "Who is eligible for UREC membership?")));
         assertEquals("generated", answer.mode()); assertFalse(answer.sources().isEmpty());
     }

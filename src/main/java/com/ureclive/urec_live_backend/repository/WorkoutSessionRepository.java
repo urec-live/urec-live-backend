@@ -14,6 +14,23 @@ import java.time.LocalDate;
 import java.util.List;
 
 public interface WorkoutSessionRepository extends JpaRepository<WorkoutSession, Long> {
+    interface AssistantSummary {
+        long getTrainingDays();
+        long getDurationSeconds();
+    }
+    @Query("SELECT COUNT(DISTINCT CAST(ws.startedAt AS LocalDate)) AS trainingDays, "
+            + "COALESCE(SUM(ws.durationSeconds), 0) AS durationSeconds FROM WorkoutSession ws "
+            + "WHERE ws.user = :user AND ws.endedAt IS NOT NULL AND ws.startedAt >= :from AND ws.startedAt < :to "
+            + "AND (:exerciseId IS NULL OR ws.exercise.id = :exerciseId)")
+    AssistantSummary summarizeAssistantHistory(@Param("user") User user, @Param("from") Instant from,
+            @Param("to") Instant to, @Param("exerciseId") Long exerciseId);
+
+    @Query("SELECT ws FROM WorkoutSession ws WHERE ws.user = :user AND ws.endedAt IS NOT NULL "
+            + "AND ws.startedAt >= :from AND ws.startedAt < :to "
+            + "AND (:exerciseId IS NULL OR ws.exercise.id = :exerciseId) ORDER BY ws.startedAt DESC, ws.id DESC")
+    Page<WorkoutSession> findAssistantHistory(@Param("user") User user, @Param("from") Instant from,
+            @Param("to") Instant to, @Param("exerciseId") Long exerciseId, Pageable pageable);
+
 
     @Query("SELECT ws.endedAt FROM WorkoutSession ws WHERE ws.user.id = :userId AND ws.endedAt BETWEEN :start AND :now")
     List<Instant> findCompletedTimes(@Param("userId") long userId, @Param("start") Instant start,

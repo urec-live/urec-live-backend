@@ -28,7 +28,7 @@ The member app targets native iOS and Android only. Do not design, implement, or
 
 - Spring Boot 3.3.3 / Java 21 API; follow controller → service → repository layering, DTOs, Bean Validation, and existing admin authorization conventions in `CLAUDE.md`.
 - Setup: JDK 21 for Java and Maven, then configure `.env.example` locally and load it explicitly as described in `docs/TEAM_WORKFLOW.md`. Startup can update schema and seed data; use an isolated development database.
-- Commands: `mvn test`, `mvn clean verify`, `mvn spring-boot:run`. Default origin: `http://localhost:8080`; health: `GET /api/auth/test`. See the workflow for disposable H2 preview and test-profile limitations.
+- Commands: `mvn test`, `mvn clean verify`, `mvn spring-boot:run`. Default origin: `http://localhost:8080`; health: `GET /api/auth/test`. Docker PostgreSQL via `bash scripts/run-local-dev.sh` is the local development default (API port 11080). H2 is for isolated tests or explicitly requested disposable previews.
 - Configuration: `src/main/resources/application.properties`; test profile: `src/test/resources/application-test.properties`. Never expose database, JWT, or provider secrets.
 - REST API families include auth, machines, sessions, plans, member support, admin operations, and community/messaging. Inspect controllers for exact contracts. SockJS endpoint: `/ws`; machine topic: `/topic/machines`. STOMP messaging authenticates with a Bearer token on `CONNECT`.
 - Coordinate API/schema/WebSocket changes with separately cloned consumers and record compatible revisions. Do not infer client support or deployed behavior from backend endpoints alone.
