@@ -68,6 +68,8 @@ Persist required native configuration through app configuration/config plugins o
 
 ## Local backend connections
 
+The Docker development backend accepts `GROQ_API_KEY` for AI replies and `TAVILY_API_KEY` for UREC website discovery. Keep these server-side keys in the ignored backend `.env.local` or `.env.dev`. `scripts/run-local-dev.sh` loads `.env.local` first and `.env.dev` second, with shell environment values taking precedence. Restart the backend after changing keys. Missing keys leave the corresponding provider unavailable.
+
 Each developer runs their own backend with their own development database and environment:
 
 | Client | Backend running on the same host |
