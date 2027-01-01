@@ -29,7 +29,7 @@ All three should finish with zero failures. Do not rely on historical test count
     - a closed request can't be responded to or closed again
     - closing records who closed it and when
   - **`HelpDemoLinksTest` (28), the demo media:**
-    - the exercise the member is doing wins; otherwise up to 3 of the machine's exercises, alphabetically; otherwise one demo named after the machine (without its number)
+    - the exercise the member is doing wins; otherwise up to 3 of the machine's exercises, those with a 3D demo first, then alphabetically; otherwise one demo named after the machine (without its number)
     - every demo plays the placeholder video
     - exercises with no GIF, a blank one or the seeded dead `via.placeholder.com` images get the placeholder GIF
     - a real GIF set by an admin wins over the placeholder and isn't flagged as one

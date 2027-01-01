@@ -16,6 +16,7 @@ import org.springframework.web.context.request.ServletRequestAttributes;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
@@ -71,6 +72,18 @@ class HelpDemoLinksTest {
                 exercise("D", null), exercise("E", null));
 
         assertEquals(HelpDemoLinks.MAX_LINKS, demos.forRequest(rack, null).size());
+    }
+
+    @Test
+    void exercisesWithA3dDemoComeFirst() {
+        Exercise[] linked = {exercise("A", null), exercise("B", null), exercise("C", null), exercise("Squat", null)};
+        for (int i = 0; i < linked.length; i++) linked[i].setId((long) i);
+        when(exerciseDemos.forExercises(Set.of(linked))).thenReturn(Map.of(3L, SQUAT));
+
+        List<HelpDemoLink> links = demos.forRequest(machine("Squat Rack 1", linked), null);
+
+        assertEquals(List.of("Squat", "A", "B"), links.stream().map(HelpDemoLink::getExerciseName).toList());
+        assertSame(SQUAT, links.get(0).getDemo());
     }
 
     @Test
@@ -157,7 +170,7 @@ class HelpDemoLinksTest {
         squat.setId(1L);
         Exercise lunge = exercise("Walking Lunge", null);
         lunge.setId(2L);
-        when(exerciseDemos.forExercises(List.of(squat, lunge))).thenReturn(Map.of(1L, SQUAT));
+        when(exerciseDemos.forExercises(Set.of(squat, lunge))).thenReturn(Map.of(1L, SQUAT));
 
         List<HelpDemoLink> links = demos.forRequest(machine("Squat Rack 1", lunge, squat), null);
 

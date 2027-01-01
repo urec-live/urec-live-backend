@@ -135,7 +135,7 @@ Members only ever see their own requests (someone else's id → 404), and the me
 | POST | `/api/help-requests/{id}/received` | "Received help": closes it as RESOLVED by the member; 409 if already closed |
 | POST | `/api/help-requests/{id}/cancel` | Cancels it; 409 if already closed |
 
-`demos` (`HelpDemoLinks`): one entry per exercise (the member's, else up to 3 of the machine's, else the machine itself), each with `videoUrl`/`gifUrl`, `videoPlaceholder`/`gifPlaceholder` flags and the exercise's 3D `demo`. Every demo gets the placeholder video until real ones exist. The GIF is the one an admin set, else the 3D demo's lead view (a full address, for app versions that don't know `demo`), else the placeholder (see Configuration).
+`demos` (`HelpDemoLinks`): one entry per exercise (the member's, else up to 3 of the machine's, those with a 3D demo first, else the machine itself), each with `videoUrl`/`gifUrl`, `videoPlaceholder`/`gifPlaceholder` flags and the exercise's 3D `demo`. Every demo gets the placeholder video until real ones exist. The GIF is the one an admin set, else the 3D demo's lead view (a full address, for app versions that don't know `demo`), else the placeholder (see Configuration).
 
 ### Social, Achievement, and Messaging Endpoints
 

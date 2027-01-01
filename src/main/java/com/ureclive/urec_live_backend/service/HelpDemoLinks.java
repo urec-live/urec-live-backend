@@ -8,11 +8,11 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
 import java.net.URI;
+import java.util.Collection;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
-import java.util.Set;
 
 /**
  * Builds the "watch how it's done" demos a member sees after calling staff.
@@ -46,24 +46,21 @@ public class HelpDemoLinks {
     }
 
     /**
-     * The exercise the member is attempting if known; otherwise the machine's exercises (sorted,
-     * at most {@value #MAX_LINKS}); otherwise one demo for the machine itself.
+     * The exercise the member is attempting if known; otherwise at most {@value #MAX_LINKS} of the
+     * machine's exercises (those with a 3D demo first, then by name); otherwise one demo for the
+     * machine itself.
      */
     public List<HelpDemoLink> forRequest(Equipment equipment, Exercise exercise) {
-        List<Exercise> shown = exercise != null ? List.of(exercise) : exercisesOf(equipment);
-        if (shown.isEmpty()) {
+        Collection<Exercise> known = exercise != null ? List.of(exercise) : equipment.getExercises();
+        if (known == null || known.isEmpty()) {
             return List.of(link(baseMachineName(equipment.getName()), null, null));
         }
-        Map<Long, ExerciseDemo> demos = exerciseDemos.forExercises(shown);
-        return shown.stream().map(e -> forExercise(e, demos.get(e.getId()))).toList();
-    }
-
-    private static List<Exercise> exercisesOf(Equipment equipment) {
-        Set<Exercise> linked = equipment.getExercises();
-        if (linked == null) return List.of();
-        return linked.stream()
-                .sorted(Comparator.comparing(Exercise::getName, String.CASE_INSENSITIVE_ORDER))
+        Map<Long, ExerciseDemo> demos = exerciseDemos.forExercises(known);
+        return known.stream()
+                .sorted(Comparator.comparing((Exercise e) -> demos.get(e.getId()) == null)
+                        .thenComparing(Exercise::getName, String.CASE_INSENSITIVE_ORDER))
                 .limit(MAX_LINKS)
+                .map(e -> forExercise(e, demos.get(e.getId())))
                 .toList();
     }
 
