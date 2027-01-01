@@ -1,0 +1,96 @@
+{
+  "demos": [
+    {
+      "key": "barbell-back-squat",
+      "names": [
+        "Barbell Back Squat",
+        "Back Squat",
+        "Barbell Squat",
+        "Squat"
+      ],
+      "lead": "side",
+      "loopMs": 7000,
+      "views": [
+        {
+          "view": "front",
+          "label": "Front",
+          "file": "barbell-back-squat/front-d1fd1019.webp",
+          "poster": "barbell-back-squat/front-poster-85e26a2c.webp"
+        },
+        {
+          "view": "side",
+          "label": "Side",
+          "file": "barbell-back-squat/side-9b935dc5.webp",
+          "poster": "barbell-back-squat/side-poster-a12174bd.webp"
+        },
+        {
+          "view": "back",
+          "label": "Back",
+          "file": "barbell-back-squat/back-5c89dcf3.webp",
+          "poster": "barbell-back-squat/back-poster-8c58dc4d.webp"
+        }
+      ]
+    },
+    {
+      "key": "barbell-bench-press",
+      "names": [
+        "Barbell Bench Press",
+        "Bench Press",
+        "Flat Barbell Bench Press",
+        "Flat Bench Press"
+      ],
+      "lead": "side",
+      "loopMs": 7000,
+      "views": [
+        {
+          "view": "front",
+          "label": "Front",
+          "file": "barbell-bench-press/front-14ea2f72.webp",
+          "poster": "barbell-bench-press/front-poster-3eb06e32.webp"
+        },
+        {
+          "view": "side",
+          "label": "Side",
+          "file": "barbell-bench-press/side-338ec64a.webp",
+          "poster": "barbell-bench-press/side-poster-b9e7f67f.webp"
+        },
+        {
+          "view": "top",
+          "label": "Top",
+          "file": "barbell-bench-press/top-3c4f1466.webp",
+          "poster": "barbell-bench-press/top-poster-aca21603.webp"
+        }
+      ]
+    },
+    {
+      "key": "lat-pulldown",
+      "names": [
+        "Lat Pulldown",
+        "Cable Lat Pulldown",
+        "Lat Pull-Down"
+      ],
+      "lead": "side",
+      "loopMs": 10000,
+      "views": [
+        {
+          "view": "front",
+          "label": "Front",
+          "file": "lat-pulldown/front-5a1569cd.webp",
+          "poster": "lat-pulldown/front-poster-fb1d593b.webp"
+        },
+        {
+          "view": "side",
+          "label": "Side",
+          "file": "lat-pulldown/side-26428a28.webp",
+          "poster": "lat-pulldown/side-poster-9a55bb55.webp"
+        },
+        {
+          "view": "back",
+          "label": "Back",
+          "file": "lat-pulldown/back-5ee45a80.webp",
+          "poster": "lat-pulldown/back-poster-ccc1e70a.webp"
+        }
+      ]
+    }
+  ]
+}

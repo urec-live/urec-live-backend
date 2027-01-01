@@ -99,6 +99,11 @@ public class SecurityConfig {
                                                         HttpMethod.GET,
                                                         "/api/machines/{id:[0-9]+}/photo"))
                                         .permitAll()
+                                        // Exercise demos, for the same reason
+                                        .requestMatchers(
+                                                AntPathRequestMatcher.antMatcher(
+                                                        HttpMethod.GET, "/api/exercise-demos/*/*"))
+                                        .permitAll()
                                         .requestMatchers(
                                                 AntPathRequestMatcher.antMatcher(
                                                         "/api/machines/**"))

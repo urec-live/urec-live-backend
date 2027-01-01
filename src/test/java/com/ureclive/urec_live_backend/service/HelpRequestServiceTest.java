@@ -42,7 +42,8 @@ class HelpRequestServiceTest {
     @Mock private ExerciseRepository exerciseRepository;
     @Mock private UserRepository userRepository;
     @Mock private ActivityLogService activityLogService;
-    @Spy private HelpDemoLinks helpDemoLinks = new HelpDemoLinks(PLACEHOLDER_VIDEO, PLACEHOLDER_GIF);
+    @Spy private HelpDemoLinks helpDemoLinks =
+            new HelpDemoLinks(PLACEHOLDER_VIDEO, PLACEHOLDER_GIF, mock(ExerciseDemoService.class));
 
     @InjectMocks private HelpRequestService service;
 

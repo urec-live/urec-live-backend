@@ -201,6 +201,14 @@ class MachineApiIntegrationTest extends ApiIntegrationTestSupport {
             // The machine picker's list; Running has the 6 seeded treadmills
             long pickerQueries = queriesFor(statistics, "/api/machines/exercise/Running");
             assertTrue(pickerQueries < 8, "GET /api/machines/exercise/Running ran " + pickerQueries + " queries for 6 machines");
+
+            // Their 3D demos are looked up together too: the cable station has 3 exercises, Chest more
+            long exerciseQueries = queriesFor(statistics, "/api/machines/" + cableId + "/exercises");
+            assertTrue(exerciseQueries < 8, "GET /api/machines/{id}/exercises ran " + exerciseQueries + " queries for 3 exercises");
+            int chest = getJson("/api/machines/exercises/muscle/Chest").size();
+            assertTrue(chest > 5, "needs the seeded chest exercises to mean anything, found " + chest);
+            long groupQueries = queriesFor(statistics, "/api/machines/exercises/muscle/Chest");
+            assertTrue(groupQueries < 6, "GET /api/machines/exercises/muscle/Chest ran " + groupQueries + " queries for " + chest + " exercises");
         } finally {
             statistics.setStatisticsEnabled(wasEnabled);
             placementRepository.deleteAll(copies);

@@ -125,15 +125,23 @@ class HelpRequestApiIntegrationTest extends HelpRequestApiTestSupport {
     }
 
     @Test
-    void seededMachinesShowThePlaceholderGifInsteadOfTheirDeadOnes() throws Exception {
+    void seededMachinesShowTheir3dDemoOrThePlaceholderInsteadOfTheirDeadGifs() throws Exception {
         Equipment seeded = equipmentRepository.findByCode("BP001").orElseThrow();
+        Equipment withoutDemo = machine("HR-DEAD", "Test Dead Gif Press 1", false, "HR Dead Gif Press");
+        transactionTemplate.executeWithoutResult(tx -> exerciseRepository.findByNameIgnoreCase("HR Dead Gif Press")
+                .orElseThrow()
+                .setGifUrl("https://via.placeholder.com/200x200?text=Press"));
 
         postJsonAs(member, MEMBER_API, fields("equipmentId", seeded.getId()))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.demos[0].exerciseName").value("Bench Press"))
-                .andExpect(jsonPath("$.demos[*].gifUrl", everyItem(is(HelpDemoLinks.DEFAULT_PLACEHOLDER_GIF_URL))))
-                .andExpect(jsonPath("$.demos[*].gifPlaceholder", everyItem(is(true))))
+                .andExpect(jsonPath("$.demos[0].gifUrl").value(startsWith("http://localhost/api/exercise-demos/barbell-bench-press/side-")))
+                .andExpect(jsonPath("$.demos[0].gifPlaceholder").value(false))
                 .andExpect(jsonPath("$.demos[*].videoUrl", everyItem(is(HelpDemoLinks.DEFAULT_PLACEHOLDER_VIDEO_URL))));
+        postJsonAs(otherMember, MEMBER_API, fields("equipmentId", withoutDemo.getId()))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.demos[0].gifUrl").value(HelpDemoLinks.DEFAULT_PLACEHOLDER_GIF_URL))
+                .andExpect(jsonPath("$.demos[0].gifPlaceholder").value(true));
     }
 
     @Test

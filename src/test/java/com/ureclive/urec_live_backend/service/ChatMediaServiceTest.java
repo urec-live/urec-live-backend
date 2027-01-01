@@ -197,4 +197,15 @@ class ChatMediaServiceTest {
         assertEquals("https://r2/1", ChatMediaService.absoluteForCurrentRequest("https://r2/1"));
         assertNull(ChatMediaService.absoluteForCurrentRequest(null));
     }
+
+    @Test
+    void urlsAreHttpsBehindAProxyThatEndsHttps() {
+        MockHttpServletRequest request = new MockHttpServletRequest();
+        request.setServerName("gym.example.com");
+        RequestContextHolder.setRequestAttributes(new ServletRequestAttributes(request));
+        assertEquals("http://gym.example.com/api/x", ChatMediaService.absoluteForCurrentRequest("/api/x"));
+
+        request.addHeader("X-Forwarded-Proto", "https, http"); // the first is what the phone used
+        assertEquals("https://gym.example.com/api/x", ChatMediaService.absoluteForCurrentRequest("/api/x"));
+    }
 }

@@ -43,6 +43,10 @@ public class GymExerciseCatalog {
         this.details = details;
     }
 
+    public String getExerciseKey() {
+        return exerciseKey;
+    }
+
     public Long getExerciseId() {
         return exerciseId;
     }

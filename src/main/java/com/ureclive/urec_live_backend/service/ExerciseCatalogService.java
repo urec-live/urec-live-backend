@@ -1,6 +1,7 @@
 package com.ureclive.urec_live_backend.service;
 
 import com.fasterxml.jackson.databind.JsonNode;
+import com.ureclive.urec_live_backend.dto.ExerciseDemo;
 import com.ureclive.urec_live_backend.entity.*;
 import com.ureclive.urec_live_backend.repository.*;
 
@@ -20,6 +21,7 @@ public class ExerciseCatalogService {
 
     private final GymExerciseCatalogRepository metadata;
     private final GymRepository gyms;
+    private final ExerciseDemoService demos;
 
     @Value("${app.exercise-catalog.public-gym-name:UREC}")
     private String publicGymName;
@@ -28,9 +30,11 @@ public class ExerciseCatalogService {
             ExerciseRepository e,
             GymAccessService a,
             GymExerciseCatalogRepository metadata,
-            GymRepository gyms) {
+            GymRepository gyms,
+            ExerciseDemoService demos) {
         this.metadata = metadata;
         this.gyms = gyms;
+        this.demos = demos;
         exercises = e;
         access = a;
     }
@@ -46,12 +50,13 @@ public class ExerciseCatalogService {
             String instructions,
             String gifUrl,
             boolean custom,
-            JsonNode catalog) {
+            JsonNode catalog,
+            ExerciseDemo demo) {
         static ExerciseDto from(Exercise e) {
-            return from(e, null);
+            return from(e, null, null);
         }
 
-        static ExerciseDto from(Exercise e, GymExerciseCatalog metadata) {
+        static ExerciseDto from(Exercise e, GymExerciseCatalog metadata, ExerciseDemo demo) {
             return new ExerciseDto(
                     e.getId(),
                     e.getName(),
@@ -68,7 +73,8 @@ public class ExerciseCatalogService {
                     e.getInstructions(),
                     e.getGifUrl(),
                     e.getOwnerId() != null,
-                    metadata == null ? null : metadata.getDetails());
+                    metadata == null ? null : metadata.getDetails(),
+                    demo);
         }
     }
 
@@ -139,7 +145,7 @@ public class ExerciseCatalogService {
                                                                                                         gymId))))
                         .map(
                                 e ->
-                                        ExerciseDto.from(
+                                        toDto(
                                                 e,
                                                 e.getOwnerId() == null
                                                         ? catalog.get(e.getId())
@@ -165,7 +171,11 @@ public class ExerciseCatalogService {
                 e.getOwnerId() == null && gymId != null
                         ? metadata.findByGymIdAndExerciseId(gymId, id).orElse(null)
                         : null;
-        return forViewer(ExerciseDto.from(e, row), equipmentVisible(access.catalogViewer()));
+        return forViewer(toDto(e, row), equipmentVisible(access.catalogViewer()));
+    }
+
+    private ExerciseDto toDto(Exercise e, GymExerciseCatalog row) {
+        return ExerciseDto.from(e, row, demos.forExercise(e, row == null ? null : row.getExerciseKey()));
     }
 
     // Exercise definitions are shared; physical equipment belongs to the connected gym.
@@ -187,7 +197,7 @@ public class ExerciseCatalogService {
         }
         return new ExerciseDto(dto.id(), dto.name(), dto.muscleGroup(), dto.secondaryMuscles(),
                 dto.equipmentType(), dto.trainingType(), dto.loggingMode(), dto.instructions(),
-                dto.gifUrl(), dto.custom(), details);
+                dto.gifUrl(), dto.custom(), details, dto.demo());
     }
 
     private Map<Long, GymExerciseCatalog> metadataFor(User viewer) {
@@ -198,7 +208,7 @@ public class ExerciseCatalogService {
         return result;
     }
 
-    private static String normalize(String value) {
+    static String normalize(String value) {
         return value.toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9]+", " ").trim();
     }
 

@@ -187,11 +187,16 @@ public class ChatMediaService {
     /**
      * Makes a backend-relative URL ("/api/…", from local storage) absolute, using the address the
      * current HTTP request came in on. For the admin dashboard, which runs on another origin; the
-     * app resolves relative URLs itself. Left as is outside a request, or when already absolute.
+     * app resolves relative URLs itself. Left as is outside a request, or when already absolute. A
+     * proxy that ends HTTPS passes requests on as http, so its X-Forwarded-Proto decides the scheme:
+     * phones refuse an http picture.
      */
     public static String absoluteForCurrentRequest(String url) {
         if (url == null || !url.startsWith("/")) return url;
-        if (!(RequestContextHolder.getRequestAttributes() instanceof ServletRequestAttributes)) return url;
-        return ServletUriComponentsBuilder.fromCurrentContextPath().toUriString() + url;
+        if (!(RequestContextHolder.getRequestAttributes() instanceof ServletRequestAttributes current)) return url;
+        var origin = ServletUriComponentsBuilder.fromCurrentContextPath();
+        String scheme = current.getRequest().getHeader("X-Forwarded-Proto");
+        if (scheme != null && scheme.split(",")[0].trim().equalsIgnoreCase("https")) origin.scheme("https");
+        return origin.toUriString() + url;
     }
 }

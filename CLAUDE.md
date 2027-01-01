@@ -84,6 +84,11 @@ Core tables include `users`, `roles`, `user_roles`, `equipment`, `exercise`, `eq
 | GET | `/api/machines/muscle-groups` | All unique muscle groups |
 | GET | `/api/machines/exercises/muscle/{group}` | Exercises by muscle group |
 | GET | `/api/machines/exercise/{name}` | Machines for an exercise |
+| GET | `/api/exercise-demos/{key}/{file}` | A picture of a 3D exercise demo (WebP, cached for good). No sign-in; only files named in the manifest, see below |
+
+**3D exercise demos** (`ExerciseDemoService`): `src/main/resources/exercise-demos/manifest.json` lists the approved ones, each with the exercise's catalog key and names, its `lead` view and three looping WebP pictures. An exercise's `demo` (`ExerciseDemo`, null without one) is on `/api/exercises`, the three machine-exercise lists (`MachineExerciseResponse`: every `Exercise` field plus `demo`) and each of a help request's `demos`. The catalog key decides; only an exercise without a catalog row is matched by name. Never on a member's own exercise, nor when an admin set a real GIF. For a list use `forExercises`, which looks up all keys in one query.
+
+The pictures are in `MediaStorage` under `exercise-demos/`, next to members' chat photos, and the endpoint is public: it may only ever serve files the manifest names. The app repository's `tools/exercise-demos` renders them and its `publish.py` stores them and edits the manifest. Testing: `docs/EXERCISE_DEMOS_TESTING.md`.
 
 ### Session Endpoints (Authenticated)
 
@@ -130,7 +135,7 @@ Members only ever see their own requests (someone else's id → 404), and the me
 | POST | `/api/help-requests/{id}/received` | "Received help": closes it as RESOLVED by the member; 409 if already closed |
 | POST | `/api/help-requests/{id}/cancel` | Cancels it; 409 if already closed |
 
-`demos` (`HelpDemoLinks`): one entry per exercise (the member's, else up to 3 of the machine's, else the machine itself), each with `videoUrl`/`gifUrl` and `videoPlaceholder`/`gifPlaceholder` flags. Until real how-to media exist, every demo gets the placeholder video, and the placeholder GIF unless an admin set a real one (see Configuration).
+`demos` (`HelpDemoLinks`): one entry per exercise (the member's, else up to 3 of the machine's, else the machine itself), each with `videoUrl`/`gifUrl`, `videoPlaceholder`/`gifPlaceholder` flags and the exercise's 3D `demo`. Every demo gets the placeholder video until real ones exist. The GIF is the one an admin set, else the 3D demo's lead view (a full address, for app versions that don't know `demo`), else the placeholder (see Configuration).
 
 ### Social, Achievement, and Messaging Endpoints
 
@@ -228,6 +233,7 @@ src/main/java/com/ureclive/urec_live_backend/
 │   ├── HelpRequestController.java          # member "Call staff"
 │   ├── AdminHelpRequestController.java     # staff queue
 │   ├── AdminFloorPlanController.java
+│   ├── ExerciseDemoController.java      # the 3D demos' pictures (public)
 │   ├── SocialController.java, BadgeController.java, LeagueController.java
 │   ├── ChatMessagingController.java     # chat STOMP sends + history, reactions, delete, report
 │   ├── AdminChatReportController.java   # admin Reported Messages queue
@@ -243,7 +249,8 @@ src/main/java/com/ureclive/urec_live_backend/
 │   ├── AdminEquipmentIssueService.java
 │   ├── MachineStatusService.java   # admin status changes: save + broadcast + log
 │   ├── HelpRequestService.java, AdminHelpRequestService.java
-│   ├── HelpDemoLinks.java          # demo media (placeholders for now)
+│   ├── HelpDemoLinks.java          # demo media after calling staff
+│   ├── ExerciseDemoService.java    # which exercise has which 3D demo
 │   ├── HelpRequestExpiryJob.java   # @Scheduled: expires idle requests
 │   ├── WorkoutPlanService.java, BadgeService.java, LeagueService.java
 │   ├── ChatMessageService.java, AdminChatReportService.java
@@ -301,6 +308,7 @@ src/main/java/com/ureclive/urec_live_backend/
 - API smoke tests against a running server: `scripts/smoke-test-equipment-issues.sh` (see `EQUIPMENT_ISSUES_TESTING.md`) and `scripts/smoke-test-help-requests.sh` (see `HELP_REQUESTS_TESTING.md`)
 - Chat: `mvn test -Dtest='ChatMessagingApiIntegrationTest,KlipyClientTest,ChatEntitiesTest'`. The integration test calls the STOMP handlers on the controller and captures what reaches `brokerChannel` (plus one send through the real `clientInboundChannel`); `KlipyClientTest` runs against a local JDK `HttpServer` standing in for KLIPY. Testing guide: `CHAT_MEDIA_TESTING.md`
 - Chat photos: `mvn test -Dtest='ChatPhotosApiIntegrationTest,ChatImageProcessorTest,ChatMediaServiceTest,ChatPhotoSendTest,MediaStorageTest'`. The test profile uses local storage in a temp folder; `ChatPhotoFixtures` builds JPEGs with EXIF orientation and GPS blocks. Testing guide: `CHAT_PHOTOS_TESTING.md`
+- 3D exercise demos: `mvn test -Dtest='ExerciseDemo*,HelpDemoLinksTest,MachineApiIntegrationTest'`. Testing guide: `docs/EXERCISE_DEMOS_TESTING.md`
 - Pictures of machines: `mvn test -Dtest='EquipmentPhotoApiIntegrationTest,MediaStorageTest'`. Testing guide: `docs/EQUIPMENT_PHOTOS_TESTING.md`
 - `controller/MachineApiIntegrationTest` covers the machine endpoints as a member of the seeded UREC gym, including the SQL statement count per request (Hibernate statistics, switched on inside the test). Testing guide: `MINOR_FIXES_TESTING.md`
 
@@ -323,7 +331,7 @@ Connects through the configured PostgreSQL environment values. `DataInitializer`
 
 `src/main/resources/application.properties` expects database and JWT values from the environment, binds to `0.0.0.0:8080` by default, and configures 24-hour access tokens plus seven-day refresh tokens. Check `.env.example` for variable names; never document or print values.
 
-Chat photos and pictures of machines (under `equipment-photos/` in the same place): `MEDIA_STORAGE` (`local`, the default, keeps them in `MEDIA_LOCAL_DIR`, default `~/.urec-live/chat-media`; `s3` uses a private Cloudflare R2 bucket and needs `MEDIA_S3_ENDPOINT`, `MEDIA_S3_BUCKET`, `MEDIA_S3_ACCESS_KEY` and `MEDIA_S3_SECRET_KEY`, or startup fails naming the missing ones), `MEDIA_URL_TTL_MINUTES` (default 120) and `MEDIA_MAX_PENDING_UPLOADS` (default 20). Production should use `s3` unless `MEDIA_LOCAL_DIR` is on a disk that survives redeploys (most container hosts wipe it on every deploy). The S3 client uses the SDK's `url-connection-client`, because its default Apache 5 client needs a newer httpclient5 than Spring Boot 3.3 manages.
+Chat photos, pictures of machines (`equipment-photos/` in the same place) and the 3D exercise demos (`exercise-demos/`): `MEDIA_STORAGE` (`local`, the default, keeps them in `MEDIA_LOCAL_DIR`, default `~/.urec-live/chat-media`; `s3` uses a private Cloudflare R2 bucket and needs `MEDIA_S3_ENDPOINT`, `MEDIA_S3_BUCKET`, `MEDIA_S3_ACCESS_KEY` and `MEDIA_S3_SECRET_KEY`, or startup fails naming the missing ones), `MEDIA_URL_TTL_MINUTES` (default 120) and `MEDIA_MAX_PENDING_UPLOADS` (default 20). Production should use `s3` unless `MEDIA_LOCAL_DIR` is on a disk that survives redeploys (most container hosts wipe it on every deploy). The S3 client uses the SDK's `url-connection-client`, because its default Apache 5 client needs a newer httpclient5 than Spring Boot 3.3 manages.
 
 Chat GIFs and stickers: `KLIPY_API_KEY` (empty turns the picker off with a 503), `KLIPY_RATING` (default `pg-13`), `KLIPY_MEDIA_HOSTS` (hosts, subdomains included, that sends may use; default `klipy.com`) and `KLIPY_BASE_URL`. If KLIPY serves media from another host, `KlipyClient` logs a warning naming it.
 

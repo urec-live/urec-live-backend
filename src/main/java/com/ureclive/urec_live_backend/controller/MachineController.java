@@ -1,7 +1,9 @@
 package com.ureclive.urec_live_backend.controller;
 
+import com.ureclive.urec_live_backend.dto.ExerciseDemo;
 import com.ureclive.urec_live_backend.dto.FloorPlanResponse;
 import com.ureclive.urec_live_backend.dto.MachineDTO;
+import com.ureclive.urec_live_backend.dto.MachineExerciseResponse;
 import com.ureclive.urec_live_backend.entity.Equipment;
 import com.ureclive.urec_live_backend.entity.Exercise;
 import com.ureclive.urec_live_backend.entity.FloorPlan;
@@ -12,6 +14,7 @@ import com.ureclive.urec_live_backend.service.EquipmentPhotoService;
 import com.ureclive.urec_live_backend.service.EquipmentPlacements;
 import com.ureclive.urec_live_backend.service.ActivityLogService;
 import com.ureclive.urec_live_backend.service.CvAvailabilityService;
+import com.ureclive.urec_live_backend.service.ExerciseDemoService;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -27,6 +30,7 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.time.Duration;
+import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -41,6 +45,7 @@ public class MachineController {
     @Autowired private com.ureclive.urec_live_backend.service.GymAccessService gymAccess;
     @Autowired private EquipmentPlacements placements;
     @Autowired private EquipmentPhotoService photos;
+    @Autowired private ExerciseDemoService demos;
 
     private static final Logger logger = LoggerFactory.getLogger(MachineController.class);
     private final EquipmentRepository equipmentRepository;
@@ -98,7 +103,7 @@ public class MachineController {
 
     // ✅ Get exercises by muscle group
     @GetMapping("/exercises/muscle/{muscleGroup}")
-    public List<Exercise> getExercisesByMuscleGroup(@PathVariable String muscleGroup) {
+    public List<MachineExerciseResponse> getExercisesByMuscleGroup(@PathVariable String muscleGroup) {
         logger.info(
                 "[GET /api/machines/exercises/muscle/{}] Fetching exercises for muscle group: {}",
                 muscleGroup,
@@ -115,12 +120,12 @@ public class MachineController {
                 "[GET /api/machines/exercises/muscle/{}] Returned {} exercises",
                 muscleGroup,
                 exercises.size());
-        return exercises;
+        return withDemos(exercises);
     }
 
     // ✅ Get exercises for a specific equipment by ID
     @GetMapping("/{id}/exercises")
-    public List<Exercise> getExercisesByEquipmentId(@PathVariable Long id) {
+    public List<MachineExerciseResponse> getExercisesByEquipmentId(@PathVariable Long id) {
         logger.info(
                 "[GET /api/machines/{}/exercises] Fetching exercises for equipment ID: {}", id, id);
         Optional<Equipment> equipment = equipmentRepository.findById(id);
@@ -137,12 +142,19 @@ public class MachineController {
         gymAccess.require(eq.getGymId());
         List<Exercise> exercises = new java.util.ArrayList<>(eq.getExercises());
         logger.info("[GET /api/machines/{}/exercises] Returned {} exercises", id, exercises.size());
-        return exercises;
+        return withDemos(exercises);
+    }
+
+    private List<MachineExerciseResponse> withDemos(Collection<Exercise> exercises) {
+        Map<Long, ExerciseDemo> found = demos.forExercises(exercises);
+        return exercises.stream()
+                .map(e -> MachineExerciseResponse.from(e, found.get(e.getId())))
+                .toList();
     }
 
     // ✅ Get exercises for a specific equipment by code
     @GetMapping("/code/{code}/exercises")
-    public List<Exercise> getExercisesByEquipmentCode(@PathVariable String code) {
+    public List<MachineExerciseResponse> getExercisesByEquipmentCode(@PathVariable String code) {
         logger.info(
                 "[GET /api/machines/code/{}/exercises] Fetching exercises for equipment code: {}",
                 code,
@@ -164,7 +176,7 @@ public class MachineController {
                 "[GET /api/machines/code/{}/exercises] Returned {} exercises",
                 code,
                 exercises.size());
-        return exercises;
+        return withDemos(exercises);
     }
 
     // ✅ Get machines by exercise (e.g., Bench Press)

@@ -1,17 +1,24 @@
 package com.ureclive.urec_live_backend.service;
 
+import com.ureclive.urec_live_backend.dto.ExerciseDemo;
 import com.ureclive.urec_live_backend.dto.HelpDemoLink;
 import com.ureclive.urec_live_backend.entity.Equipment;
 import com.ureclive.urec_live_backend.entity.Exercise;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.NullAndEmptySource;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.boot.test.context.runner.ApplicationContextRunner;
+import org.springframework.mock.web.MockHttpServletRequest;
+import org.springframework.web.context.request.RequestContextHolder;
+import org.springframework.web.context.request.ServletRequestAttributes;
 
 import java.util.List;
+import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.*;
 
 class HelpDemoLinksTest {
 
@@ -20,7 +27,9 @@ class HelpDemoLinksTest {
     private static final String REAL_GIF = "https://media.example.com/bench-press.gif";
     private static final String SEEDED_GIF = "https://via.placeholder.com/200x200?text=Bench+Press";
 
-    private final HelpDemoLinks demos = new HelpDemoLinks(VIDEO, GIF);
+    /** Knows no 3D demo, unless a test says so. */
+    private final ExerciseDemoService exerciseDemos = mock(ExerciseDemoService.class);
+    private final HelpDemoLinks demos = new HelpDemoLinks(VIDEO, GIF, exerciseDemos);
 
     private static Equipment machine(String name, Exercise... exercises) {
         Equipment equipment = new Equipment("BP001", name, "Available", null);
@@ -90,12 +99,12 @@ class HelpDemoLinksTest {
     @NullAndEmptySource
     @ValueSource(strings = {"   ", SEEDED_GIF, "not a url"})
     void exercisesWithoutARealGifGetThePlaceholderGif(String gifUrl) {
-        assertPlaceholderGif(demos.forExercise(exercise("Bench Press", gifUrl)));
+        assertPlaceholderGif(demos.forExercise(exercise("Bench Press", gifUrl), null));
     }
 
     @Test
     void aRealGifWinsOverThePlaceholderButTheVideoIsStillAPlaceholder() {
-        HelpDemoLink link = demos.forExercise(exercise("Bench Press", "  " + REAL_GIF + " "));
+        HelpDemoLink link = demos.forExercise(exercise("Bench Press", "  " + REAL_GIF + " "), null);
 
         assertEquals(REAL_GIF, link.getGifUrl());
         assertFalse(link.isGifPlaceholder());
@@ -104,37 +113,73 @@ class HelpDemoLinksTest {
 
     @Test
     void blankSettingsSwitchThePlaceholdersOff() {
-        HelpDemoLinks noPlaceholders = new HelpDemoLinks("  ", "");
+        HelpDemoLinks noPlaceholders = new HelpDemoLinks("  ", "", exerciseDemos);
 
-        HelpDemoLink seeded = noPlaceholders.forExercise(exercise("Bench Press", SEEDED_GIF));
+        HelpDemoLink seeded = noPlaceholders.forExercise(exercise("Bench Press", SEEDED_GIF), null);
         assertNull(seeded.getGifUrl());
         assertFalse(seeded.isGifPlaceholder());
         assertNull(seeded.getVideoUrl());
         assertFalse(seeded.isVideoPlaceholder());
 
         // A real GIF still shows
-        HelpDemoLink real = noPlaceholders.forExercise(exercise("Bench Press", REAL_GIF));
+        HelpDemoLink real = noPlaceholders.forExercise(exercise("Bench Press", REAL_GIF), null);
         assertEquals(REAL_GIF, real.getGifUrl());
         assertFalse(real.isGifPlaceholder());
     }
 
     @Test
     void placeholderSettingsAreTrimmed() {
-        HelpDemoLink link = new HelpDemoLinks(" " + VIDEO + " ", "\t" + GIF + "\n")
-                .forExercise(exercise("Bench Press", null));
+        HelpDemoLink link = new HelpDemoLinks(" " + VIDEO + " ", "\t" + GIF + "\n", exerciseDemos)
+                .forExercise(exercise("Bench Press", null), null);
 
         assertEquals(VIDEO, link.getVideoUrl());
         assertEquals(GIF, link.getGifUrl());
     }
 
+    // ── 3D demos ────────────────────────────────────────────────────────────
+
+    private static final ExerciseDemo SQUAT = new ExerciseDemo("side", 7000, List.of(
+            new ExerciseDemo.View("front", "Front", "/api/exercise-demos/squat/front-1.webp", "/api/exercise-demos/squat/front-poster-1.webp"),
+            new ExerciseDemo.View("side", "Side", "/api/exercise-demos/squat/side-1.webp", "/api/exercise-demos/squat/side-poster-1.webp")));
+
+    @AfterEach
+    void noRequest() {
+        RequestContextHolder.resetRequestAttributes();
+    }
+
+    @Test
+    void anExerciseWithA3dDemoGetsItAndItsLeadViewAsTheGifOfOlderApps() {
+        MockHttpServletRequest request = new MockHttpServletRequest();
+        request.setServerName("gym.example.com");
+        request.addHeader("X-Forwarded-Proto", "https");
+        RequestContextHolder.setRequestAttributes(new ServletRequestAttributes(request));
+        Exercise squat = exercise("Squat", SEEDED_GIF);
+        squat.setId(1L);
+        Exercise lunge = exercise("Walking Lunge", null);
+        lunge.setId(2L);
+        when(exerciseDemos.forExercises(List.of(squat, lunge))).thenReturn(Map.of(1L, SQUAT));
+
+        List<HelpDemoLink> links = demos.forRequest(machine("Squat Rack 1", lunge, squat), null);
+
+        assertEquals(List.of("Squat", "Walking Lunge"), links.stream().map(HelpDemoLink::getExerciseName).toList());
+        assertSame(SQUAT, links.get(0).getDemo());
+        assertEquals("https://gym.example.com/api/exercise-demos/squat/side-1.webp", links.get(0).getGifUrl());
+        assertFalse(links.get(0).isGifPlaceholder());
+        assertPlaceholderVideo(links.get(0));
+        assertNull(links.get(1).getDemo());
+        assertPlaceholderGif(links.get(1));
+    }
+
     // ── Settings (the same @Value wiring Spring uses in the app) ────────────
 
-    private final ApplicationContextRunner context = new ApplicationContextRunner().withBean(HelpDemoLinks.class);
+    private final ApplicationContextRunner context = new ApplicationContextRunner()
+            .withBean(ExerciseDemoService.class, () -> exerciseDemos)
+            .withBean(HelpDemoLinks.class);
 
     @Test
     void withNoSettingsTheBuiltInPlaceholdersAreUsed() {
         context.run(ctx -> {
-            HelpDemoLink link = ctx.getBean(HelpDemoLinks.class).forExercise(exercise("Bench Press", SEEDED_GIF));
+            HelpDemoLink link = ctx.getBean(HelpDemoLinks.class).forExercise(exercise("Bench Press", SEEDED_GIF), null);
 
             assertEquals(HelpDemoLinks.DEFAULT_PLACEHOLDER_VIDEO_URL, link.getVideoUrl());
             assertEquals(HelpDemoLinks.DEFAULT_PLACEHOLDER_GIF_URL, link.getGifUrl());
@@ -149,7 +194,7 @@ class HelpDemoLinksTest {
                         "app.help-requests.placeholder-video-url=https://media.example.com/how-to.mp4",
                         "app.help-requests.placeholder-gif-url=")
                 .run(ctx -> {
-                    HelpDemoLink link = ctx.getBean(HelpDemoLinks.class).forExercise(exercise("Bench Press", null));
+                    HelpDemoLink link = ctx.getBean(HelpDemoLinks.class).forExercise(exercise("Bench Press", null), null);
 
                     assertEquals("https://media.example.com/how-to.mp4", link.getVideoUrl());
                     assertNull(link.getGifUrl());

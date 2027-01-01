@@ -4,7 +4,7 @@ Members who aren't sure how to use a machine can press **Call staff**, much like
 - The request starts as **Request received**. Staff answer from the admin dashboard with **On the way** or **Too busy**, and close it with **Done helping**.
 - The member follows each step in the app. They can close the request themselves with **I received help**, behind an "Are you sure?" prompt, or **Cancel** it.
 - A request nobody updates for 30 minutes expires.
-- While they wait, the member gets "watch how it's done" demos for the exercise. For now these are **placeholder media**, a short sample video and a "Coming soon" GIF, played in the app's **demo player** screen.
+- While they wait, the member gets "watch how it's done" demos for the exercise. For now these are **placeholder media**, a short sample video and a "Coming soon" GIF, played in the app's **demo player** screen. An exercise with a 3D demo shows that instead of the placeholder GIF (`EXERCISE_DEMOS_TESTING.md`).
 
 The feature is implemented in the checked-out backend, app, and admin repositories. This guide covers all three; the app and admin repositories also have shorter `HELP_REQUESTS_TESTING.md` files for their own surfaces.
 
@@ -28,11 +28,12 @@ All three should finish with zero failures. Do not rely on historical test count
     - the first response time is kept when staff respond again; responding with the current status changes nothing
     - a closed request can't be responded to or closed again
     - closing records who closed it and when
-  - **`HelpDemoLinksTest` (27), the demo media:**
+  - **`HelpDemoLinksTest` (28), the demo media:**
     - the exercise the member is doing wins; otherwise up to 3 of the machine's exercises, alphabetically; otherwise one demo named after the machine (without its number)
     - every demo plays the placeholder video
     - exercises with no GIF, a blank one or the seeded dead `via.placeholder.com` images get the placeholder GIF
     - a real GIF set by an admin wins over the placeholder and isn't flagged as one
+    - an exercise with a 3D demo gets it, and its best view as the GIF for older apps
     - blank settings switch the placeholders off, and settings are trimmed
     - the Spring wiring: the built-in placeholders when nothing is set, and `app.help-requests.placeholder-*-url` swaps in other media
   - **`HelpRequestServiceTest` (20), the member side:**
@@ -53,7 +54,7 @@ All three should finish with zero failures. Do not rely on historical test count
   - Every endpoint needs a login (401). Members get 403 on the staff endpoints. Staff whose role is stored as `ADMIN` **or** `ROLE_ADMIN` can both work the queue.
   - Members can't see or close someone else's request (404).
   - Calling staff returns Request received with the placeholder demo media.
-  - Seeded machines get the placeholder GIF instead of their dead images. An admin-set GIF wins. A machine with no exercises gets one demo named after the machine.
+  - Seeded machines get the exercise's 3D demo, or else the placeholder GIF, instead of their dead images. An admin-set GIF wins. A machine with no exercises gets one demo named after the machine.
   - 6 kinds of invalid request → 400; an unknown or removed machine → 404.
   - One open request per member (409), but another member can still call staff to the same machine.
   - `GET /me/active` is 204 until the member calls staff.

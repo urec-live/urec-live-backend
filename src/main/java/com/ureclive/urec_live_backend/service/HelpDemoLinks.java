@@ -1,5 +1,6 @@
 package com.ureclive.urec_live_backend.service;
 
+import com.ureclive.urec_live_backend.dto.ExerciseDemo;
 import com.ureclive.urec_live_backend.dto.HelpDemoLink;
 import com.ureclive.urec_live_backend.entity.Equipment;
 import com.ureclive.urec_live_backend.entity.Exercise;
@@ -10,15 +11,16 @@ import java.net.URI;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Set;
 
 /**
  * Builds the "watch how it's done" demos a member sees after calling staff.
  *
  * <p>No exercise has a real how-to video yet, and the seeded exercise GIFs are dead
- * via.placeholder.com text images, so every demo plays placeholder media. The placeholder URLs are
- * settings, so real media can be swapped in without a code change. A real GIF set by an admin
- * still wins over the placeholder GIF.
+ * via.placeholder.com text images, so an exercise without a 3D demo ({@link ExerciseDemoService})
+ * plays placeholder media. The placeholder URLs are settings, so real media can be swapped in without
+ * a code change. A real GIF set by an admin wins over both.
  */
 @Component
 public class HelpDemoLinks {
@@ -31,13 +33,16 @@ public class HelpDemoLinks {
 
     private final String placeholderVideoUrl;
     private final String placeholderGifUrl;
+    private final ExerciseDemoService exerciseDemos;
 
     /** A blank setting switches that placeholder off, leaving the URL null. */
     public HelpDemoLinks(
             @Value("${app.help-requests.placeholder-video-url:" + DEFAULT_PLACEHOLDER_VIDEO_URL + "}") String placeholderVideoUrl,
-            @Value("${app.help-requests.placeholder-gif-url:" + DEFAULT_PLACEHOLDER_GIF_URL + "}") String placeholderGifUrl) {
+            @Value("${app.help-requests.placeholder-gif-url:" + DEFAULT_PLACEHOLDER_GIF_URL + "}") String placeholderGifUrl,
+            ExerciseDemoService exerciseDemos) {
         this.placeholderVideoUrl = blankToNull(placeholderVideoUrl);
         this.placeholderGifUrl = blankToNull(placeholderGifUrl);
+        this.exerciseDemos = exerciseDemos;
     }
 
     /**
@@ -45,30 +50,38 @@ public class HelpDemoLinks {
      * at most {@value #MAX_LINKS}); otherwise one demo for the machine itself.
      */
     public List<HelpDemoLink> forRequest(Equipment equipment, Exercise exercise) {
-        if (exercise != null) {
-            return List.of(forExercise(exercise));
+        List<Exercise> shown = exercise != null ? List.of(exercise) : exercisesOf(equipment);
+        if (shown.isEmpty()) {
+            return List.of(link(baseMachineName(equipment.getName()), null, null));
         }
-        Set<Exercise> linked = equipment.getExercises();
-        if (linked != null && !linked.isEmpty()) {
-            return linked.stream()
-                    .sorted(Comparator.comparing(Exercise::getName, String.CASE_INSENSITIVE_ORDER))
-                    .limit(MAX_LINKS)
-                    .map(this::forExercise)
-                    .toList();
-        }
-        return List.of(demo(baseMachineName(equipment.getName()), null));
+        Map<Long, ExerciseDemo> demos = exerciseDemos.forExercises(shown);
+        return shown.stream().map(e -> forExercise(e, demos.get(e.getId()))).toList();
     }
 
-    HelpDemoLink forExercise(Exercise exercise) {
-        return demo(exercise.getName(), usableGifUrl(exercise.getGifUrl()));
+    private static List<Exercise> exercisesOf(Equipment equipment) {
+        Set<Exercise> linked = equipment.getExercises();
+        if (linked == null) return List.of();
+        return linked.stream()
+                .sorted(Comparator.comparing(Exercise::getName, String.CASE_INSENSITIVE_ORDER))
+                .limit(MAX_LINKS)
+                .toList();
+    }
+
+    /** App versions from before the 3D demos play their lead view as the GIF, and need its full address. */
+    HelpDemoLink forExercise(Exercise exercise, ExerciseDemo demo) {
+        return link(exercise.getName(),
+                demo != null
+                        ? ChatMediaService.absoluteForCurrentRequest(demo.leadView().url())
+                        : usableGifUrl(exercise.getGifUrl()),
+                demo);
     }
 
     /** The real GIF if there is one, else the placeholder GIF. Videos are always placeholders for now. */
-    private HelpDemoLink demo(String name, String realGifUrl) {
+    private HelpDemoLink link(String name, String realGifUrl, ExerciseDemo demo) {
         String gifUrl = realGifUrl != null ? realGifUrl : placeholderGifUrl;
         return new HelpDemoLink(name,
                 gifUrl, realGifUrl == null && gifUrl != null,
-                placeholderVideoUrl, placeholderVideoUrl != null);
+                placeholderVideoUrl, placeholderVideoUrl != null, demo);
     }
 
     /** The URL if it is a real http(s) link, or null for blank, malformed or placeholder-image URLs. */
